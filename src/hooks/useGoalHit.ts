@@ -23,7 +23,11 @@ export const useGoalHit = () => {
           .select("yearly_goal, celebrated_goal")
           .eq("id", userId!)
           .maybeSingle(),
-        supabase.from("push_up_entries").select("count").eq("user_id", userId!),
+        supabase
+          .from("push_up_entries")
+          .select("count")
+          .eq("user_id", userId!)
+          .gte("date", `${new Date().getFullYear()}-01-01`),
       ]);
       const total = (entries ?? []).reduce((sum, e) => sum + (e.count ?? 0), 0);
       const goal = profile?.yearly_goal ?? 30000;
