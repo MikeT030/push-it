@@ -2,9 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useViewerCohort } from "@/hooks/useViewerCohort";
 
-// Current-year scope. The app uses 2026 as its year start everywhere
-// (see DailyGroupOverview / WeeklyGroupOverview / GroupPage).
-const YEAR_START_ISO = "2026-01-01";
+import { useCalendarYear } from "@/hooks/useCalendarYear";
+import { yearEndIso, yearStartIso } from "@/lib/challengeYear";
 
 const STALE_MS = 60_000;
 
@@ -38,8 +37,9 @@ export interface GroupUserProgress {
  */
 export const useGroupEntries = () => {
   const { isTest, isLoading: cohortLoading } = useViewerCohort();
+  const year = useCalendarYear();
   return useQuery({
-    queryKey: ["group-entries", YEAR_START_ISO, isTest],
+    queryKey: ["group-entries", year, isTest],
     enabled: !cohortLoading,
     staleTime: STALE_MS,
     queryFn: async (): Promise<GroupEntry[]> => {
@@ -60,7 +60,8 @@ export const useGroupEntries = () => {
           .from("push_up_entries")
           .select("date, user_id, count")
           .in("user_id", ids)
-          .gte("date", YEAR_START_ISO)
+          .gte("date", yearStartIso(year))
+          .lte("date", yearEndIso(year))
           .order("date", { ascending: true })
           .range(from, from + PAGE - 1);
         if (error) throw error;
@@ -103,8 +104,9 @@ export const useGroupProfiles = () => {
  */
 export const useGroupUserProgress = () => {
   const { isTest, isLoading: cohortLoading } = useViewerCohort();
+  const year = useCalendarYear();
   return useQuery({
-    queryKey: ["group-user-progress", isTest],
+    queryKey: ["group-user-progress", isTest, year],
     enabled: !cohortLoading,
     staleTime: STALE_MS,
     queryFn: async (): Promise<GroupUserProgress[]> => {

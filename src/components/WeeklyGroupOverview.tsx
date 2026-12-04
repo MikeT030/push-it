@@ -6,7 +6,8 @@ import WeeklyBarChart from "./WeeklyBarChart";
 import { useGroupEntries, useGroupUserProgress } from "@/hooks/useGroupData";
 
 const DAILY_TARGET = 82; // 82 push-ups per day per person
-const YEAR_START = new Date(2026, 0, 1); // January 1, 2026
+// Current challenge year; recomputed on each use so it follows Jan 1.
+const yearStart = () => new Date(new Date().getFullYear(), 0, 1);
 
 interface WeekOption {
   weekNumber: number;
@@ -63,7 +64,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
     const today = new Date();
     const weeks: WeekOption[] = [];
 
-    let weekStart = new Date(YEAR_START);
+    let weekStart = new Date(yearStart());
     let weekNumber = 1;
     while (weekStart <= today) {
       const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
@@ -146,7 +147,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
     const allDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
     const dailyLogs = allDays.map((day) => {
-      const isBeforeYearStart = day < YEAR_START;
+      const isBeforeYearStart = day < yearStart();
       return {
         date: day,
         count: isBeforeYearStart ? 0 : getEntryForDate(day),
@@ -220,11 +221,11 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
                     setSelectedWeekIndex(index);
                     scrollToCenter(index);
                     setIsOpen(true);
-                    // Emit first day of selected week, clamped to [YEAR_START, today]
+                    // Emit first day of selected week, clamped to [yearStart(), today]
                     const monday = startOfWeek(week.startDate, { weekStartsOn: 1 });
                     const today = new Date();
                     let target = monday;
-                    if (target < YEAR_START) target = YEAR_START;
+                    if (target < yearStart()) target = yearStart();
                     if (target > today) target = today;
                     onSelectedDateChange?.(target);
                   }

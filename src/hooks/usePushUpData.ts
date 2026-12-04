@@ -4,6 +4,8 @@ import { format, parseISO, startOfDay, isAfter, subDays, eachDayOfInterval, star
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
+import { useCalendarYear } from "@/hooks/useCalendarYear";
+import { inYear } from "@/lib/challengeYear";
 
 interface PushUpEntry {
   date: string; // YYYY-MM-DD
@@ -122,7 +124,10 @@ export const usePushUpData = () => {
     },
   });
 
-  const entries = data?.entries ?? [];
+  const allEntries = data?.entries ?? [];
+  const year = useCalendarYear();
+  // Goal maths use only this calendar year; older entries stay visible on calendars.
+  const entries = allEntries.filter((e) => inYear(e.date, year));
   const profile = data?.profile ?? null;
   const yearlyGoal = profile?.yearly_goal ?? DEFAULT_YEARLY_GOAL;
   // Daily target is goal divided by the user's personal window (their first
@@ -157,10 +162,10 @@ export const usePushUpData = () => {
   const getEntryForDate = useCallback(
     (date: Date): number => {
       const dateStr = format(date, "yyyy-MM-dd");
-      const entry = entries.find((e) => e.date === dateStr);
+      const entry = allEntries.find((e) => e.date === dateStr);
       return entry?.count ?? 0;
     },
-    [entries]
+    [allEntries]
   );
 
   const setEntryForDate = useCallback(async (date: Date, count: number) => {

@@ -14,7 +14,8 @@ import PillFlame from "./PillFlame";
 
 
 const DAILY_TARGET = 82; // 82 push-ups per day per person
-const YEAR_START = new Date(2026, 0, 1); // January 1, 2026
+// Current challenge year; recomputed on each use so it follows Jan 1.
+const yearStart = () => new Date(new Date().getFullYear(), 0, 1);
 
 interface DayOption {
   date: Date;
@@ -394,7 +395,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
   // Generate day options from year start to today
   const dayOptions = useMemo((): DayOption[] => {
     const today = new Date();
-    const days = eachDayOfInterval({ start: YEAR_START, end: today });
+    const days = eachDayOfInterval({ start: yearStart(), end: today });
 
     return days.map((date) => ({
       date,

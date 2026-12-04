@@ -12,6 +12,8 @@ import { Input } from "./ui/input";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import Fireworks from "./Fireworks";
+import { useGoalSetThisYear } from "@/hooks/useGoalSetThisYear";
+import { yearEndIso, yearStartIso } from "@/lib/challengeYear";
 
 export type WelcomeShellProps = {
   headline: ReactNode;
@@ -61,6 +63,8 @@ const WelcomeShell = ({
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isSetThisYear } = useGoalSetThisYear();
+  const thisYear = new Date().getFullYear();
   const [selected, setSelected] = useState<number | "custom" | "eoy" | null>(null);
   const [customValue, setCustomValue] = useState("");
   const [eoyValue, setEoyValue] = useState("");
@@ -76,6 +80,8 @@ const WelcomeShell = ({
       .from("push_up_entries")
       .select("count")
       .eq("user_id", user.id)
+      .gte("date", yearStartIso(thisYear))
+      .lte("date", yearEndIso(thisYear))
       .then(({ data }) => {
         if (cancelled) return;
         setCurrentTotal(
@@ -137,7 +143,9 @@ const WelcomeShell = ({
           const { data: entries, error: entriesError } = await supabase
             .from("push_up_entries")
             .select("count")
-            .eq("user_id", user.id);
+            .eq("user_id", user.id)
+            .gte("date", yearStartIso(thisYear))
+            .lte("date", yearEndIso(thisYear));
           if (entriesError) {
             toast.error(entriesError.message);
             return;
@@ -155,7 +163,10 @@ const WelcomeShell = ({
             _reached_goal: celebratedGoal,
             _next_goal: goal,
           })
-        : await supabase
+        : !isSetThisYear
+          ? // New year (or first goal): archive the finished year, then start fresh.
+            await supabase.rpc("start_year_with_goal", { _goal: goal })
+          : await supabase
             .from("profiles")
             .update({
               yearly_goal: goal,
@@ -172,6 +183,7 @@ const WelcomeShell = ({
       await queryClient.invalidateQueries({ queryKey: ["profile-goal-set-year", user.id] });
       await queryClient.invalidateQueries({ queryKey: ["goal-hit-30k", user.id] });
       await queryClient.invalidateQueries({ queryKey: ["past-challenges", user.id] });
+      await queryClient.invalidateQueries({ queryKey: ["year-end-results", user.id] });
       await queryClient.refetchQueries({ queryKey: ["goal-hit-30k", user.id] });
       toast.success(successToast);
       navigate(onConfirmRedirect);

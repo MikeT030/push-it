@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCalendarYear } from "@/hooks/useCalendarYear";
+import { yearEndIso, yearStartIso } from "@/lib/challengeYear";
 
 /**
  * Returns true when the user has reached their current yearly goal AND that
@@ -11,27 +13,30 @@ import { useAuth } from "@/contexts/AuthContext";
 export const useGoalHit = () => {
   const { user } = useAuth();
   const userId = user?.id ?? null;
+  const year = useCalendarYear();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["goal-hit-30k", userId],
+    queryKey: ["goal-hit-30k", userId, year],
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {
       const [{ data: profile }, { data: entries }] = await Promise.all([
         supabase
           .from("profiles")
-          .select("yearly_goal, celebrated_goal")
+          .select("yearly_goal, celebrated_goal, goal_set_year")
           .eq("id", userId!)
           .maybeSingle(),
         supabase
           .from("push_up_entries")
           .select("count")
           .eq("user_id", userId!)
-          .gte("date", `${new Date().getFullYear()}-01-01`),
+          .gte("date", yearStartIso(year))
+          .lte("date", yearEndIso(year)),
       ]);
       const total = (entries ?? []).reduce((sum, e) => sum + (e.count ?? 0), 0);
       const goal = profile?.yearly_goal ?? 30000;
-      const celebrated = profile?.celebrated_goal ?? 0;
+      // Celebration markers belong to the goal year; a new year starts fresh.
+      const celebrated = profile?.goal_set_year === year ? profile?.celebrated_goal ?? 0 : 0;
       return total >= goal && goal > celebrated;
     },
   });

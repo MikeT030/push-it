@@ -36,3 +36,10 @@ describe("groupPastChallenges", () => {
     expect(groups.map((group) => group.year)).toEqual([2026, 2025]);
   });
 });
+describe("year-end results", () => {
+  test("an unfinished year still gets its own section", () => {
+    const groups = groupPastChallenges([], [{ id: "y", challenge_year: 2026, goal: 30000, final_total: 28500, goal_reached: false, average_pushups: 100, best_day_count: 300, best_day_date: null, days_logged: 285, best_streak: 20 }]);
+    expect(groups.map((g) => g.year)).toEqual([2026]);
+    expect(groups[0].yearEnd.goal_reached).toBe(false);
+  });
+});

@@ -2,3 +2,5 @@
 
 - Record every reached goal as an immutable row in `completed_goal_history`; milestone snapshots must remain unchanged when later push-ups or goals are added.
 - Render Past Challenges through the shared `PastChallengesContent` component so the profile layer and standalone page cannot diverge.
+- Scope goal maths, group totals and `user_progress` to the current calendar year via `src/lib/challengeYear.ts` and `useCalendarYear`; never hardcode a year (the app must roll over on Jan 1).
+- Start a new year's goal only through `start_year_with_goal`, which archives finished years into immutable `year_end_results` first; unknown past goals stay NULL rather than guessed.

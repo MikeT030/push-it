@@ -7,7 +7,8 @@ import { useCounterActivities } from "@/hooks/useCounterActivities";
 import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 import WeeklyBarChart from "./WeeklyBarChart";
 const DAILY_TARGET = 82;
-const YEAR_START = new Date(2026, 0, 1);
+// Current challenge year; recomputed on each use so it follows Jan 1.
+const yearStart = () => new Date(new Date().getFullYear(), 0, 1);
 
 interface WeekOption {
   weekNumber: number;
@@ -28,7 +29,7 @@ const WeeklyOverview = () => {
   const weekOptions = useMemo((): WeekOption[] => {
     const today = new Date();
     const weeks: WeekOption[] = [];
-    let weekStart = new Date(YEAR_START);
+    let weekStart = new Date(yearStart());
     let weekNumber = 1;
     while (weekStart <= today) {
       let weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
@@ -76,7 +77,7 @@ const WeeklyOverview = () => {
     const weekEnd = endOfWeek(selectedWeek.startDate, { weekStartsOn: 1 });
     const allDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
     const dailyLogs = allDays.map((day) => {
-      const isBeforeYearStart = day < YEAR_START;
+      const isBeforeYearStart = day < yearStart();
       return {
         date: day,
         count: isBeforeYearStart ? 0 : getEntryForDate(day),

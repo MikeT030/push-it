@@ -199,6 +199,67 @@ export type Database = {
         }
         Relationships: []
       }
+      year_end_results: {
+        Row: {
+          average_pushups: number
+          best_day_count: number
+          best_day_date: string | null
+          best_streak: number
+          challenge_year: number
+          created_at: string
+          days_logged: number
+          final_total: number
+          goal: number | null
+          goal_reached: boolean | null
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          average_pushups?: number
+          best_day_count?: number
+          best_day_date?: string | null
+          best_streak?: number
+          challenge_year: number
+          created_at?: string
+          days_logged?: number
+          final_total?: number
+          goal?: number | null
+          goal_reached?: boolean | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          average_pushups?: number
+          best_day_count?: number
+          best_day_date?: string | null
+          best_streak?: number
+          challenge_year?: number
+          created_at?: string
+          days_logged?: number
+          final_total?: number
+          goal?: number | null
+          goal_reached?: boolean | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "year_end_results_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "year_end_results_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_progress"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
     }
     Views: {
       user_progress: {
@@ -216,6 +277,10 @@ export type Database = {
       }
     }
     Functions: {
+      archive_year_result: {
+        Args: { _goal: number; _user_id: string; _year: number }
+        Returns: undefined
+      }
       complete_goal_and_set_next: {
         Args: { _next_goal: number; _reached_goal: number }
         Returns: undefined
@@ -227,6 +292,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      start_year_with_goal: { Args: { _goal: number }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

@@ -29,6 +29,13 @@
       "when": 1796195495031,
       "tag": "0003_goal_completion_current_year_only",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796389534704,
+      "tag": "0004_year_end_results_and_yearly_scope",
+      "breakpoints": true
     }
   ]
 }
