@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { addDays, addWeeks, format, isSameDay, isFuture, startOfWeek } from "date-fns";
 import { Minus } from "lucide-react";
-import ProgressRing from "@/components/ProgressRing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
@@ -58,37 +57,53 @@ const Daily = ({ s }: { s: KettlebellDemoStore }) => {
   };
   const endPress = () => { if (pressTimer.current) window.clearTimeout(pressTimer.current); };
 
+  const pu = d?.pushUps ?? 0;
+  const rounds = d?.rounds ?? 0;
+  const bigBtn = "w-[69px] h-[69px] rounded-full flex items-center justify-center active:scale-[0.97] transition-transform";
+  const bigBtnStyle: React.CSSProperties = { background: PURPLE, boxShadow: "0 4px 14px rgba(112,54,255,0.35), inset 0 1px 2px rgba(255,255,255,0.2)" };
+  const minusBtn = "w-8 h-8 rounded-full flex items-center justify-center disabled:opacity-30";
+
   return (
     <div className="card-glass rounded-2xl p-5">
-      <div className="text-center">
-        <p className="text-sm text-muted-foreground">Today</p>
-        <p className="text-4xl font-black text-foreground">{total.toLocaleString()} <span className="text-lg">PU</span></p>
-        <p className="text-xs text-muted-foreground mt-1">
-          <span className="font-bold">{d?.pushUps ?? 0}</span> push-ups + <span className="font-bold">{d?.rounds ?? 0}</span> rounds
-        </p>
+      <p className="text-sm text-muted-foreground text-center">Today</p>
+      <div className="grid grid-cols-3 items-end mt-2 gap-2">
+        <div className="text-center">
+          <p className="text-2xl font-black text-foreground">{pu.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">Push-ups</p>
+        </div>
+        <div className="text-center">
+          <p className="text-4xl font-black text-foreground">{total.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">Total PU</p>
+        </div>
+        <div className="text-center">
+          <p className="text-2xl font-black text-foreground">{rounds.toLocaleString()}</p>
+          <p className="text-xs text-muted-foreground">Rounds</p>
+        </div>
       </div>
-      <div className="relative flex items-center justify-center mt-4 h-[150px]">
-        <button aria-label="Decrease" disabled={(d?.pushUps ?? 0) <= 0} onClick={() => s.adjust(today, "pushUps", -10)}
-          className="absolute left-1/2 -translate-x-[calc(69px+1rem+22px+30px)] w-11 h-11 rounded-full flex items-center justify-center disabled:opacity-40" style={roundBtnStyle}>
-          <Minus className="w-5 h-5 text-slate-100" />
-        </button>
-        <button aria-label="PUSH IT" onClick={() => s.adjust(today, "pushUps", 10)}>
-          <ProgressRing progress={progress} size={138} strokeWidth={7} enableGame={false} enableAnimation={false} enableOuterGlow topBadge={total} />
-        </button>
-        <div className="absolute left-1/2 translate-x-[calc(69px+1rem+22px+30px-44px)] flex flex-col items-center gap-1">
-          <button aria-label="+1 Round" onClick={() => { if (!longPressed.current) addRound(); }}
-            onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress}
-            className="w-11 h-11 rounded-full flex items-center justify-center active:scale-[0.98]" style={roundBtnStyle}>
-            <img src={kettleBellAsset.url} alt="" className="w-5 h-5" style={{ filter: "brightness(0) invert(1)" }} />
+      <p className="text-center text-sm font-bold mt-1" style={{ color: TEAL }}>{progress}%</p>
+      <div className="grid grid-cols-2 mt-4 gap-4">
+        <div className="flex flex-col items-center gap-3">
+          <button aria-label="PUSH IT" className={bigBtn} style={bigBtnStyle}
+            onClick={() => { s.adjust(today, "pushUps", 10); toast({ title: "10 push-ups recorded" }); }}>
+            <span className="text-[11px] font-black text-white tracking-wide">PUSH IT</span>
           </button>
-          <button aria-label="Remove round" onClick={removeRound} disabled={(d?.rounds ?? 0) <= 0}
-            className="w-6 h-6 rounded-full flex items-center justify-center disabled:opacity-30" style={roundBtnStyle}>
-            <Minus className="w-3 h-3 text-slate-100" />
+          <button aria-label="Decrease" disabled={pu <= 0} onClick={() => s.adjust(today, "pushUps", -10)} className={minusBtn} style={roundBtnStyle}>
+            <Minus className="w-4 h-4 text-slate-100" />
+          </button>
+        </div>
+        <div className="flex flex-col items-center gap-3">
+          <button aria-label="+1 Round" className={bigBtn} style={bigBtnStyle}
+            onClick={() => { if (!longPressed.current) addRound(); }}
+            onPointerDown={startPress} onPointerUp={endPress} onPointerLeave={endPress}>
+            <img src={kettleBellAsset.url} alt="" className="w-7 h-7" style={{ filter: "brightness(0) invert(1)" }} />
+          </button>
+          <button aria-label="Remove round" onClick={removeRound} disabled={rounds <= 0} className={minusBtn} style={roundBtnStyle}>
+            <Minus className="w-4 h-4 text-slate-100" />
           </button>
         </div>
       </div>
-      <p className="text-center text-xs text-muted-foreground mt-2">
-        <span className="font-bold">{progress}%</span> of <span className="font-bold">{s.dailyTarget} PU</span> target · 1 round = <span className="font-bold">{s.factor} PU</span>
+      <p className="text-center text-xs text-muted-foreground mt-4">
+        of <span className="font-bold">{s.dailyTarget} PU</span> target · 1 round = <span className="font-bold">{s.factor} PU</span>
       </p>
     </div>
   );
