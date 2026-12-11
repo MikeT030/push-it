@@ -1,5 +1,5 @@
 // Single source for the kettlebell conversion factor; move to config later.
-export const DEFAULT_KETTLEBELL_FACTOR = 40;
+export const DEFAULT_KETTLEBELL_FACTOR = 60;
 export const DEFAULT_DEMO_DAILY_TARGET = 111;
 
 export interface DemoDay { pushUps: number; rounds: number }
