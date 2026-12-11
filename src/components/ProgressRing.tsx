@@ -13,6 +13,7 @@ interface ProgressRingProps {
   enableSunReflection?: boolean;
   enableOuterGlow?: boolean;
   topBadge?: React.ReactNode;
+  label?: string;
 }
 
 const ProgressRing = ({
@@ -25,7 +26,8 @@ const ProgressRing = ({
   enableGlow = false,
   enableSunReflection = false,
   enableOuterGlow = false,
-  topBadge
+  topBadge,
+  label = "Push it"
 }: ProgressRingProps) => {
   const [showGame, setShowGame] = useState(false);
   const [isPulsing, setIsPulsing] = useState(false);
@@ -545,7 +547,7 @@ const ProgressRing = ({
                 color: 'hsl(0 0% 85%)',
               }}
             >
-              Push it
+              {label}
             </span>
           </div>
 

@@ -19,6 +19,7 @@ import { useDemoNav, setDemoNavEnabled } from "@/hooks/useDemoNav";
 import { useGroupUserProgress, useGroupEntries } from "@/hooks/useGroupData";
 import InsightsCard from "@/components/InsightsCard";
 import DemoAccountsCard from "@/components/DemoAccountsCard";
+import DemoDisciplines from "@/components/admin/disciplines/DemoDisciplines";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import smallCircleIcon from "@/assets/small-circle-icon-2.svg";
 
@@ -379,6 +380,15 @@ const AdminPage = () => {
               daysWithEntries={148}
             />
           </div>
+        </div>
+
+        {/* Demo – Disciplines */}
+        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.07s" }}>
+          <h2 className="text-lg text-foreground font-semibold mb-2">Demo – Disciplines</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Sandbox for a second discipline. Demo data only lives on this screen.
+          </p>
+          <DemoDisciplines />
         </div>
 
         {/* Demo Daily Section */}
