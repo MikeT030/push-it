@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import PlayerCard from "@/components/PlayerCard";
 import DemoBottomNav from "@/components/DemoBottomNav";
 import DailySection from "@/components/DailySection";
+import KettlebellDemoSection from "@/components/kettlebell-demo/KettlebellDemoSection";
 import CalendarSection from "@/components/CalendarSection";
 import { getAvatarById } from "@/data/avatars";
 import { useDemoNav, setDemoNavEnabled } from "@/hooks/useDemoNav";
@@ -403,6 +404,15 @@ const AdminPage = () => {
             out to all users.
           </p>
           <CalendarSection />
+        </div>
+
+        {/* Kettlebell Rounds Sandbox */}
+        <div className="mt-6 animate-slide-up">
+          <h2 className="text-lg text-foreground font-semibold mb-2">Kettlebell Rounds (Sandbox)</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Test-only: data stays on this screen and never touches real push-ups.
+          </p>
+          <KettlebellDemoSection />
         </div>
 
         {/* Demo Bottom Navigation */}
