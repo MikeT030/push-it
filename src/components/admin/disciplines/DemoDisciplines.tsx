@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import {
-  adjustEntry, buildSampleData, dayKey, projectGoalDate, sumRange, sumYear, toPU,
-  DEFAULT_KB_WEEKLY_TARGET, DEFAULT_PU_DAILY_TARGET, DEFAULT_ROUND_FACTOR, KB_YEARLY_GOAL,
-  type DemoEntries, type Discipline,
+  adjustEntry, buildSampleData, dayKey, formatHours, kbStep, kbTargets, projectGoalDate, sumRange, sumYear, toPU,
+  DEFAULT_MINUTE_FACTOR, DEFAULT_PU_DAILY_TARGET, DEFAULT_WORKOUTS_PER_WEEK, KB_LEVEL_MINUTES,
+  type DemoEntries, type Discipline, type KbLevel, type KbStyle,
 } from "@/lib/demoDisciplines";
 
 const glassBtn: React.CSSProperties = {
@@ -22,7 +22,7 @@ const card = "bg-card/40 rounded-2xl border border-[#3B404F] p-[10px]";
 const tierColor = (pct: number) => (pct > 400 ? "#FF8C00" : pct > 200 ? "#C029DE" : pct > 100 ? "#7036FF" : "#0ABAB5");
 
 interface Ctx {
-  pushups: DemoEntries; kettlebell: DemoEntries; factor: number; puTarget: number; kbWeekly: number;
+  pushups: DemoEntries; kettlebell: DemoEntries; factor: number; puTarget: number; level: KbLevel; style: KbStyle; workouts: number;
 }
 
 const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
@@ -30,12 +30,14 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
   weekIdx: number; setWeekIdx: (i: number) => void; weeks: Date[];
 }) => {
   const [open, setOpen] = useState(false);
+  const [period, setPeriod] = useState<"day" | "week" | "year">("year");
   const today = new Date();
   const isKb = d === "kettlebell";
   const entries = isKb ? ctx.kettlebell : ctx.pushups;
-  const unit = isKb ? "rounds" : "PU";
-  const dailyTarget = isKb ? ctx.kbWeekly / 2 : ctx.puTarget; // a session = half the weekly rounds
-  const yearlyGoal = isKb ? KB_YEARLY_GOAL : ctx.puTarget * 365;
+  const unit = isKb ? "min" : "PU";
+  const kbT = kbTargets(ctx.level, ctx.workouts);
+  const dailyTarget = isKb ? kbT.daily : ctx.puTarget;
+  const yearlyGoal = isKb ? kbT.yearly : ctx.puTarget * 365;
   const todayCount = entries[dayKey(today)] ?? 0;
   const progress = dailyTarget > 0 ? (todayCount / dailyTarget) * 100 : 0;
 
@@ -43,9 +45,9 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const weekTotal = sumRange(entries, weekStart, weekEnd);
-  const weekTarget = isKb ? ctx.kbWeekly : ctx.puTarget * 7;
+  const weekTarget = isKb ? kbT.weekly : ctx.puTarget * 7;
   const weekPct = weekTarget > 0 ? Math.round((weekTotal / weekTarget) * 100) : 0;
-  const maxBar = Math.max(isKb ? 3 : ctx.puTarget, ...weekDays.map((x) => entries[dayKey(x)] ?? 0));
+  const maxBar = Math.max(dailyTarget, ...weekDays.map((x) => entries[dayKey(x)] ?? 0));
 
   const year = today.getFullYear();
   const total = sumYear(entries, year);
@@ -67,12 +69,14 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
   const todayKb = ctx.kettlebell[dayKey(today)] ?? 0;
   const fmt = (n: number) => n.toLocaleString();
 
+  const thisWeekStart = startOfWeek(today, { weekStartsOn: 1 });
+  const workoutsThisWeek = Array.from({ length: 7 }, (_, i) => entries[dayKey(addDays(thisWeekStart, i))] ?? 0).filter((v) => v > 0).length;
   const stats = [
-    { label: isKb ? "Most rounds" : "Most PU", value: fmt(maxDay) },
+    isKb ? { label: "Workouts this week", value: `${workoutsThisWeek}` } : { label: "Most PU", value: fmt(maxDay) },
     isKb
-      ? { label: "Avg. weekly", value: (perDay * 7).toFixed(1) }
+      ? { label: "Avg. min/week", value: fmt(Math.round(perDay * 7)) }
       : { label: "Avg. daily", value: fmt(Math.round(perDay)) },
-    { label: `${isKb ? yearlyGoal : Math.round(yearlyGoal / 1000) + "k"} on`, value: goalDate ? format(goalDate, goalDate.getFullYear() === year ? "d. MMM" : "d. MMM yy") : "—" },
+    { label: `${isKb ? fmt(yearlyGoal) + " min" : Math.round(yearlyGoal / 1000) + "k"} on`, value: goalDate ? format(goalDate, goalDate.getFullYear() === year ? "d. MMM" : "d. MMM yy") : "—" },
   ];
 
   return (
@@ -82,12 +86,13 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
         <div className="flex flex-col items-center text-center">
           <p className="text-sm text-muted-foreground font-medium">Today</p>
           <p className="text-5xl font-black text-foreground">{todayCount}</p>
+          {isKb && <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{todayCount} / {dailyTarget}</span> min</p>}
           <span className="font-bold text-primary mt-1">{Math.round(progress)}%</span>
         </div>
         <div className="relative flex items-center justify-center mt-5">
           <button
             onClick={() => onAdjust(d, -1)} disabled={todayCount <= 0}
-            aria-label={isKb ? "Remove 1 round" : "Decrease"}
+            aria-label={isKb ? `Remove ${kbStep(ctx.level, ctx.style)} minutes` : "Decrease"}
             className="absolute left-1/2 -translate-x-[calc(69px+1rem+22px+30px)] w-11 h-11 rounded-full flex items-center justify-center text-slate-100 disabled:opacity-40 active:scale-[0.98]"
             style={glassBtn}
           >
@@ -98,7 +103,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
           </button>
         </div>
         <p className="text-xs text-muted-foreground text-center mt-4">
-          Total today: <span className="font-bold text-foreground">{fmt(combinedToday)} PU</span> ({fmt(todayPu)} push-ups + {todayKb} {todayKb === 1 ? "round" : "rounds"})
+          Total today: <span className="font-bold text-foreground">{fmt(combinedToday)} PU</span> ({fmt(todayPu)} push-ups + {todayKb} kb min)
         </p>
         <div className="flex gap-4 pt-4 mt-3 border-t border-[#3B404F] mx-[10px] pb-2 overflow-x-auto scrollbar-hide">
           {stats.map((s, i) => (
@@ -177,16 +182,35 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
 
       {/* Yearly */}
       <div className={card}>
-        <h3 className="text-lg font-semibold px-[10px] mb-[6px]">Yearly</h3>
+        <div className="flex items-center justify-between px-[10px] mb-[6px]">
+          <h3 className="text-lg font-semibold">Yearly</h3>
+          {isKb && (
+            <div className="flex rounded-lg border border-[#3B404F] p-0.5 text-xs" role="group" aria-label="Period">
+              {(["day", "week", "year"] as const).map((p) => (
+                <button key={p} onClick={() => setPeriod(p)} aria-pressed={period === p}
+                  className={`px-2 py-1 rounded-md capitalize ${period === p ? "bg-[#0ABAB5]/15 text-[#0ABAB5]" : "text-muted-foreground"}`}>{p}</button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
-        <div className="flex gap-6 mx-[10px] mb-4">
-          <div><p className="text-sm text-muted-foreground">Completed</p><p className="font-black text-[#0ab8b2] text-xl">{fmt(total)}</p></div>
-          <div><p className="text-sm text-muted-foreground">Remaining</p><p className="text-xl font-bold">{fmt(remaining)}</p></div>
-          <div><p className="text-sm text-muted-foreground">Goal</p><p className="text-xl font-bold">{fmt(yearlyGoal)}</p></div>
-        </div>
-        <div className="mb-2 h-3 rounded-full overflow-hidden bg-[#3b404f] mx-[10px]">
-          <div className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full" style={{ width: `${Math.min(100, (total / yearlyGoal) * 100)}%` }} />
-        </div>
+        {(() => {
+          const pDone = !isKb || period === "year" ? total : period === "week" ? sumRange(entries, thisWeekStart, addDays(thisWeekStart, 6)) : todayCount;
+          const pGoal = !isKb || period === "year" ? yearlyGoal : period === "week" ? kbT.weekly : kbT.daily;
+          const pRem = Math.max(0, pGoal - pDone);
+          const v = (n: number) => isKb ? <>{fmt(n)} <span className="text-xs font-normal text-muted-foreground">min · {formatHours(n)}</span></> : fmt(n);
+          return (<>
+            <div className="flex gap-6 mx-[10px] mb-4">
+              <div><p className="text-sm text-muted-foreground">Completed</p><p className="font-black text-[#0ab8b2] text-xl">{v(pDone)}</p></div>
+              <div><p className="text-sm text-muted-foreground">Remaining</p><p className="text-xl font-bold">{v(pRem)}</p></div>
+              <div><p className="text-sm text-muted-foreground">Goal</p><p className="text-xl font-bold">{v(pGoal)}</p></div>
+            </div>
+            <div className="mb-2 h-3 rounded-full overflow-hidden bg-[#3b404f] mx-[10px]">
+              <div className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full" style={{ width: `${Math.min(100, pGoal ? (pDone / pGoal) * 100 : 0)}%` }} />
+            </div>
+          </>);
+        })()}
+        {isKb && <p className="text-xs text-muted-foreground text-center mb-1">{ctx.workouts} workouts per week = <span className="font-bold text-foreground">{fmt(kbT.yearly)} min</span> = <span className="font-bold text-foreground">{formatHours(kbT.yearly)}</span> this year</p>}
         <p className="text-sm text-muted-foreground text-center">Day {dayOfYear} of {daysInYear}</p>
         <div className="mt-4 rounded-xl ring-1 ring-white/5 p-3 mx-[10px] space-y-1 text-sm text-muted-foreground">
           <p><span className="font-semibold text-slate-50">{fmt(Math.abs(total - expected))}</span> {unit} {below ? "below" : "above"} target</p>
@@ -201,8 +225,10 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
 const DemoDisciplines = () => {
   const [pushups, setPushups] = useState<DemoEntries>({});
   const [kettlebell, setKettlebell] = useState<DemoEntries>({});
-  const [factor, setFactor] = useState(DEFAULT_ROUND_FACTOR);
-  const [kbWeekly, setKbWeekly] = useState(DEFAULT_KB_WEEKLY_TARGET);
+  const [factor, setFactor] = useState(DEFAULT_MINUTE_FACTOR);
+  const [level, setLevel] = useState<KbLevel>("beginner");
+  const [style, setStyle] = useState<KbStyle>("circuit");
+  const [workouts, setWorkouts] = useState(DEFAULT_WORKOUTS_PER_WEEK);
   const [puTarget, setPuTarget] = useState(DEFAULT_PU_DAILY_TARGET);
   const [tab, setTab] = useState<Discipline>("pushups");
   const [drag, setDrag] = useState(0);
@@ -220,8 +246,9 @@ const DemoDisciplines = () => {
   const onAdjust = (d: Discipline, dir: 1 | -1) => {
     const k = dayKey(new Date());
     const set = d === "pushups" ? setPushups : setKettlebell;
-    set((prev) => ({ ...prev, [k]: adjustEntry(d, prev[k] ?? 0, dir) }));
-    if (d === "kettlebell" && dir === 1) toast.success("1 kettlebell round recorded");
+    const step = kbStep(level, style);
+    set((prev) => ({ ...prev, [k]: adjustEntry(d, prev[k] ?? 0, dir, step) }));
+    if (d === "kettlebell" && dir === 1) toast.success(`+${step} kettlebell minutes recorded (+${step * factor} PU)`);
   };
 
   const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -247,7 +274,7 @@ const DemoDisciplines = () => {
     touch.current = null;
   };
 
-  const ctx: Ctx = { pushups, kettlebell, factor, puTarget, kbWeekly };
+  const ctx: Ctx = { pushups, kettlebell, factor, puTarget, level, style, workouts };
   const offset = tab === "pushups" ? 0 : -50;
   const num = (v: string, min: number) => Math.max(min, parseInt(v) || min);
 
@@ -256,17 +283,31 @@ const DemoDisciplines = () => {
       <div className={`${card} space-y-3`}>
         <div className="flex gap-2">
           <Button variant="outline" className="flex-1 bg-[#0ABAB5]/10 border-[#0ABAB5] text-[#0ABAB5]"
-            onClick={() => { const s = buildSampleData(new Date()); setPushups(s.pushups); setKettlebell(s.kettlebell); setWeekIdx(weeks.length - 1); }}>
+            onClick={() => { const s = buildSampleData(new Date(), level, workouts); setPushups(s.pushups); setKettlebell(s.kettlebell); setWeekIdx(weeks.length - 1); }}>
             Load sample data
           </Button>
           <Button variant="outline" className="flex-1 border-[#3B404F] bg-transparent" onClick={() => { setPushups({}); setKettlebell({}); }}>
             Reset demo data
           </Button>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        {([
+          { label: "Level", value: level, set: (v: string) => setLevel(v as KbLevel), opts: (Object.keys(KB_LEVEL_MINUTES) as KbLevel[]).map((l) => ({ v: l, t: `${l[0].toUpperCase()}${l.slice(1)} · ${KB_LEVEL_MINUTES[l]}` })) },
+          { label: "Training style", value: style, set: (v: string) => setStyle(v as KbStyle), opts: [{ v: "circuit", t: "Circuit +6" }, { v: "sets", t: `Sets +${kbStep(level, "sets")}` }] },
+          { label: "Workouts / week", value: String(workouts), set: (v: string) => setWorkouts(Number(v)), opts: [{ v: "2", t: "2" }, { v: "3", t: "3" }] },
+        ]).map((g) => (
+          <div key={g.label}>
+            <p className="text-[11px] text-muted-foreground mb-1">{g.label}</p>
+            <div className="flex gap-1" role="group" aria-label={g.label}>
+              {g.opts.map((o) => (
+                <button key={o.v} onClick={() => g.set(o.v)} aria-pressed={g.value === o.v}
+                  className={`flex-1 rounded-lg border py-1.5 text-xs ${g.value === o.v ? "border-[#0ABAB5] bg-[#0ABAB5]/10 text-[#0ABAB5]" : "border-[#3B404F] text-muted-foreground"}`}>{o.t}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div className="grid grid-cols-2 gap-2">
           {[
-            { label: "PU per round", v: factor, set: setFactor, min: 1 },
-            { label: "KB rounds / week", v: kbWeekly, set: setKbWeekly, min: 1 },
+            { label: "PU per kettlebell minute", v: factor, set: setFactor, min: 1 },
             { label: "PU target / day", v: puTarget, set: setPuTarget, min: 1 },
           ].map((f) => (
             <label key={f.label} className="text-[11px] text-muted-foreground">

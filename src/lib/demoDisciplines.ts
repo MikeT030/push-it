@@ -1,26 +1,40 @@
 import { addDays, format, startOfWeek, subWeeks } from "date-fns";
 
 export type Discipline = "pushups" | "kettlebell";
-export type DemoEntries = Record<string, number>; // yyyy-MM-dd -> count (PU or rounds)
+export type DemoEntries = Record<string, number>; // yyyy-MM-dd -> PU or kettlebell minutes
+export type KbLevel = "beginner" | "athlete" | "expert";
+export type KbStyle = "circuit" | "sets";
 
-export const DEFAULT_ROUND_FACTOR = 60; // 1 kettlebell round = 60 PU
-export const DEFAULT_KB_WEEKLY_TARGET = 6;
+/** 1 interval = 40s work + 20s rest = 1 kettlebell minute. */
+export const DEFAULT_MINUTE_FACTOR = 10; // 1 kettlebell minute = 10 PU
 export const DEFAULT_PU_DAILY_TARGET = 111;
-export const KB_YEARLY_GOAL = 300;
+export const DEFAULT_WORKOUTS_PER_WEEK = 2;
 export const PU_DAILY_CAP = 1000;
+export const WEEKS_PER_YEAR = 50;
+export const KB_LEVEL_MINUTES: Record<KbLevel, number> = { beginner: 18, athlete: 24, expert: 30 };
+export const KB_SET_MINUTES: Record<KbLevel, number> = { beginner: 3, athlete: 4, expert: 5 };
+export const KB_CIRCUIT_MINUTES = 6;
 
 export const dayKey = (d: Date) => format(d, "yyyy-MM-dd");
 
-/** Apply a tap: push-ups move by 10 (0..1000), kettlebell by 1 round (never below 0). */
-export const adjustEntry = (discipline: Discipline, current: number, direction: 1 | -1) => {
-  if (discipline === "pushups") {
-    const step = direction < 0 && current < 10 ? current : 10;
-    return Math.max(0, Math.min(PU_DAILY_CAP, current + direction * step));
-  }
-  return Math.max(0, current + direction);
+export const kbStep = (level: KbLevel, style: KbStyle) => (style === "circuit" ? KB_CIRCUIT_MINUTES : KB_SET_MINUTES[level]);
+
+export const kbTargets = (level: KbLevel, workoutsPerWeek: number) => {
+  const daily = KB_LEVEL_MINUTES[level];
+  const weekly = daily * workoutsPerWeek;
+  return { daily, weekly, yearly: weekly * WEEKS_PER_YEAR };
 };
 
-export const toPU = (pushups: number, rounds: number, factor: number) => pushups + rounds * factor;
+/** Push-ups move by 10 (0..1000); kettlebell by `step` minutes, never below 0. */
+export const adjustEntry = (discipline: Discipline, current: number, direction: 1 | -1, step = KB_CIRCUIT_MINUTES) => {
+  if (discipline === "pushups") {
+    const s = direction < 0 && current < 10 ? current : 10;
+    return Math.max(0, Math.min(PU_DAILY_CAP, current + direction * s));
+  }
+  return Math.max(0, current + direction * step);
+};
+
+export const toPU = (pushups: number, kbMinutes: number, factor: number) => pushups + kbMinutes * factor;
 
 export const sumRange = (entries: DemoEntries, from: Date, to: Date) => {
   let total = 0;
@@ -31,27 +45,31 @@ export const sumRange = (entries: DemoEntries, from: Date, to: Date) => {
 export const sumYear = (entries: DemoEntries, year: number) =>
   Object.entries(entries).reduce((s, [k, v]) => (k.startsWith(`${year}-`) ? s + v : s), 0);
 
-/** Deterministic sample data for the current and previous week, never in the future. */
-export const buildSampleData = (today: Date) => {
+/** Sample data for current and previous week: full workouts (level minutes), never in the future. */
+export const buildSampleData = (today: Date, level: KbLevel = "beginner", workoutsPerWeek = DEFAULT_WORKOUTS_PER_WEEK) => {
   const pushups: DemoEntries = {};
   const kettlebell: DemoEntries = {};
   const pu = [112, 118, 110, 120, 115, 111, 117];
-  const kbDays = [[0, 3], [1, 4, 6]]; // prev week: Mon/Thu; this week: Tue/Fri/Sun
+  const kbDays = workoutsPerWeek >= 3 ? [[0, 2, 4], [1, 3, 5]] : [[0, 3], [1, 4]];
   const thisWeek = startOfWeek(today, { weekStartsOn: 1 });
   [subWeeks(thisWeek, 1), thisWeek].forEach((start, w) => {
     for (let i = 0; i < 7; i++) {
       const d = addDays(start, i);
       if (d > today) continue;
       pushups[dayKey(d)] = pu[i];
-      if (kbDays[w].includes(i)) kettlebell[dayKey(d)] = 3;
+      if (kbDays[w].includes(i)) kettlebell[dayKey(d)] = KB_LEVEL_MINUTES[level];
     }
   });
   return { pushups, kettlebell };
 };
 
-/** Projected date to hit goal from average per active day so far, or null. */
 export const projectGoalDate = (total: number, goal: number, perDay: number, today: Date) => {
   if (total >= goal) return today;
   if (perDay <= 0) return null;
   return addDays(today, Math.ceil((goal - total) / perDay));
+};
+
+export const formatHours = (minutes: number) => {
+  const h = minutes / 60;
+  return `${Number.isInteger(h) ? h : h.toFixed(1)} h`;
 };
