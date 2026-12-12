@@ -10,6 +10,7 @@ import {
   DialogContent } from
 "@/components/ui/dialog";
 import PlayerCard from "@/components/PlayerCard";
+import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 
 interface UserProgress {
   user_id: string;
@@ -21,6 +22,10 @@ interface UserProgress {
   avatar_url?: string | null;
   streak?: number;
   avg_pushups?: number;
+  split_line?: string;
+  has_kettlebell?: boolean;
+  goal_badge?: string;
+  average_label?: string;
 }
 
 interface LeaderboardPodiumProps {
@@ -67,25 +72,27 @@ const PodiumAvatar = ({ user, rank, onClick }: {user: UserProgress;rank: number;
       </div>
 
       {/* Name + Streak */}
-      <p className="text-xs text-foreground truncate max-w-[80px] text-center font-bold">
-        {user.display_name || `Member`}
+      <p className="text-xs text-foreground truncate max-w-[96px] text-center font-bold flex items-center justify-center gap-1">
+        <span className="truncate">{user.display_name || `Member`}</span>
+        {user.has_kettlebell && <img src={kettleBellAsset.url} alt="Kettlebell" className="w-3 h-3 shrink-0 brightness-0 invert" />}
       </p>
       <p className="font-medium text-foreground text-xs flex items-center gap-0.5 justify-center">
         <Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak
       </p>
-      <p className="font-medium text-foreground flex items-center gap-0.5 justify-center text-xs">
-        <span className="text-sm font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> Avg. PU
+      <p className="font-medium text-foreground flex items-center gap-0.5 justify-center text-xs whitespace-nowrap">
+        <span className="text-sm font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> {user.average_label ?? "Avg. PU"}
       </p>
 
       {/* Goal + Score badges (matched widths) */}
       <div className="inline-flex flex-col items-stretch gap-1">
         <div className={`flex items-center justify-center gap-1 rounded-full px-2.5 py-[2px] border ${rank === 0 ? "border-yellow-500" : rank === 1 ? "border-gray-300" : "border-amber-600"}`}>
-          <span className={`text-[10px] font-bold ${rankTextColors[rank]}`}>{Math.round(user.yearly_goal / 1000)}K</span>
+          <span className={`text-[10px] font-bold ${rankTextColors[rank]}`}>{user.goal_badge ?? `${Math.round(user.yearly_goal / 1000)}K`}</span>
         </div>
 
         <div className="flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 pt-[4px] border border-[#575F78]">
           <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}</span>
         </div>
+        {user.split_line && <p className="text-[9px] text-muted-foreground text-center whitespace-nowrap pt-0.5">{user.split_line}</p>}
       </div>
 
     </div>);
@@ -152,19 +159,21 @@ const LeaderboardPodium = ({ users }: LeaderboardPodiumProps) => {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">
-                    {user.display_name || `Member ${index + 4}`}
+                  <p className="text-sm font-medium text-foreground truncate flex items-center gap-1">
+                    <span className="truncate">{user.display_name || `Member ${index + 4}`}</span>
+                    {user.has_kettlebell && <img src={kettleBellAsset.url} alt="Kettlebell" className="w-3 h-3 shrink-0 brightness-0 invert" />}
                   </p>
                   <p className="text-xs text-foreground flex items-center gap-0.5"><Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak</p>
-                  <p className="text-xs text-foreground flex items-center gap-0.5"><span className="text-xs font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> Avg. PU</p>
+                  <p className="text-xs text-foreground flex items-center gap-0.5"><span className="text-xs font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> {user.average_label ?? "Avg. PU"}</p>
                 </div>
 
               <div className="flex items-center gap-1 rounded-full px-1.5 py-[2px] border border-white/60">
-                <span className="text-[10px] font-bold text-white">{Math.round(user.yearly_goal / 1000)}K</span>
+                <span className="text-[10px] font-bold text-white">{user.goal_badge ?? `${Math.round(user.yearly_goal / 1000)}K`}</span>
               </div>
 
-                <div className="flex items-center gap-1 rounded-full px-2.5 py-1">
+                <div className="rounded-full px-2.5 py-1 text-right">
                   <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}</span>
+                  {user.split_line && <p className="text-[9px] text-muted-foreground whitespace-nowrap">{user.split_line}</p>}
                 </div>
               </div>);
         })}

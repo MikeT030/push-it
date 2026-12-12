@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import {
   adjustEntry, buildSampleData, dayKey, formatHours, kbStep, kbTargets, projectGoalDate, sumRange, sumYear, toPU,
-  DEFAULT_MINUTE_FACTOR, DEFAULT_PU_DAILY_TARGET, DEFAULT_WORKOUTS_PER_WEEK, KB_LEVEL_MINUTES,
+  DEFAULT_PU_DAILY_TARGET, DEFAULT_WORKOUTS_PER_WEEK, KB_LEVEL_MINUTES,
   type DemoEntries, type Discipline, type KbLevel, type KbStyle,
 } from "@/lib/demoDisciplines";
 
@@ -222,10 +222,9 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
   );
 };
 
-const DemoDisciplines = () => {
+const DemoDisciplines = ({ factor, onFactorChange }: { factor: number; onFactorChange: (value: number) => void }) => {
   const [pushups, setPushups] = useState<DemoEntries>({});
   const [kettlebell, setKettlebell] = useState<DemoEntries>({});
-  const [factor, setFactor] = useState(DEFAULT_MINUTE_FACTOR);
   const [level, setLevel] = useState<KbLevel>("beginner");
   const [style, setStyle] = useState<KbStyle>("circuit");
   const [workouts, setWorkouts] = useState(DEFAULT_WORKOUTS_PER_WEEK);
@@ -307,7 +306,7 @@ const DemoDisciplines = () => {
         ))}
         <div className="grid grid-cols-2 gap-2">
           {[
-            { label: "PU per kettlebell minute", v: factor, set: setFactor, min: 1 },
+            { label: "PU per kettlebell minute", v: factor, set: onFactorChange, min: 1 },
             { label: "PU target / day", v: puTarget, set: setPuTarget, min: 1 },
           ].map((f) => (
             <label key={f.label} className="text-[11px] text-muted-foreground">

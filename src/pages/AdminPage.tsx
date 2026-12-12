@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, Shield, Download, Users, Target } from "lucide-react";
 import { format, subDays } from "date-fns";
@@ -20,6 +20,8 @@ import { useGroupUserProgress, useGroupEntries } from "@/hooks/useGroupData";
 import InsightsCard from "@/components/InsightsCard";
 import DemoAccountsCard from "@/components/DemoAccountsCard";
 import DemoDisciplines from "@/components/admin/disciplines/DemoDisciplines";
+import DemoWePush from "@/components/admin/disciplines/DemoWePush";
+import { DEFAULT_MINUTE_FACTOR } from "@/lib/demoDisciplines";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import smallCircleIcon from "@/assets/small-circle-icon-2.svg";
 
@@ -28,6 +30,7 @@ const AdminPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const demoNavActive = useDemoNav();
+  const [demoMinuteFactor, setDemoMinuteFactor] = useState(DEFAULT_MINUTE_FACTOR);
 
   const progressQuery = useGroupUserProgress();
   const entriesQuery = useGroupEntries();
@@ -388,7 +391,16 @@ const AdminPage = () => {
           <p className="text-sm text-muted-foreground mb-4">
             Sandbox for a second discipline. Demo data only lives on this screen.
           </p>
-          <DemoDisciplines />
+          <DemoDisciplines factor={demoMinuteFactor} onFactorChange={setDemoMinuteFactor} />
+        </div>
+
+        {/* Demo – We Push */}
+        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.072s" }}>
+          <h2 className="text-lg text-foreground font-semibold mb-2">Demo – We Push</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Sandbox for push-ups and kettlebell in the group view. Demo data only lives on this screen.
+          </p>
+          <DemoWePush factor={demoMinuteFactor} />
         </div>
 
         {/* Demo Daily Section */}
