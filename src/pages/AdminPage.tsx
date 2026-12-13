@@ -21,6 +21,7 @@ import InsightsCard from "@/components/InsightsCard";
 import DemoAccountsCard from "@/components/DemoAccountsCard";
 import DemoDisciplines from "@/components/admin/disciplines/DemoDisciplines";
 import DemoWePush from "@/components/admin/disciplines/DemoWePush";
+import DemoAccordion from "@/components/admin/DemoAccordion";
 import { DEFAULT_MINUTE_FACTOR } from "@/lib/demoDisciplines";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import smallCircleIcon from "@/assets/small-circle-icon-2.svg";
@@ -231,14 +232,12 @@ const AdminPage = () => {
         </div>
 
         {/* Demo H1 Headline Section */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.0385s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">
-            Demo H1 Headline
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox copy of the main page headline. Edit it here before rolling
-            changes out to all users.
-          </p>
+        <DemoAccordion
+          value="demo-h1"
+          title="Demo H1 Headline"
+          description="Sandbox copy of the main page headline. Edit it here before rolling changes out to all users."
+          animationDelay="0.0385s"
+        >
           <div className="flex items-center gap-3">
             <img src={smallCircleIcon} alt="" className="w-7 h-7" />
             <h1 className="text-4xl font-black text-foreground tracking-tight pt-0">
@@ -248,12 +247,17 @@ const AdminPage = () => {
           <p className="text-lg text-muted-foreground mt-1">
             {format(new Date(), "EEEE, dd.MM.yyyy")}
           </p>
-        </div>
+        </DemoAccordion>
 
         {/* Demo Insights Panel Button */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.038s" }}>
+        <DemoAccordion
+          value="demo-insights-panel"
+          title="Demo Insights Panel Button"
+          description="Sandbox copy of the insights panel button. Edit it here before rolling changes out to all users."
+          animationDelay="0.038s"
+        >
           <InsightsCard demo />
-        </div>
+        </DemoAccordion>
 
         {/* Demo Your Insights Card */}
         <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.03s" }}>
@@ -324,14 +328,12 @@ const AdminPage = () => {
         </div>
 
         {/* Demo Group Goal Card */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.035s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">
-            Demo Group Goal Card
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox copy of the We Push Goal card. Edit it here before rolling
-            changes out to all users.
-          </p>
+        <DemoAccordion
+          value="demo-group-goal-card"
+          title="Demo Group Goal Card"
+          description="Sandbox copy of the We Push Goal card. Edit it here before rolling changes out to all users."
+          animationDelay="0.035s"
+        >
           <GroupMountainGoalCard
             totalPushUps={realStats.totalPushups}
             groupGoal={realStats.groupGoal}
@@ -340,12 +342,15 @@ const AdminPage = () => {
             year={new Date().getFullYear()}
             memberCount={realStats.activeUserCount}
           />
-        </div>
+        </DemoAccordion>
 
 
         {/* Demo Leaderboard List */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.045s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-4">Demo Leaderboard List</h2>
+        <DemoAccordion
+          value="demo-leaderboard"
+          title="Demo Leaderboard List"
+          animationDelay="0.045s"
+        >
           <LeaderboardPodium
             users={[
               { user_id: "demo-1", display_name: "MichiPU", avatar_url: "tiger", total_pushups: 17352, yearly_goal: 44000, progress_percent: 39, days_logged: 120, streak: 42, avg_pushups: 145 },
@@ -357,20 +362,18 @@ const AdminPage = () => {
               { user_id: "demo-7", display_name: "LionLift", avatar_url: "lion", total_pushups: 6710, yearly_goal: 30000, progress_percent: 22, days_logged: 70, streak: 4, avg_pushups: 96 },
             ]}
           />
-        </div>
+        </DemoAccordion>
 
 
 
 
         {/* Demo Player Card */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.05s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">
-            Demo Player Card
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox copy of the Player Card. Edit it here before rolling changes
-            out to all users.
-          </p>
+        <DemoAccordion
+          value="demo-player-card"
+          title="Demo Player Card"
+          description="Sandbox copy of the Player Card. Edit it here before rolling changes out to all users."
+          animationDelay="0.05s"
+        >
           <div className="py-4">
             <PlayerCard
               displayName="MichiPU"
@@ -383,59 +386,59 @@ const AdminPage = () => {
               daysWithEntries={148}
             />
           </div>
-        </div>
+        </DemoAccordion>
 
         {/* Demo – Disciplines */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.07s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">Demo – Disciplines</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox for a second discipline. Demo data only lives on this screen.
-          </p>
+        <DemoAccordion
+          value="demo-disciplines"
+          title="Demo – Disciplines"
+          description="Sandbox for a second discipline. Demo data only lives on this screen."
+          animationDelay="0.07s"
+          keepMounted
+        >
           <DemoDisciplines factor={demoMinuteFactor} onFactorChange={setDemoMinuteFactor} />
-        </div>
+        </DemoAccordion>
 
         {/* Demo – We Push */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.072s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">Demo – We Push</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox for push-ups and kettlebell in the group view. Demo data only lives on this screen.
-          </p>
-          <DemoWePush factor={demoMinuteFactor} />
-        </div>
+        <DemoAccordion
+          value="demo-we-push"
+          title="Demo – We Push"
+          description="Sandbox for push-ups and kettlebell in the group view. Demo data only lives on this screen."
+          animationDelay="0.072s"
+          keepMounted
+        >
+          {(open) => (
+            <DemoWePush factor={demoMinuteFactor} open={open} />
+          )}
+        </DemoAccordion>
 
         {/* Demo Daily Section */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.075s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">
-            Demo Daily Section
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox copy of the Daily Section. Edit it here before rolling
-            changes out to all users.
-          </p>
+        <DemoAccordion
+          value="demo-daily"
+          title="Demo Daily Section"
+          description="Sandbox copy of the Daily Section. Edit it here before rolling changes out to all users."
+          animationDelay="0.075s"
+        >
           <DailySection />
-        </div>
+        </DemoAccordion>
 
         {/* Demo Calendar Section */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.09s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">
-            Demo Calendar
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox copy of the Calendar. Edit it here before rolling changes
-            out to all users.
-          </p>
+        <DemoAccordion
+          value="demo-calendar"
+          title="Demo Calendar"
+          description="Sandbox copy of the Calendar. Edit it here before rolling changes out to all users."
+          animationDelay="0.09s"
+        >
           <CalendarSection />
-        </div>
+        </DemoAccordion>
 
         {/* Demo Bottom Navigation */}
-        <div className="mt-6 animate-slide-up" style={{ animationDelay: "0.1s" }}>
-          <h2 className="text-lg text-foreground font-semibold mb-2">
-            Demo Bottom Navigation
-          </h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Sandbox copy of the bottom nav. Edit it here before rolling changes
-            out to all users.
-          </p>
+        <DemoAccordion
+          value="demo-bottom-nav"
+          title="Demo Bottom Navigation"
+          description="Sandbox copy of the bottom nav. Edit it here before rolling changes out to all users."
+          animationDelay="0.1s"
+        >
           <Button
             onClick={() => setDemoNavEnabled(!demoNavActive)}
             variant={demoNavActive ? "destructive" : "default"}
@@ -446,7 +449,7 @@ const AdminPage = () => {
           <div className="py-4">
             <DemoBottomNav />
           </div>
-        </div>
+        </DemoAccordion>
       </div>
 
       {demoNavActive && (

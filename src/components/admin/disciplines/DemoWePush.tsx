@@ -105,15 +105,15 @@ const StackedMemberBar = ({ name, pushups, kettlebell, total, target, mode, fact
   );
 };
 
-const DailyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, days }: { data: DemoGroupData; mode: WePushMode; factor: number; today: Date; selectedDate: Date; setSelectedDate: (date: Date) => void; days: Date[] }) => {
-  const [open, setOpen] = useState(false);
+const DailyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, days, open }: { data: DemoGroupData; mode: WePushMode; factor: number; today: Date; selectedDate: Date; setSelectedDate: (date: Date) => void; days: Date[]; open: boolean }) => {
+  const [expanded, setExpanded] = useState(false);
   const dayScroll = useRef<HTMLDivElement>(null);
   const key = dayKey(selectedDate);
   useEffect(() => {
     const container = dayScroll.current;
     const selected = container?.querySelector<HTMLElement>(`[data-day-key="${key}"]`);
-    if (container && selected) container.scrollTo({ left: selected.offsetLeft - container.clientWidth / 2 + selected.clientWidth / 2, behavior: "smooth" });
-  }, [key]);
+    if (container && selected && container.clientWidth > 0) container.scrollTo({ left: selected.offsetLeft - container.clientWidth / 2 + selected.clientWidth / 2, behavior: "smooth" });
+  }, [key, open]);
   const contributions = DEMO_GROUP_MEMBERS.map((member) => {
     const pushups = data[member.id]?.pushups[key] ?? 0;
     const kettlebell = data[member.id]?.kettlebell[key] ?? 0;
@@ -123,15 +123,15 @@ const DailyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, d
   const target = groupTarget(DEMO_GROUP_MEMBERS, mode, "day", factor);
   const percentage = target ? Math.round((total / target) * 100) : 0;
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
+    <Collapsible open={expanded} onOpenChange={setExpanded}>
       <div className={card}>
-        <CollapsibleTrigger asChild><button className="flex items-center justify-between w-full mb-[6px] px-[10px]"><h2 className="text-lg font-semibold">Daily We Push</h2>{open ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}</button></CollapsibleTrigger>
+        <CollapsibleTrigger asChild><button className="flex items-center justify-between w-full mb-[6px] px-[10px]"><h2 className="text-lg font-semibold">Daily We Push</h2>{expanded ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}</button></CollapsibleTrigger>
         <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
         <div ref={dayScroll} data-horizontal-scroll className="flex gap-2 overflow-x-auto mb-4 scrollbar-hide -mx-2 px-2 py-[2px]">
-          {days.map((day) => <button key={dayKey(day)} data-day-key={dayKey(day)} onClick={() => { setSelectedDate(day); setOpen(true); }} style={glassBtn} className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap ${isSameDay(day, selectedDate) ? "text-primary" : "text-muted-foreground"}`}>{format(day, "EEE, MMM d")}{isSameDay(day, today) && " · Today"}</button>)}
+          {days.map((day) => <button key={dayKey(day)} data-day-key={dayKey(day)} onClick={() => { setSelectedDate(day); setExpanded(true); }} style={glassBtn} className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap ${isSameDay(day, selectedDate) ? "text-primary" : "text-muted-foreground"}`}>{format(day, "EEE, MMM d")}{isSameDay(day, today) && " · Today"}</button>)}
         </div>
         {mode === "combined" && <Legend />}
-        <button className="flex items-center justify-between w-full p-[10px] mb-4 text-left" onClick={() => setOpen(!open)}>
+        <button className="flex items-center justify-between w-full p-[10px] mb-4 text-left" onClick={() => setExpanded(!expanded)}>
           <div><p className="font-black text-xl">{fmt(total)}</p><p className="text-sm text-muted-foreground">{unitLabel(mode)}</p></div>
           <div className="text-right"><p className="font-bold text-xl">{percentage}%</p><p className="text-sm text-muted-foreground">of {fmt(target)} target</p></div>
         </button>
@@ -145,16 +145,16 @@ const DailyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, d
   );
 };
 
-const WeeklyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, weeks }: { data: DemoGroupData; mode: WePushMode; factor: number; today: Date; selectedDate: Date; setSelectedDate: (date: Date) => void; weeks: Date[] }) => {
-  const [open, setOpen] = useState(false);
+const WeeklyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, weeks, open }: { data: DemoGroupData; mode: WePushMode; factor: number; today: Date; selectedDate: Date; setSelectedDate: (date: Date) => void; weeks: Date[]; open: boolean }) => {
+  const [expanded, setExpanded] = useState(false);
   const weekScroll = useRef<HTMLDivElement>(null);
   const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
   const weekKey = dayKey(weekStart);
   useEffect(() => {
     const container = weekScroll.current;
     const selected = container?.querySelector<HTMLElement>(`[data-week-key="${weekKey}"]`);
-    if (container && selected) container.scrollTo({ left: selected.offsetLeft - container.clientWidth / 2 + selected.clientWidth / 2, behavior: "smooth" });
-  }, [weekKey]);
+    if (container && selected && container.clientWidth > 0) container.scrollTo({ left: selected.offsetLeft - container.clientWidth / 2 + selected.clientWidth / 2, behavior: "smooth" });
+  }, [weekKey, open]);
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const values = days.map((day) => {
     const key = dayKey(day);
@@ -168,15 +168,15 @@ const WeeklyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, 
   const dailyTarget = groupTarget(DEMO_GROUP_MEMBERS, mode, "day", factor);
   const max = Math.max(dailyTarget, ...values.map((v) => v.total), 1);
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
+    <Collapsible open={expanded} onOpenChange={setExpanded}>
       <div className={card}>
-        <CollapsibleTrigger asChild><button className="flex items-center justify-between w-full mb-[6px] px-[10px]"><h2 className="text-lg font-semibold">Weekly We Push</h2>{open ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}</button></CollapsibleTrigger>
+        <CollapsibleTrigger asChild><button className="flex items-center justify-between w-full mb-[6px] px-[10px]"><h2 className="text-lg font-semibold">Weekly We Push</h2>{expanded ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}</button></CollapsibleTrigger>
         <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
         <div ref={weekScroll} data-horizontal-scroll className="flex gap-2 overflow-x-auto mb-4 scrollbar-hide -mx-2 px-2 py-[2px]">
-          {weeks.map((week) => <button key={dayKey(week)} data-week-key={dayKey(week)} onClick={() => { setSelectedDate(week > today ? today : week); setOpen(true); }} style={glassBtn} className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap ${isSameDay(week, weekStart) ? "text-primary" : "text-muted-foreground"}`}>CW {format(week, "I")} · {format(week, "MMM d")}</button>)}
+          {weeks.map((week) => <button key={dayKey(week)} data-week-key={dayKey(week)} onClick={() => { setSelectedDate(week > today ? today : week); setExpanded(true); }} style={glassBtn} className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap ${isSameDay(week, weekStart) ? "text-primary" : "text-muted-foreground"}`}>CW {format(week, "I")} · {format(week, "MMM d")}</button>)}
         </div>
         {mode === "combined" && <Legend />}
-        <button className="flex items-center justify-between w-full p-3 mb-2 text-left" onClick={() => setOpen(!open)}><div><p className="font-black text-xl">{fmt(total)}</p><p className="text-sm text-muted-foreground">{unitLabel(mode)}</p></div><div className="text-right"><p className="font-bold text-xl">{percentage}%</p><p className="text-sm text-muted-foreground">of {fmt(target)} target</p></div></button>
+        <button className="flex items-center justify-between w-full p-3 mb-2 text-left" onClick={() => setExpanded(!expanded)}><div><p className="font-black text-xl">{fmt(total)}</p><p className="text-sm text-muted-foreground">{unitLabel(mode)}</p></div><div className="text-right"><p className="font-bold text-xl">{percentage}%</p><p className="text-sm text-muted-foreground">of {fmt(target)} target</p></div></button>
         <div className="flex items-end justify-between gap-1 h-32 mb-4 pt-5 mx-[10px]">
           {values.map((value) => {
             const height = value.total ? Math.max(8, (value.total / max) * 100) : 0;
@@ -218,7 +218,7 @@ const GoalDemo = ({ rows, mode, factor, year }: { rows: DemoRankingRow[]; mode: 
   return <div className={card}><div className="mb-[6px] px-[10px]"><h2 className="text-lg font-semibold">We Push Goal {year}</h2></div><div className="h-px mb-4 mx-[10px] bg-[#3b404f]" /><div className="flex items-start justify-between gap-4 mx-[10px] mt-2"><div><p className="text-sm text-muted-foreground">Completed</p>{value(total, true)}</div><div><p className="text-sm text-muted-foreground">Remaining</p>{value(Math.max(0, goal - total))}</div><div><p className="text-sm text-muted-foreground">Goal</p>{value(goal)}</div></div><div className="mt-4 h-3 rounded-full overflow-hidden bg-[#3b404f] mx-[10px]"><div className="h-full rounded-full bg-[#7036FF] transition-all duration-700" style={{ width: `${Math.min(100, average)}%` }} /></div><div className="flex items-center justify-center gap-2 mt-2"><span className="w-2 h-2 rounded-full bg-[#7036FF]" /><p className="text-sm text-muted-foreground">Average progress {average.toFixed(1)}%</p></div></div>;
 };
 
-const DemoWePush = ({ factor }: { factor: number }) => {
+const DemoWePush = ({ factor, open = true }: { factor: number; open?: boolean }) => {
   const today = useMemo(() => new Date(), []);
   const [data, setData] = useState<DemoGroupData>(() => emptyDemoGroupData());
   const [mode, setMode] = useState<WePushMode>("combined");
@@ -298,8 +298,8 @@ const DemoWePush = ({ factor }: { factor: number }) => {
           </>}
         </div>
       </div>
-      <DailyDemo data={data} mode={mode} factor={factor} today={today} selectedDate={selectedDate} setSelectedDate={setSelectedDate} days={days} />
-      <WeeklyDemo data={data} mode={mode} factor={factor} today={today} selectedDate={selectedDate} setSelectedDate={setSelectedDate} weeks={weeks} />
+      <DailyDemo data={data} mode={mode} factor={factor} today={today} selectedDate={selectedDate} setSelectedDate={setSelectedDate} days={days} open={open} />
+      <WeeklyDemo data={data} mode={mode} factor={factor} today={today} selectedDate={selectedDate} setSelectedDate={setSelectedDate} weeks={weeks} open={open} />
       <GoalDemo rows={yearRows} mode={mode} factor={factor} year={today.getFullYear()} />
     </div>
   );
