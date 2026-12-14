@@ -6,6 +6,8 @@ import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { DemoVerticalTierBar } from "./DemoTierBar";
+import { buildSegments, tierColor } from "@/lib/demoDisciplineConfig";
 import {
   adjustEntry, buildSampleData, dayKey, formatHours, kbStep, kbTargets, projectGoalDate, sumRange, sumYear, toPU,
   DEFAULT_PU_DAILY_TARGET, DEFAULT_WORKOUTS_PER_WEEK, KB_LEVEL_MINUTES,
@@ -19,7 +21,6 @@ const glassBtn: React.CSSProperties = {
   boxShadow: "inset 0 2px 4px rgba(0,0,0,0.55), inset 0 -1px 2px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3)",
 };
 const card = "bg-card/40 rounded-2xl border border-[#3B404F] p-[10px]";
-const tierColor = (pct: number) => (pct > 400 ? "#FF8C00" : pct > 200 ? "#C029DE" : pct > 100 ? "#7036FF" : "#0ABAB5");
 
 interface Ctx {
   pushups: DemoEntries; kettlebell: DemoEntries; factor: number; puTarget: number; level: KbLevel; style: KbStyle; workouts: number;
@@ -161,11 +162,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks }: {
             const pct = dailyTarget > 0 ? (c / dailyTarget) * 100 : 0;
             return (
               <div key={dayKey(day)} className="flex flex-col items-center flex-1 h-full">
-                <div className="relative flex-1 w-full flex items-end justify-center">
-                  <div className="absolute inset-y-0 w-full max-w-[20px] rounded-full bg-white/5" />
-                  <div className="relative w-full max-w-[20px] rounded-full transition-all duration-700"
-                    style={{ height: c ? `${Math.max(8, (c / maxBar) * 100)}%` : "4px", background: c ? tierColor(pct) : "transparent" }} />
-                </div>
+                <DemoVerticalTierBar segments={buildSegments({ [d]: c }, ctx.factor)} pct={pct} heightPct={c ? Math.max(8, (c / maxBar) * 100) : 0} />
                 <span className={`text-[10px] mt-1 ${isSameDay(day, today) ? "text-primary font-bold" : "text-muted-foreground"}`}>{format(day, "EEE").charAt(0)}</span>
               </div>
             );

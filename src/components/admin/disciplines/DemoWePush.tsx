@@ -9,6 +9,8 @@ import { getAvatarById } from "@/data/avatars";
 import defaultAvatarList from "@/assets/default-avatar-list.svg";
 import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 import { dayKey, formatHours } from "@/lib/demoDisciplines";
+import { buildSegments, segmentTooltip, tierColor } from "@/lib/demoDisciplineConfig";
+import { DemoHorizontalTierBar, DemoVerticalTierBar } from "./DemoTierBar";
 import {
   buildDemoGroupSample, currentStreak, DEMO_GROUP_MEMBERS, emptyDemoGroupData, groupTarget,
   memberTarget, modeTotal, nonKettlebellMembers, rankDemoMembers,
@@ -74,33 +76,13 @@ const DemoList = ({ rows, data, mode, factor, today }: { rows: DemoRankingRow[];
   </div>
 );
 
-const Legend = () => (
-  <div className="flex items-center justify-center gap-4 text-[10px] text-muted-foreground mb-3">
-    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#7036FF]" />Push-ups</span>
-    <span className="flex items-center gap-1.5"><img src={kettleBellAsset.url} alt="" className="w-3 h-3 brightness-0 invert" /><span className="w-2 h-2 rounded-full bg-[#0ABAB5]" />Kettlebell</span>
-  </div>
-);
-
-const StackedMemberBar = ({ name, pushups, kettlebell, total, target, mode, factor }: { name: string; pushups: number; kettlebell: number; total: number; target: number; mode: WePushMode; factor: number }) => {
-  const pct = target ? Math.min(100, (total / target) * 100) : 0;
-  const puValue = mode === "kettlebell" ? 0 : mode === "combined" ? pushups : total;
-  const kbValue = mode === "combined" ? kettlebell * factor : 0;
-  const puShare = total ? (puValue / total) * 100 : 0;
-  const kbShare = total ? (kbValue / total) * 100 : 0;
+const MemberBar = ({ name, pushups, kettlebell, total, target, mode, factor }: { name: string; pushups: number; kettlebell: number; total: number; target: number; mode: WePushMode; factor: number }) => {
+  const segments = mode === "combined" ? buildSegments({ pushups, kettlebell }, factor) : buildSegments({ [mode]: mode === "pushups" ? pushups : kettlebell }, factor);
+  const pct = target ? (total / target) * 100 : 0;
   return (
     <div className="py-3 px-3 flex items-center gap-3">
       <span className="text-sm text-foreground truncate w-16 shrink-0">{name}</span>
-      <div className="flex-1 relative h-2 rounded-full bg-white/5 mr-2">
-        <div className="absolute inset-y-0 left-0 flex overflow-hidden rounded-full" style={{ width: `${pct}%` }}>
-          {puValue > 0 && <div style={{ width: `${puShare}%`, background: mode === "pushups" ? "linear-gradient(90deg,#7036FF,#C029DE)" : "#7036FF" }} />}
-          {kbValue > 0 && <div className="bg-[#0ABAB5]" style={{ width: `${kbShare}%` }} />}
-          {mode === "kettlebell" && <div className="w-full bg-[#0ABAB5]" />}
-        </div>
-        <div className="absolute top-1/2 flex items-center justify-center rounded-full bg-background border-2 border-[#0ABAB5] min-w-[44px] h-[22px] px-1.5 pointer-events-none" style={{ left: `${pct}%`, transform: "translate(-50%,-50%)" }}>
-          <span className="text-[11px] font-bold leading-none text-white">{fmt(total)}</span>
-        </div>
-      </div>
-      <span className="w-5 shrink-0 flex justify-center">{kettlebell > 0 && mode !== "pushups" && <img src={kettleBellAsset.url} alt="" className="w-4 h-4 brightness-0 invert" />}</span>
+      <DemoHorizontalTierBar segments={segments} pct={pct} label={fmt(total)} tooltip={mode === "combined" ? segmentTooltip(segments, factor) : undefined} />
     </div>
   );
 };
@@ -130,14 +112,13 @@ const DailyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, d
         <div ref={dayScroll} data-horizontal-scroll className="flex gap-2 overflow-x-auto mb-4 scrollbar-hide -mx-2 px-2 py-[2px]">
           {days.map((day) => <button key={dayKey(day)} data-day-key={dayKey(day)} onClick={() => { setSelectedDate(day); setExpanded(true); }} style={glassBtn} className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap ${isSameDay(day, selectedDate) ? "text-primary" : "text-muted-foreground"}`}>{format(day, "EEE, MMM d")}{isSameDay(day, today) && " · Today"}</button>)}
         </div>
-        {mode === "combined" && <Legend />}
         <button className="flex items-center justify-between w-full p-[10px] mb-4 text-left" onClick={() => setExpanded(!expanded)}>
           <div><p className="font-black text-xl">{fmt(total)}</p><p className="text-sm text-muted-foreground">{unitLabel(mode)}</p></div>
           <div className="text-right"><p className="font-bold text-xl">{percentage}%</p><p className="text-sm text-muted-foreground">of {fmt(target)} target</p></div>
         </button>
-        <div className="px-[10px]"><div className="h-2 rounded-full mb-4 bg-white/5 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-[#0ABAB5] to-[#7036FF]" style={{ width: `${Math.min(100, percentage)}%` }} /></div></div>
+        <div className="px-[10px]"><div className="h-2 rounded-full mb-4 bg-white/5 overflow-hidden"><div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(100, percentage)}%`, background: tierColor(percentage) }} /></div></div>
         <CollapsibleContent>
-          {contributions.length ? contributions.map((row, index) => <div key={row.member.id}><StackedMemberBar name={row.member.name} pushups={row.pushups} kettlebell={row.kettlebell} total={row.total} target={memberTarget(row.member, mode, "day", factor)} mode={mode} factor={factor} />{index < contributions.length - 1 && <div className="h-px mx-3 bg-[#575F78]" />}</div>) : <p className="text-sm text-muted-foreground text-center py-2">No activity logged for this day</p>}
+          {contributions.length ? contributions.map((row, index) => <div key={row.member.id}><MemberBar name={row.member.name} pushups={row.pushups} kettlebell={row.kettlebell} total={row.total} target={memberTarget(row.member, mode, "day", factor)} mode={mode} factor={factor} />{index < contributions.length - 1 && <div className="h-px mx-3 bg-[#575F78]" />}</div>) : <p className="text-sm text-muted-foreground text-center py-2">No activity logged for this day</p>}
           <p className="text-xs text-muted-foreground text-center mt-3">Based on {DEMO_GROUP_MEMBERS.length} demo members</p>
         </CollapsibleContent>
       </div>
@@ -175,27 +156,15 @@ const WeeklyDemo = ({ data, mode, factor, today, selectedDate, setSelectedDate, 
         <div ref={weekScroll} data-horizontal-scroll className="flex gap-2 overflow-x-auto mb-4 scrollbar-hide -mx-2 px-2 py-[2px]">
           {weeks.map((week) => <button key={dayKey(week)} data-week-key={dayKey(week)} onClick={() => { setSelectedDate(week > today ? today : week); setExpanded(true); }} style={glassBtn} className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap ${isSameDay(week, weekStart) ? "text-primary" : "text-muted-foreground"}`}>CW {format(week, "I")} · {format(week, "MMM d")}</button>)}
         </div>
-        {mode === "combined" && <Legend />}
         <button className="flex items-center justify-between w-full p-3 mb-2 text-left" onClick={() => setExpanded(!expanded)}><div><p className="font-black text-xl">{fmt(total)}</p><p className="text-sm text-muted-foreground">{unitLabel(mode)}</p></div><div className="text-right"><p className="font-bold text-xl">{percentage}%</p><p className="text-sm text-muted-foreground">of {fmt(target)} target</p></div></button>
         <div className="flex items-end justify-between gap-1 h-32 mb-4 pt-5 mx-[10px]">
           {values.map((value) => {
             const height = value.total ? Math.max(8, (value.total / max) * 100) : 0;
-            const pu = mode === "kettlebell" ? 0 : mode === "combined" ? value.pushups : value.total;
-            const kb = mode === "combined" ? value.kettlebell * factor : 0;
+            const segments = mode === "combined" ? buildSegments({ pushups: value.pushups, kettlebell: value.kettlebell }, factor) : buildSegments({ [mode]: mode === "pushups" ? value.pushups : value.kettlebell }, factor);
+            const pct = dailyTarget ? (value.total / dailyTarget) * 100 : 0;
             return (
               <div key={dayKey(value.day)} className="flex flex-col items-center flex-1 h-full">
-                <div className="relative flex-1 w-full flex items-end justify-center">
-                  <div className="absolute inset-y-0 w-full max-w-[20px] rounded-full bg-white/5" />
-                  {value.total > 0 && (
-                    <>
-                      <span className="absolute left-1/2 -translate-x-1/2 text-[9px] font-bold text-foreground whitespace-nowrap" style={{ bottom: `calc(${height}% + 3px)` }}>{fmt(value.total)}</span>
-                      <div className="relative w-full max-w-[20px] rounded-full overflow-hidden flex flex-col justify-end" style={{ height: `${height}%` }}>
-                        {kb > 0 && <div className="w-full bg-[#0ABAB5]" style={{ height: `${(kb / value.total) * 100}%` }} />}
-                        {(pu > 0 || mode === "kettlebell") && <div className="w-full" style={{ height: `${mode === "kettlebell" ? 100 : (pu / value.total) * 100}%`, background: mode === "kettlebell" ? "#0ABAB5" : "linear-gradient(0deg,#7036FF,#C029DE)" }} />}
-                      </div>
-                    </>
-                  )}
-                </div>
+                <DemoVerticalTierBar segments={segments} pct={pct} heightPct={height} label={value.total ? fmt(value.total) : undefined} tooltip={mode === "combined" && value.total ? segmentTooltip(segments, factor) : undefined} />
                 <span className={`text-[10px] mt-1 ${isSameDay(value.day, today) ? "text-primary font-bold" : "text-muted-foreground"}`}>{format(value.day, "EEE").charAt(0)}</span>
               </div>
             );
