@@ -1,4 +1,4 @@
 # Task roadmap
 
-- [x] Add the admin-only Demo – We Push sandbox below Demo – Disciplines, with shared kettlebell conversion settings and no production data access.
-- [x] Verify demo calculations, mobile layout, tab/swipe interactions, and sample/reset controls.
+- [ ] Add the admin-only Demo Welcome sandbox (push-up goal, kettlebell goal, summary) with in-memory state only; waits on plan approval.
+- [ ] Verify the Demo Welcome flow at 375px and that it makes no backend requests.
