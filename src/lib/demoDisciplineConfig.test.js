@@ -21,7 +21,8 @@ describe("demo discipline bars", () => {
   });
   test("icon replaces coinciding tier dot", () => {
     const s = buildSegments({ pushups: 100, kettlebell: 10 }, 10); // 200 PU, boundary at 50%
-    expect(visibleTierDots(200.5, s).map((d) => Math.round(d.pos))).toEqual([100]); // 100% dot at ~50% hidden by icon
+    expect(visibleTierDots(200.5, s)).toEqual([]); // 100% dot at ~50% hidden by icon; 200% not crossed yet
+    expect(visibleTierDots(250, s).map((d) => Math.round(d.pos))).toEqual([40, 80]); // dots away from the icon stay
   });
   test("single discipline uses its own target", () => {
     expect(tierColor((18 / 18) * 100)).toBe("#0ABAB5");
