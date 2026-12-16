@@ -22,6 +22,7 @@ import DemoAccountsCard from "@/components/DemoAccountsCard";
 import DemoDisciplines from "@/components/admin/disciplines/DemoDisciplines";
 import DemoWePush from "@/components/admin/disciplines/DemoWePush";
 import DemoAccordion from "@/components/admin/DemoAccordion";
+import DemoWelcome from "@/components/admin/DemoWelcome";
 import { DEFAULT_MINUTE_FACTOR } from "@/lib/demoDisciplines";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import smallCircleIcon from "@/assets/small-circle-icon-2.svg";
@@ -386,6 +387,17 @@ const AdminPage = () => {
               daysWithEntries={148}
             />
           </div>
+        </DemoAccordion>
+
+        {/* Demo Welcome */}
+        <DemoAccordion
+          value="demo-welcome"
+          title="Demo Welcome"
+          description="Sandbox copy of the welcome flow with a kettlebell goal. Nothing is saved."
+          animationDelay="0.068s"
+          keepMounted
+        >
+          <DemoWelcome />
         </DemoAccordion>
 
         {/* Demo – Disciplines */}
