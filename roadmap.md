@@ -1,4 +1,7 @@
 # Task roadmap
 
-- [x] Add the admin-only Demo Welcome sandbox (push-up goal, kettlebell goal, summary) with in-memory state only.
-- [x] Verify the Demo Welcome flow at 375px and that it makes no backend requests.
+- [ ] Kettlebell on You Push behind the scheduled switch — waiting for plan approval.
+  - [ ] Database: switch setting, kettlebell entries, per-user kettlebell settings
+  - [ ] Admin "Kettlebell feature" panel
+  - [ ] Push-ups | Kettlebell tabs and Kettlebell tab on You Push
+  - [ ] Tests and check of all four states as admin and normal user
