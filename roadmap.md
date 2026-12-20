@@ -1,7 +1,4 @@
 # Task roadmap
 
-- [ ] Kettlebell on You Push behind the scheduled switch — waiting for plan approval.
-  - [ ] Database: switch setting, kettlebell entries, per-user kettlebell settings
-  - [ ] Admin "Kettlebell feature" panel
-  - [ ] Push-ups | Kettlebell tabs and Kettlebell tab on You Push
-  - [ ] Tests and check of all four states as admin and normal user
+- [x] Kettlebell on You Push behind the scheduled switch (database, admin panel, tabs, tests, checks as admin and normal user).
+- [ ] Optional next step, waiting on Mike: bring combined push-up + kettlebell numbers into the real We Push page and leaderboard.

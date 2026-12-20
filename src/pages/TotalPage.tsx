@@ -24,6 +24,9 @@ import DemoBanner from "@/components/DemoBanner";
 import BrickBreakerGame from "@/components/BrickBreakerGame";
 import SpaceShooterGame from "@/components/SpaceShooterGame";
 import MiniGameSelectorLayer from "@/components/MiniGameSelectorLayer";
+import DisciplineTabs from "@/components/kettlebell/DisciplineTabs";
+import KettlebellTab from "@/components/kettlebell/KettlebellTab";
+import { useKettlebellFlag } from "@/hooks/useKettlebellFlag";
 
 const TotalPage = () => {
   const navigate = useNavigate();
@@ -43,6 +46,7 @@ const TotalPage = () => {
   const { avatar } = useUserAvatar();
   const { user: authUser } = useAuth();
   const { isGameActive } = useGame();
+  const kb = useKettlebellFlag();
   const groupEntriesQuery = useGroupEntries();
   const allEntries = groupEntriesQuery.data || [];
 
@@ -255,8 +259,12 @@ const TotalPage = () => {
         </header>
 
 
+        <DisciplineTabs
+          enabled={kb.access !== "none"}
+          kettlebell={kb.access !== "none" ? <KettlebellTab access={kb.access} liveFrom={kb.flag?.live_from ?? null} /> : null}
+        >
         {/* Daily Push-ups + Calendar */}
-        <div className="animate-slide-up" style={{ animationDelay: "0.1s" }}>
+        <div className="animate-slide-up" data-swipe-zone style={{ animationDelay: "0.1s" }}>
           <DailySection />
         </div>
 
@@ -427,6 +435,7 @@ const TotalPage = () => {
         
 
 
+        </DisciplineTabs>
       </div>
 
       <BrickBreakerGame isOpen={activeGame === "brickbreaker"} onClose={() => setActiveGame(null)} />

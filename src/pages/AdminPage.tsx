@@ -23,6 +23,7 @@ import DemoDisciplines from "@/components/admin/disciplines/DemoDisciplines";
 import DemoWePush from "@/components/admin/disciplines/DemoWePush";
 import DemoAccordion from "@/components/admin/DemoAccordion";
 import DemoWelcome from "@/components/admin/DemoWelcome";
+import KettlebellFeaturePanel from "@/components/admin/KettlebellFeaturePanel";
 import { DEFAULT_MINUTE_FACTOR } from "@/lib/demoDisciplines";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import smallCircleIcon from "@/assets/small-circle-icon-2.svg";
@@ -176,6 +177,8 @@ const AdminPage = () => {
             This is the admin area. Admin tools and controls will live here.
           </p>
         </div>
+
+        <KettlebellFeaturePanel />
 
         <DemoAccountsCard />
 

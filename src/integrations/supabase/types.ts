@@ -106,6 +106,74 @@ export type Database = {
         }
         Relationships: []
       }
+      feature_flags: {
+        Row: {
+          key: string
+          live_from: string | null
+          manual_state: string
+          teaser_from: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          live_from?: string | null
+          manual_state?: string
+          teaser_from?: string | null
+          updated_at?: string
+        }
+        Update: {
+          key?: string
+          live_from?: string | null
+          manual_state?: string
+          teaser_from?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      kettlebell_entries: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          minutes: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date: string
+          id?: string
+          minutes?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          minutes?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kettlebell_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kettlebell_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_progress"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -116,6 +184,9 @@ export type Database = {
           goal_set_year: number | null
           id: string
           is_test: boolean
+          kb_level: string
+          kb_style: string
+          kb_workouts_per_week: number
           onboarded: boolean
           updated_at: string
           yearly_goal: number
@@ -130,6 +201,9 @@ export type Database = {
           goal_set_year?: number | null
           id: string
           is_test?: boolean
+          kb_level?: string
+          kb_style?: string
+          kb_workouts_per_week?: number
           onboarded?: boolean
           updated_at?: string
           yearly_goal?: number
@@ -143,6 +217,9 @@ export type Database = {
           goal_set_year?: number | null
           id?: string
           is_test?: boolean
+          kb_level?: string
+          kb_style?: string
+          kb_workouts_per_week?: number
           onboarded?: boolean
           updated_at?: string
           yearly_goal?: number
@@ -281,6 +358,7 @@ export type Database = {
         Args: { _goal: number; _user_id: string; _year: number }
         Returns: undefined
       }
+      can_use_kettlebell: { Args: Record<PropertyKey, never>; Returns: boolean }
       complete_goal_and_set_next: {
         Args: { _next_goal: number; _reached_goal: number }
         Returns: undefined
@@ -291,6 +369,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      kettlebell_effective_state: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       start_year_with_goal: { Args: { _goal: number }; Returns: undefined }
     }

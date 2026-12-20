@@ -36,6 +36,13 @@
       "when": 1796389534704,
       "tag": "0004_year_end_results_and_yearly_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797787977939,
+      "tag": "0005_kettlebell_feature_flag_and_entries",
+      "breakpoints": true
     }
   ]
 }
