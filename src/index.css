@@ -98,7 +98,7 @@
     --ring: 178 90% 38%;
   }
 
-  :root[data-color-theme="midnight"] {
+  :is(:root, .theme-scope)[data-color-theme="midnight"] {
     --background: 225 20% 4%;
     --card: 225 20% 7%;
     --popover: 225 20% 6%;
@@ -542,7 +542,7 @@
 /* ───────────────────────── Frost (light) color theme ─────────────────────────
    Everything below is scoped to Frost, so Classic and Midnight render unchanged.
    Components read the Frost-only tokens through var(--token, <dark value>). */
-:root[data-color-theme="frost"] {
+:is(:root, .theme-scope)[data-color-theme="frost"] {
   color-scheme: light;
 
   --background: 216 26% 96%;
@@ -610,142 +610,196 @@
 }
 
 /* Cards */
-:root[data-color-theme="frost"] .bg-card\/40,
-:root[data-color-theme="frost"] .card-glass {
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-card\/40,
+:is(:root, .theme-scope)[data-color-theme="frost"] .card-glass {
   box-shadow: var(--frost-card-shadow);
 }
 
 /* Text that was white or near-white on dark surfaces. Filled color chips keep their white label. */
-:root[data-color-theme="frost"] .text-white:not([class*="bg-[#"]):not(.bg-amber-700):not(.bg-gradient-to-r):not(.bg-primary),
-:root[data-color-theme="frost"] .text-white\/90,
-:root[data-color-theme="frost"] .text-slate-50,
-:root[data-color-theme="frost"] .text-slate-100,
-:root[data-color-theme="frost"] .text-gray-300,
-:root[data-color-theme="frost"] .text-\[\#D9D9D9\],
-:root[data-color-theme="frost"] .hover\:text-white:hover:not([class*="hover:bg-[#"]) {
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-white:not([class*="bg-[#"]):not(.bg-amber-700):not(.bg-gradient-to-r):not(.bg-primary),
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-white\/90,
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-slate-50,
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-slate-100,
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-gray-300,
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#D9D9D9\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .hover\:text-white:hover:not([class*="hover:bg-[#"]) {
   color: var(--frost-text);
 }
-:root[data-color-theme="frost"] .text-\[\#a7a8aa\] { color: var(--frost-muted); }
-:root[data-color-theme="frost"] .text-\[\#CBCCCC\] { color: #A4AAB6; }
-:root[data-color-theme="frost"] [class*="[text-shadow:"] { text-shadow: none; }
-:root[data-color-theme="frost"] .decoration-white { text-decoration-color: currentColor; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#a7a8aa\] { color: var(--frost-muted); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#CBCCCC\] { color: #A4AAB6; }
+:is(:root, .theme-scope)[data-color-theme="frost"] [class*="[text-shadow:"] { text-shadow: none; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .decoration-white { text-decoration-color: currentColor; }
 
 /* Teal as text, active borders and selection fill */
-:root[data-color-theme="frost"] .text-\[\#0ABAB5\],
-:root[data-color-theme="frost"] .text-\[\#0ab8b2\],
-:root[data-color-theme="frost"] .text-primary,
-:root[data-color-theme="frost"] .hover\:text-primary:hover {
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#0ABAB5\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#0ab8b2\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-primary,
+:is(:root, .theme-scope)[data-color-theme="frost"] .hover\:text-primary:hover {
   color: var(--frost-teal-text);
 }
-:root[data-color-theme="frost"] .border-\[\#0ABAB5\],
-:root[data-color-theme="frost"] .border-\[\#0ABAB5\]\/70,
-:root[data-color-theme="frost"] .border-\[\#0ABAB5\]\/40,
-:root[data-color-theme="frost"] .hover\:border-\[\#0ABAB5\]\/50:hover,
-:root[data-color-theme="frost"] .border-primary {
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-\[\#0ABAB5\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-\[\#0ABAB5\]\/70,
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-\[\#0ABAB5\]\/40,
+:is(:root, .theme-scope)[data-color-theme="frost"] .hover\:border-\[\#0ABAB5\]\/50:hover,
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-primary {
   border-color: var(--frost-teal-text);
 }
-:root[data-color-theme="frost"] .bg-\[\#0ABAB5\]\/10,
-:root[data-color-theme="frost"] .bg-\[\#0ABAB5\]\/15,
-:root[data-color-theme="frost"] .bg-\[\#0ABAB5\]\/20,
-:root[data-color-theme="frost"] .active\:bg-\[\#0ABAB5\]\/25:active {
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#0ABAB5\]\/10,
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#0ABAB5\]\/15,
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#0ABAB5\]\/20,
+:is(:root, .theme-scope)[data-color-theme="frost"] .active\:bg-\[\#0ABAB5\]\/25:active {
   background-color: var(--frost-teal-fill);
 }
 /* Filled teal buttons keep a white label. */
-:root[data-color-theme="frost"] .hover\:bg-\[\#0ABAB5\]:hover { color: #fff; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .hover\:bg-\[\#0ABAB5\]:hover { color: #fff; }
 
 /* Tier colors used as small text get a darker shade of the same hue; bars and rings keep the exact tier colors. */
-:root[data-color-theme="frost"] .text-\[\#C029DE\],
-:root[data-color-theme="frost"] .text-\[\#c02bde\],
-:root[data-color-theme="frost"] .text-\[\#d291df\] { color: var(--frost-magenta-text); }
-:root[data-color-theme="frost"] .border-\[\#C029DE\] { border-color: var(--frost-magenta-text); }
-:root[data-color-theme="frost"] .text-\[\#FF8C00\] { color: var(--frost-orange-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#C029DE\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#c02bde\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#d291df\] { color: var(--frost-magenta-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-\[\#C029DE\] { border-color: var(--frost-magenta-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-\[\#FF8C00\] { color: var(--frost-orange-text); }
 
 /* Borders and outlines that were white */
-:root[data-color-theme="frost"] .border-white { border-color: var(--frost-text); }
-:root[data-color-theme="frost"] .border-white\/60 { border-color: rgba(16, 18, 20, 0.45); }
-:root[data-color-theme="frost"] .border-white\/40 { border-color: rgba(16, 18, 20, 0.25); }
-:root[data-color-theme="frost"] .border-white\/20 { border-color: rgba(16, 18, 20, 0.12); }
-:root[data-color-theme="frost"] .border-white\/10 { border-color: rgba(16, 18, 20, 0.08); }
-:root[data-color-theme="frost"] .border-\[\#EEEEEE\] { border-color: rgba(16, 18, 20, 0.28); }
-:root[data-color-theme="frost"] .border-\[\#D9D9D9\] { border-color: rgba(16, 18, 20, 0.28); }
-:root[data-color-theme="frost"] .ring-white { --tw-ring-color: var(--frost-text); }
-:root[data-color-theme="frost"] .ring-white\/5 { --tw-ring-color: rgba(16, 18, 20, 0.06); }
-:root[data-color-theme="frost"] .focus-visible\:ring-white\/40:focus-visible { --tw-ring-color: rgba(16, 18, 20, 0.4); }
-:root[data-color-theme="frost"] .hover\:bg-white:hover,
-:root[data-color-theme="frost"] .active\:bg-white:active { background-color: var(--frost-text); }
-:root[data-color-theme="frost"] .hover\:text-black:hover,
-:root[data-color-theme="frost"] .active\:text-black:active { color: #fff; }
-:root[data-color-theme="frost"] [class*="shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"] { --tw-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.10); }
-:root[data-color-theme="frost"] [class*="shadow-[0_8px_32px_rgba(0,0,0,0.4)]"] { --tw-shadow: 0 8px 32px rgba(16, 24, 40, 0.12); background-color: rgba(255, 255, 255, 0.9); }
-:root[data-color-theme="frost"] .\[color-scheme\:dark\] { color-scheme: light; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-white { border-color: var(--frost-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-white\/60 { border-color: rgba(16, 18, 20, 0.45); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-white\/40 { border-color: rgba(16, 18, 20, 0.25); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-white\/20 { border-color: rgba(16, 18, 20, 0.12); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-white\/10 { border-color: rgba(16, 18, 20, 0.08); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-\[\#EEEEEE\] { border-color: rgba(16, 18, 20, 0.28); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-\[\#D9D9D9\] { border-color: rgba(16, 18, 20, 0.28); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .ring-white { --tw-ring-color: var(--frost-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .ring-white\/5 { --tw-ring-color: rgba(16, 18, 20, 0.06); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .focus-visible\:ring-white\/40:focus-visible { --tw-ring-color: rgba(16, 18, 20, 0.4); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .hover\:bg-white:hover,
+:is(:root, .theme-scope)[data-color-theme="frost"] .active\:bg-white:active { background-color: var(--frost-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .hover\:text-black:hover,
+:is(:root, .theme-scope)[data-color-theme="frost"] .active\:text-black:active { color: #fff; }
+:is(:root, .theme-scope)[data-color-theme="frost"] [class*="shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]"] { --tw-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.10); }
+:is(:root, .theme-scope)[data-color-theme="frost"] [class*="shadow-[0_8px_32px_rgba(0,0,0,0.4)]"] { --tw-shadow: 0 8px 32px rgba(16, 24, 40, 0.12); background-color: rgba(255, 255, 255, 0.9); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .\[color-scheme\:dark\] { color-scheme: light; }
 
 /* Empty bars, dividers, pop-up surfaces */
-:root[data-color-theme="frost"] .bg-\[\#3b404f\],
-:root[data-color-theme="frost"] .bg-\[\#3B404F\] { background-color: var(--frost-bar-empty); }
-:root[data-color-theme="frost"] .h-px.bg-\[\#3b404f\],
-:root[data-color-theme="frost"] .bg-\[\#575F78\] { background-color: var(--divider); }
-:root[data-color-theme="frost"] .bg-\[\#1A1D24\],
-:root[data-color-theme="frost"] .bg-\[\#1A222C\] { background-color: #fff; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#3b404f\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#3B404F\] { background-color: var(--frost-bar-empty); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .h-px.bg-\[\#3b404f\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#575F78\] { background-color: var(--divider); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#1A1D24\],
+:is(:root, .theme-scope)[data-color-theme="frost"] .bg-\[\#1A222C\] { background-color: #fff; }
 
 /* Rings and charts drawn with fixed attributes */
-:root[data-color-theme="frost"] circle[stroke="#1a1d24"] { stroke: var(--frost-ring-empty); }
-:root[data-color-theme="frost"] circle[stroke="#3B404F"] { stroke: var(--frost-ring-empty); opacity: 1; }
-:root[data-color-theme="frost"] svg text[fill="white"] { fill: var(--frost-text); }
-:root[data-color-theme="frost"] svg text[fill="#9CA3AF"] { fill: var(--frost-muted); opacity: 1; }
-:root[data-color-theme="frost"] svg text[fill="#C029DE"] { fill: var(--frost-magenta-text); opacity: 1; }
-:root[data-color-theme="frost"] svg [stroke="#0F1922"] { stroke: #fff; }
-:root[data-color-theme="frost"] stop[stop-opacity="0.35"] { stop-opacity: 0.25; }
-:root[data-color-theme="frost"] .icon-on-surface { filter: invert(1); }
+:is(:root, .theme-scope)[data-color-theme="frost"] circle[stroke="#1a1d24"] { stroke: var(--frost-ring-empty); }
+:is(:root, .theme-scope)[data-color-theme="frost"] circle[stroke="#3B404F"] { stroke: var(--frost-ring-empty); opacity: 1; }
+:is(:root, .theme-scope)[data-color-theme="frost"] svg text[fill="white"] { fill: var(--frost-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] svg text[fill="#9CA3AF"] { fill: var(--frost-muted); opacity: 1; }
+:is(:root, .theme-scope)[data-color-theme="frost"] svg text[fill="#C029DE"] { fill: var(--frost-magenta-text); opacity: 1; }
+:is(:root, .theme-scope)[data-color-theme="frost"] svg [stroke="#0F1922"] { stroke: #fff; }
+:is(:root, .theme-scope)[data-color-theme="frost"] stop[stop-opacity="0.35"] { stop-opacity: 0.25; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .icon-on-surface { filter: invert(1); }
 
 /* Bottom navigation */
-:root[data-color-theme="frost"] .app-nav-bar {
+:is(:root, .theme-scope)[data-color-theme="frost"] .app-nav-bar {
   background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.65));
   border-top-color: rgba(16, 18, 20, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(16, 24, 40, 0.06);
 }
-:root[data-color-theme="frost"] .app-nav-bar path[fill="#FFFFFF"] { fill: var(--frost-text); }
-:root[data-color-theme="frost"] .app-nav-bar path[fill="#0ABAB5"] { fill: var(--frost-teal-text); }
-:root[data-color-theme="frost"] .app-nav-bar svg { filter: none; }
-:root[data-color-theme="frost"] .app-nav-tab-active {
+:is(:root, .theme-scope)[data-color-theme="frost"] .app-nav-bar path[fill="#FFFFFF"] { fill: var(--frost-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .app-nav-bar path[fill="#0ABAB5"] { fill: var(--frost-teal-text); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .app-nav-bar svg { filter: none; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .app-nav-tab-active {
   background-image: none;
   box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.10), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
 }
-:root[data-color-theme="frost"] .app-nav-tab-idle {
+:is(:root, .theme-scope)[data-color-theme="frost"] .app-nav-tab-idle {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(16, 24, 40, 0.06);
 }
-:root[data-color-theme="frost"] .nav-pill,
-:root[data-color-theme="frost"] .nav-bar {
+:is(:root, .theme-scope)[data-color-theme="frost"] .nav-pill,
+:is(:root, .theme-scope)[data-color-theme="frost"] .nav-bar {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.65) 100%);
   border-color: rgba(16, 18, 20, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -8px 24px rgba(16, 24, 40, 0.06);
 }
 
 /* Light effects: no white reflexes or screen blending on a light page */
-:root[data-color-theme="frost"] .sun-reflection::after {
+:is(:root, .theme-scope)[data-color-theme="frost"] .sun-reflection::after {
   background-image: linear-gradient(120deg, transparent 0%, transparent 30%, rgba(10, 186, 181, 0.25) 45%, rgba(112, 54, 255, 0.15) 55%, transparent 70%, transparent 100%);
 }
-:root[data-color-theme="frost"] .border-light-reflection::before {
+:is(:root, .theme-scope)[data-color-theme="frost"] .border-light-reflection::before {
   background-image: linear-gradient(120deg, transparent 0%, transparent 25%, rgba(10, 186, 181, 0.25) 35%, rgba(112, 54, 255, 0.15) 65%, transparent 75%, transparent 100%);
 }
 @keyframes mint-shimmer-frost {
   0%, 100% { opacity: 0.2; transform: translate(-8%, -6%) scale(1); }
   50% { opacity: 0.35; transform: translate(8%, 6%) scale(1.08); }
 }
-:root[data-color-theme="frost"] .mint-shimmer {
+:is(:root, .theme-scope)[data-color-theme="frost"] .mint-shimmer {
   mix-blend-mode: normal;
   animation-name: mint-shimmer-frost;
 }
-:root[data-color-theme="frost"] .firefly-wrap { mix-blend-mode: normal; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .firefly-wrap { mix-blend-mode: normal; }
 
 /* Frost: white icon artwork becomes dark; podium golds get readable text shades. */
-:root[data-color-theme="frost"] img[style*="brightness(0)"] { filter: brightness(0) !important; }
-:root[data-color-theme="frost"] .brightness-0.invert { --tw-invert: invert(0); }
-:root[data-color-theme="frost"] .text-yellow-500 { color: #A16207; }
-:root[data-color-theme="frost"] .text-amber-600 { color: #B45309; }
-:root[data-color-theme="frost"] .text-muted-foreground\/30,
-:root[data-color-theme="frost"] .text-muted-foreground\/40,
-:root[data-color-theme="frost"] .text-muted-foreground\/50,
-:root[data-color-theme="frost"] .text-muted-foreground\/70 { color: var(--frost-muted); }
+:is(:root, .theme-scope)[data-color-theme="frost"] img[style*="brightness(0)"] { filter: brightness(0) !important; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .brightness-0.invert { --tw-invert: invert(0); }
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-yellow-500 { color: #A16207; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-amber-600 { color: #B45309; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-muted-foreground\/30,
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-muted-foreground\/40,
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-muted-foreground\/50,
+:is(:root, .theme-scope)[data-color-theme="frost"] .text-muted-foreground\/70 { color: var(--frost-muted); }
 
 /* Frost: labels on filled purple, magenta and red tier chips stay white. */
-:root[data-color-theme="frost"] .tier-filled { color: #fff; }
+:is(:root, .theme-scope)[data-color-theme="frost"] .tier-filled { color: #fff; }
+
+/* ---------- Theme scope: lets a preview show a theme other than the app's (What's new teaser) ---------- */
+.theme-scope {
+  color: hsl(var(--foreground));
+  background-color: var(--page-base);
+  background-image: var(--page-noise), var(--page-gradient);
+}
+/* A dark preview inside the light app: put the dark values back and switch the Frost-only tokens off. */
+.theme-scope[data-color-theme="midnight"] {
+  color-scheme: dark;
+  --foreground: 0 0% 98%;
+  --card-foreground: 0 0% 98%;
+  --popover-foreground: 0 0% 98%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 60%;
+  --border: 0 0% 18%;
+  --input: 0 0% 18%;
+  --frost-text: #FAFAFA;
+  --frost-muted: #999999;
+  --frost-teal-text: #0ABAB5;
+  --frost-teal-fill: rgba(10, 186, 181, 0.15);
+  --frost-magenta-text: #C029DE;
+  --frost-orange-text: #FF8C00;
+  --frost-bar-empty: #3B404F;
+  --frost-ring-empty: #3B404F;
+  --frost-card-shadow: initial;
+  --panel-base: initial;
+  --panel-image: initial;
+  --glass-btn-bg: initial;
+  --glass-btn-inset: initial;
+  --glass-btn-inset-pressed: initial;
+  --glass-btn-border: initial;
+  --glass-btn-shadow-1: initial;
+  --glass-btn-shadow-2: initial;
+  --glass-btn-text: initial;
+  --ring-glow-opacity: initial;
+  --bar-glow-strength: initial;
+  --flame-blend: initial;
+  --flame-shadow: initial;
+  --flame-pill-glow: initial;
+}
+
+/* What's new teaser: Midnight <-> Frost crossfade, about 4s per loop. */
+@keyframes whatsnew-crossfade {
+  0%, 30% { opacity: 0; }
+  50%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.whatsnew-crossfade { animation: whatsnew-crossfade 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .whatsnew-crossfade { animation: none; }
+}

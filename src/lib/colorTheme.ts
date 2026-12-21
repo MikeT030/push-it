@@ -20,8 +20,14 @@ export interface AppThemeSettings {
 export const isColorTheme = (value: unknown): value is ColorTheme =>
   typeof value === "string" && (COLOR_THEMES as readonly string[]).includes(value);
 
-/** Admins see the preview theme when one is set; everyone else sees the global theme. */
-export const resolveTheme = (settings: AppThemeSettings | null | undefined, isAdmin: boolean): ColorTheme => {
+/**
+ * Admins see the preview theme when one is set; everyone else sees the global theme.
+ * A valid personal theme wins over both. Nothing passes one yet: it is prepared for the "What's new" launch.
+ */
+export const resolveTheme = (
+  settings: AppThemeSettings | null | undefined, isAdmin: boolean, personalTheme?: string | null,
+): ColorTheme => {
+  if (isColorTheme(personalTheme)) return personalTheme;
   const global = isColorTheme(settings?.global_theme) ? settings.global_theme : DEFAULT_COLOR_THEME;
   if (isAdmin && isColorTheme(settings?.admin_preview_theme)) return settings.admin_preview_theme;
   return global;

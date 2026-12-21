@@ -17,6 +17,14 @@ describe("resolveTheme", () => {
   test("admin preview 'same as everyone' follows the global theme", () => {
     expect(resolveTheme({ global_theme: "midnight", admin_preview_theme: null }, true)).toBe("midnight");
   });
+
+  test("a personal theme wins over the global theme and the admin preview; an invalid one is ignored", () => {
+    const settings = { global_theme: "classic", admin_preview_theme: "midnight" };
+    expect(resolveTheme(settings, false, "frost")).toBe("frost");
+    expect(resolveTheme(settings, true, "frost")).toBe("frost");
+    expect(resolveTheme(settings, false, null)).toBe("classic");
+    expect(resolveTheme(settings, true, "bogus")).toBe("midnight");
+  });
 });
 
 describe("systemUiFor", () => {

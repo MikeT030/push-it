@@ -26,6 +26,63 @@ export interface Ctx {
 
 export interface TeaserInfo { label: string; message: string; onTap: () => void }
 
+export interface DailyStat { label: string; value: string }
+
+/** The Daily card of one discipline: today's number, the ring button and the stat strip. Shared with the "What's new" teaser previews. */
+export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step, onAdjust, combined, stats }: {
+  d: Discipline; todayCount: number; dailyTarget: number; progress: number;
+  /** Kettlebell minutes one tap adds; only used for the minus button's label. */
+  step: number;
+  onAdjust: (dir: 1 | -1) => void;
+  combined?: { total: number; pushups: number; kbMin: number };
+  /** Leave out to draw the card without its stat strip (teaser previews). */
+  stats?: DailyStat[];
+}) => {
+  const isKb = d === "kettlebell";
+  const fmt = (n: number) => n.toLocaleString();
+  return (
+      <div className={`${card} pt-5`} data-testid={`daily-${d}`} data-swipe-zone>
+        <div className="flex flex-col items-center text-center">
+          <p className="text-sm text-muted-foreground font-medium">Today</p>
+          <p className="text-5xl font-black text-foreground">{todayCount}</p>
+          {isKb && <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{todayCount} / {dailyTarget}</span> min</p>}
+          <span className="font-bold text-primary mt-1">{Math.round(progress)}%</span>
+        </div>
+        <div className="relative flex items-center justify-center mt-5">
+          <button
+            onClick={() => onAdjust(-1)} disabled={todayCount <= 0}
+            aria-label={isKb ? `Remove ${step} minutes` : "Decrease"}
+            className="absolute left-1/2 -translate-x-[calc(69px+1rem+22px+30px)] w-11 h-11 rounded-full flex items-center justify-center text-slate-100 disabled:opacity-40 active:scale-[0.98]"
+            style={glassBtn}
+          >
+            <Minus className="w-5 h-5" />
+          </button>
+          <button onClick={() => onAdjust(1)} aria-label={isKb ? "PUMP IT" : "PUSH IT"}>
+            <ProgressRing progress={progress} size={138} strokeWidth={7} enableAnimation={false} enableOuterGlow label={isKb ? "Pump it" : "Push it"} />
+          </button>
+        </div>
+{combined && (
+        <p className="text-xs text-muted-foreground text-center mt-4">
+          Total today: <span className="font-bold text-foreground">{fmt(combined.total)} PU</span> ({fmt(combined.pushups)} push-ups + {combined.kbMin} kb min)
+        </p>
+        )}
+        {stats && stats.length > 0 ? (
+        <div className="flex gap-4 pt-4 mt-3 border-t border-[#3B404F] mx-[10px] pb-2 overflow-x-auto scrollbar-hide">
+          {stats.map((s, i) => (
+            <div key={s.label} className="flex-shrink-0 flex items-start gap-2 min-w-[90px]">
+              {i === 2 ? <MultiColorTargetIcon className="w-5 h-5" /> : <TrendingUp className={`w-5 h-5 ${i === 0 ? "text-[#d291df]" : "text-primary"}`} />}
+              <div>
+                <p className="text-xs text-muted-foreground">{s.label}</p>
+                <p className="text-xl font-black text-foreground">{s.value}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        ) : <div className="pb-5" />}
+      </div>
+  );
+};
+
 const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCombined = true, teaser }: {
   d: Discipline; ctx: Ctx; onAdjust: (d: Discipline, dir: 1 | -1) => void;
   weekIdx: number; setWeekIdx: (i: number) => void; weeks: Date[];
@@ -113,43 +170,12 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
   return (
     <div className="space-y-3">
       {/* Daily */}
-      <div className={`${card} pt-5`} data-testid={`daily-${d}`} data-swipe-zone>
-        <div className="flex flex-col items-center text-center">
-          <p className="text-sm text-muted-foreground font-medium">Today</p>
-          <p className="text-5xl font-black text-foreground">{todayCount}</p>
-          {isKb && <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{todayCount} / {dailyTarget}</span> min</p>}
-          <span className="font-bold text-primary mt-1">{Math.round(progress)}%</span>
-        </div>
-        <div className="relative flex items-center justify-center mt-5">
-          <button
-            onClick={() => onAdjust(d, -1)} disabled={todayCount <= 0}
-            aria-label={isKb ? `Remove ${kbStep(ctx.level, ctx.style)} minutes` : "Decrease"}
-            className="absolute left-1/2 -translate-x-[calc(69px+1rem+22px+30px)] w-11 h-11 rounded-full flex items-center justify-center text-slate-100 disabled:opacity-40 active:scale-[0.98]"
-            style={glassBtn}
-          >
-            <Minus className="w-5 h-5" />
-          </button>
-          <button onClick={() => onAdjust(d, 1)} aria-label={isKb ? "PUMP IT" : "PUSH IT"}>
-            <ProgressRing progress={progress} size={138} strokeWidth={7} enableAnimation={false} enableOuterGlow label={isKb ? "Pump it" : "Push it"} />
-          </button>
-        </div>
-{showCombined && (
-        <p className="text-xs text-muted-foreground text-center mt-4">
-          Total today: <span className="font-bold text-foreground">{fmt(combinedToday)} PU</span> ({fmt(todayPu)} push-ups + {todayKb} kb min)
-        </p>
-        )}
-        <div className="flex gap-4 pt-4 mt-3 border-t border-[#3B404F] mx-[10px] pb-2 overflow-x-auto scrollbar-hide">
-          {stats.map((s, i) => (
-            <div key={s.label} className="flex-shrink-0 flex items-start gap-2 min-w-[90px]">
-              {i === 2 ? <MultiColorTargetIcon className="w-5 h-5" /> : <TrendingUp className={`w-5 h-5 ${i === 0 ? "text-[#d291df]" : "text-primary"}`} />}
-              <div>
-                <p className="text-xs text-muted-foreground">{s.label}</p>
-                <p className="text-xl font-black text-foreground">{s.value}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <DailyDisciplineCard
+        d={d} todayCount={todayCount} dailyTarget={dailyTarget} progress={progress} step={kbStep(ctx.level, ctx.style)}
+        onAdjust={(dir) => onAdjust(d, dir)}
+        combined={showCombined ? { total: combinedToday, pushups: todayPu, kbMin: todayKb } : undefined}
+        stats={stats}
+      />
 
       {/* Calendar strip */}
       <div className={card}>

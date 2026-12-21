@@ -24,6 +24,7 @@ import DemoDisciplines from "@/components/admin/disciplines/DemoDisciplines";
 import DemoWePush from "@/components/admin/disciplines/DemoWePush";
 import DemoAccordion from "@/components/admin/DemoAccordion";
 import DemoWelcome from "@/components/admin/DemoWelcome";
+import DemoWhatsNew from "@/components/admin/DemoWhatsNew";
 import KettlebellFeaturePanel from "@/components/admin/KettlebellFeaturePanel";
 import { DEFAULT_MINUTE_FACTOR } from "@/lib/demoDisciplines";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -404,6 +405,17 @@ const AdminPage = () => {
           keepMounted
         >
           <DemoWelcome />
+        </DemoAccordion>
+
+        {/* Demo – What's new */}
+        <DemoAccordion
+          value="demo-whats-new"
+          title="Demo – What's new"
+          description="Feature teaser overlay for kettlebell training and the new themes. Nothing is saved."
+          animationDelay="0.069s"
+          keepMounted
+        >
+          <DemoWhatsNew />
         </DemoAccordion>
 
         {/* Demo – Disciplines */}

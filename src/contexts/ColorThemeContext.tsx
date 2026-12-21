@@ -37,26 +37,40 @@ const applySystemUi = (theme: ColorTheme) => {
 };
 
 interface ColorThemeContextValue {
+  /** The theme on screen right now. */
   colorTheme: ColorTheme;
+  /** Sets the centrally resolved theme; only `ColorThemeSync` calls this. */
   setColorTheme: (theme: ColorTheme) => void;
+  /** Admin demo only: a theme shown on this device until reload. Never saved, never cached. */
+  demoOverride: ColorTheme | null;
+  setDemoOverride: (theme: ColorTheme | null) => void;
 }
 
 const ColorThemeContext = createContext<ColorThemeContextValue | null>(null);
 
 export const ColorThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [colorTheme, setColorTheme] = useState<ColorTheme>(readCachedTheme);
+  const [centralTheme, setColorTheme] = useState<ColorTheme>(readCachedTheme);
+  const [demoOverride, setDemoOverride] = useState<ColorTheme | null>(null);
+  const colorTheme = demoOverride ?? centralTheme;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.colorTheme = colorTheme;
     applySystemUi(colorTheme);
+  }, [colorTheme]);
+
+  // Only the central theme is remembered for the next start; a demo override ends with the page.
+  useLayoutEffect(() => {
     try {
-      localStorage.setItem(COLOR_THEME_CACHE_KEY, colorTheme);
+      localStorage.setItem(COLOR_THEME_CACHE_KEY, centralTheme);
     } catch {
       // The theme still applies when storage is unavailable.
     }
-  }, [colorTheme]);
+  }, [centralTheme]);
 
-  const value = useMemo(() => ({ colorTheme, setColorTheme }), [colorTheme]);
+  const value = useMemo(
+    () => ({ colorTheme, setColorTheme, demoOverride, setDemoOverride }),
+    [colorTheme, demoOverride],
+  );
 
   return <ColorThemeContext.Provider value={value}>{children}</ColorThemeContext.Provider>;
 };
