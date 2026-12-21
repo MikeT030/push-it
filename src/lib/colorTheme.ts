@@ -34,7 +34,7 @@ export const resolveTheme = (
 };
 
 /** Browser bar color and iOS status-bar style for a theme; null means "no forced bar color". */
-export const systemUiFor = (theme: ColorTheme): { themeColor: string | null; statusBarStyle: string | null } =>
+export const systemUiFor = (theme: ColorTheme): { themeColor: string | null; statusBarStyle: string } =>
   theme === "frost"
     ? { themeColor: FROST_BROWSER_BAR_COLOR, statusBarStyle: "default" }
-    : { themeColor: null, statusBarStyle: null };
+    : { themeColor: null, statusBarStyle: "black-translucent" };
