@@ -612,7 +612,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
 
                   />
                   {index < memberContributions.length - 1 && (
-                    <div className="h-px mx-3" style={{ backgroundColor: "#575F78" }} />
+                    <div className="h-px mx-3" style={{ backgroundColor: "var(--divider)" }} />
                   )}
                 </div>
                 );

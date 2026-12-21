@@ -43,8 +43,8 @@ const SplashScreen = ({ onComplete }: SplashScreenProps) => {
       style={{
         backgroundImage: isFadingOut
           ? undefined
-          : `radial-gradient(ellipse at top left, #0C2544 0%, #101214 90%)`,
-        backgroundColor: isFadingOut ? "transparent" : "#101214",
+          : "var(--page-gradient)",
+        backgroundColor: isFadingOut ? "transparent" : "var(--page-base)",
         transition: `opacity ${FADE_MS}ms ease-out, background-color ${FADE_MS}ms ease-out`,
         opacity: isFadingOut ? 0 : 1,
         pointerEvents: isFadingOut ? "none" : "auto",

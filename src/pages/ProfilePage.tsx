@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAvatarSelector } from "@/contexts/AvatarSelectorContext";
+import { useColorTheme } from "@/contexts/ColorThemeContext";
 import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
 import InsightsCard from "@/components/InsightsCard";
 import PastChallengesPanel from "@/components/PastChallengesPanel";
@@ -40,6 +41,7 @@ const ProfilePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { isAdmin } = useIsAdmin();
+  const { colorTheme, setColorTheme } = useColorTheme();
   const [playerCardOpen, setPlayerCardOpen] = useState(false);
   const [shareEnabled, setShareEnabled] = useState(() => {
     try {
@@ -312,6 +314,29 @@ const ProfilePage = () => {
               onCheckedChange={handleShareToggle}
               aria-label="Toggle share button"
             />
+          </div>
+        </div>
+
+        {/* Appearance Card */}
+        <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>
+          <h2 className="text-lg text-foreground font-semibold mb-[6px]">Appearance</h2>
+          <p className="text-sm text-muted-foreground mb-4">Choose your color theme.</p>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Color theme">
+            {(["classic", "midnight"] as const).map((theme) => (
+              <button
+                key={theme}
+                type="button"
+                aria-pressed={colorTheme === theme}
+                onClick={() => setColorTheme(theme)}
+                className={`h-10 rounded-lg border text-sm font-medium transition-colors ${
+                  colorTheme === theme
+                    ? "border-[#0ABAB5] bg-[#0ABAB5]/10 text-[#0ABAB5]"
+                    : "border-[#3B404F] text-muted-foreground"
+                }`}
+              >
+                {theme === "classic" ? "Classic" : "Midnight"}
+              </button>
+            ))}
           </div>
         </div>
 
