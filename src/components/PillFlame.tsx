@@ -35,7 +35,7 @@ const PillFlame = ({ width, height, radius, pad = 14, borderWidth = 2 }: PillFla
       height={H}
       viewBox={`0 0 ${W} ${H}`}
       className="pointer-events-none overflow-visible absolute"
-      style={{ left: -(pad + borderWidth), top: -(pad + borderWidth) }}
+      style={{ left: -(pad + borderWidth), top: -(pad + borderWidth), filter: "var(--flame-shadow, none)" }}
     >
       <defs>
         <filter id={`pfWarp-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
@@ -75,7 +75,7 @@ const PillFlame = ({ width, height, radius, pad = 14, borderWidth = 2 }: PillFla
         style={{
           filter: `url(#pfWarpBig-${uid}) drop-shadow(0 0 ${sw * 2.4}px rgba(255,40,0,0.9))`,
           opacity: 0.75,
-          mixBlendMode: "screen",
+          mixBlendMode: "var(--flame-blend, screen)" as never,
         }}
       >
         <animate attributeName="stroke-dashoffset" values="0;-22;10;0" dur="1.3s" repeatCount="indefinite" />
@@ -93,7 +93,7 @@ const PillFlame = ({ width, height, radius, pad = 14, borderWidth = 2 }: PillFla
         style={{
           filter: `url(#pfWarpBig-${uid}) drop-shadow(0 0 ${sw * 1.6}px rgba(255,120,0,0.95))`,
           opacity: 0.95,
-          mixBlendMode: "screen",
+          mixBlendMode: "var(--flame-blend, screen)" as never,
         }}
       >
         <animate attributeName="stroke-dashoffset" values="0;-18;6;0" dur="0.85s" repeatCount="indefinite" />
@@ -110,7 +110,7 @@ const PillFlame = ({ width, height, radius, pad = 14, borderWidth = 2 }: PillFla
         strokeDasharray={`${sw * 1.4} ${sw * 1.1} ${sw * 0.4} ${sw * 1.7} ${sw * 2.2} ${sw * 0.9}`}
         style={{
           filter: `url(#pfWarp-${uid}) drop-shadow(0 0 ${sw * 0.8}px rgba(255,200,80,0.95))`,
-          mixBlendMode: "screen",
+          mixBlendMode: "var(--flame-blend, screen)" as never,
         }}
       >
         <animate attributeName="stroke-dashoffset" values="0;-14;8;0" dur="0.45s" repeatCount="indefinite" />
@@ -139,7 +139,7 @@ const PillFlame = ({ width, height, radius, pad = 14, borderWidth = 2 }: PillFla
         strokeDasharray={`${sw * 0.25} ${sw * 4}`}
         style={{
           filter: `url(#pfWarpBig-${uid})`,
-          mixBlendMode: "screen",
+          mixBlendMode: "var(--flame-blend, screen)" as never,
         }}
       >
         <animate attributeName="stroke-dashoffset" values="0;-80" dur="1.4s" repeatCount="indefinite" />

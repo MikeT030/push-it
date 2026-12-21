@@ -235,7 +235,7 @@ const TotalPage = () => {
                 {avatar ? (
                   <img src={avatar.src} alt={avatar.name} className="w-full h-full object-cover" />
                 ) : (
-                  <img src={defaultAvatarWhite} alt="User" className="w-4 h-4 object-contain" />
+                  <img src={defaultAvatarWhite} alt="User" className="icon-on-surface w-4 h-4 object-contain" />
                 )}
               </button>
             </div>
@@ -253,7 +253,7 @@ const TotalPage = () => {
               className="p-1.5 rounded-full hover:bg-muted/50 transition-colors"
               aria-label="Open mini game"
             >
-              <img src={controllerIcon} alt="Game" className="w-6 h-6" />
+              <img src={controllerIcon} alt="Game" className="icon-on-surface w-6 h-6" />
             </button>
           </div>
         </header>

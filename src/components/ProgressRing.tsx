@@ -197,7 +197,7 @@ const ProgressRing = ({
             strokeDashoffset={baseOffset}
             className="transition-all duration-700 ease-out"
             style={{
-              opacity: 0.55,
+              opacity: "var(--ring-glow-opacity, 0.55)",
               filter: `blur(${strokeWidth * 0.6}px) drop-shadow(0 0 ${strokeWidth * 1.4}px hsl(var(--primary) / 0.9))`,
             }}
           />
@@ -247,7 +247,7 @@ const ProgressRing = ({
                 strokeDashoffset={tier2Offset}
                 className="transition-all duration-700 ease-out"
                 style={{
-                  opacity: 0.6,
+                  opacity: "var(--ring-glow-opacity, 0.6)",
                   filter: `blur(${strokeWidth * 0.6}px) drop-shadow(0 0 ${strokeWidth * 1.4}px ${tier2ColorSoft})`,
                 }}
               />
@@ -297,7 +297,7 @@ const ProgressRing = ({
                 strokeDashoffset={tier3Offset}
                 className="transition-all duration-700 ease-out"
                 style={{
-                  opacity: 0.6,
+                  opacity: "var(--ring-glow-opacity, 0.6)",
                   filter: `blur(${strokeWidth * 0.6}px) drop-shadow(0 0 ${strokeWidth * 1.4}px ${tier3ColorSoft})`,
                 }}
               />
@@ -347,7 +347,7 @@ const ProgressRing = ({
                 strokeDashoffset={tier4Offset}
                 className="transition-all duration-700 ease-out"
                 style={{
-                  opacity: 0.6,
+                  opacity: "var(--ring-glow-opacity, 0.6)",
                   filter: `blur(${strokeWidth * 0.6}px) drop-shadow(0 0 ${strokeWidth * 1.4}px ${tier4ColorSoft})`,
                 }}
               />
@@ -384,7 +384,7 @@ const ProgressRing = ({
 
           {/* Tier 5 ring - 401-500%: layered flame ring with outward tongues */}
           {tier5Progress > 0 && (
-            <g mask={`url(#tier5Mask-${uid})`}>
+            <g mask={`url(#tier5Mask-${uid})`} style={{ filter: "var(--flame-shadow, none)" }}>
 
 
               {/* Deep red outer tongues - large, irregular, lick outward */}
@@ -402,7 +402,7 @@ const ProgressRing = ({
                 style={{
                   filter: `url(#flameWarpBig-${uid}) drop-shadow(0 0 ${strokeWidth * 2.4}px rgba(255,40,0,0.9))`,
                   opacity: 0.75,
-                  mixBlendMode: 'screen',
+                  mixBlendMode: 'var(--flame-blend, screen)' as never,
                 }}
               >
                 <animate attributeName="stroke-dashoffset" values={`${tier5Offset};${tier5Offset - 22};${tier5Offset + 10};${tier5Offset}`} dur="1.3s" repeatCount="indefinite" />
@@ -424,7 +424,7 @@ const ProgressRing = ({
                 style={{
                   filter: `url(#flameWarpBig-${uid}) drop-shadow(0 0 ${strokeWidth * 1.6}px rgba(255,120,0,0.95))`,
                   opacity: 0.95,
-                  mixBlendMode: 'screen',
+                  mixBlendMode: 'var(--flame-blend, screen)' as never,
                 }}
               >
                 <animate attributeName="stroke-dashoffset" values={`${tier5Offset};${tier5Offset - 18};${tier5Offset + 6};${tier5Offset}`} dur="0.85s" repeatCount="indefinite" />
@@ -445,7 +445,7 @@ const ProgressRing = ({
                 className="pointer-events-none"
                 style={{
                   filter: `url(#flameWarp-${uid}) drop-shadow(0 0 ${strokeWidth * 0.8}px rgba(255,200,80,0.95))`,
-                  mixBlendMode: 'screen',
+                  mixBlendMode: 'var(--flame-blend, screen)' as never,
                 }}
               >
                 <animate attributeName="stroke-dashoffset" values={`${tier5Offset};${tier5Offset - 14};${tier5Offset + 8};${tier5Offset}`} dur="0.45s" repeatCount="indefinite" />
@@ -483,7 +483,7 @@ const ProgressRing = ({
                 className="pointer-events-none"
                 style={{
                   filter: `url(#flameWarpBig-${uid})`,
-                  mixBlendMode: 'screen',
+                  mixBlendMode: 'var(--flame-blend, screen)' as never,
                 }}
               >
                 <animate attributeName="stroke-dashoffset" values={`${tier5Offset};${tier5Offset - 80}`} dur="1.4s" repeatCount="indefinite" />
@@ -508,21 +508,21 @@ const ProgressRing = ({
               height: `calc(100% - ${strokeWidth * 2 + 4}px)`,
               transform: isPulsing ? 'translateY(1.5px) scale(0.97)' : undefined,
               background:
-                'radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)',
+                'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
               backdropFilter: 'blur(6px) saturate(1.2)',
               WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
               boxShadow: isPulsing
                 ? [
-                    'inset 0 3px 8px rgba(0,0,0,0.5)',
+                    'var(--glass-btn-inset-pressed, inset 0 3px 8px rgba(0,0,0,0.5))',
                     'inset 0 -1px 2px rgba(255,255,255,0.06)',
-                    'inset 0 0 0 1px rgba(255,255,255,0.08)',
+                    'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.08))',
                   ].join(', ')
                 : [
-                    'inset 0 2px 4px rgba(0,0,0,0.55)',
+                    'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
                     'inset 0 -1px 2px rgba(255,255,255,0.07)',
-                    'inset 0 0 0 1px rgba(255,255,255,0.06)',
-                    '0 2px 6px rgba(0,0,0,0.3)',
-                    '0 6px 14px rgba(0,0,0,0.25)',
+                    'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
+                    'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
+                    'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
                   ].join(', '),
             }}
           >
@@ -544,7 +544,7 @@ const ProgressRing = ({
                 fontSize: `${Math.max(10, size * 0.11)}px`,
                 fontWeight: 900,
                 letterSpacing: '0.18em',
-                color: 'hsl(0 0% 85%)',
+                color: 'var(--glass-btn-text, hsl(0 0% 85%))',
               }}
             >
               {label}

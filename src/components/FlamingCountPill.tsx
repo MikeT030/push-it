@@ -37,7 +37,7 @@ const FlamingCountPill = ({ count, colorHex, onFire, animate }: FlamingCountPill
         opacity: animate ? 1 : 0,
         transform: `translate(-50%, ${animate ? "0" : "6px"})`,
         transition: "opacity 600ms ease 900ms, transform 600ms ease 900ms",
-        boxShadow: onFire ? "0 0 14px rgba(255,90,0,0.7)" : undefined,
+        boxShadow: onFire ? "var(--flame-pill-glow, 0 0 14px rgba(255,90,0,0.7))" : undefined,
       }}
     >
       {onFire && dims && <PillFlame width={dims.w} height={dims.h} />}

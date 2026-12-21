@@ -336,7 +336,7 @@ const GroupPage = () => {
                 {avatar ?
               <img src={avatar.src} alt={avatar.name} className="w-full h-full object-cover" /> :
 
-              <img src={defaultAvatarWhite} alt="User" className="w-4 h-4 object-contain" />
+              <img src={defaultAvatarWhite} alt="User" className="icon-on-surface w-4 h-4 object-contain" />
               }
               </button>
             </div>

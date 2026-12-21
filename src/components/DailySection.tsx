@@ -248,15 +248,15 @@ const DailySection = () => {
                 className="absolute left-0 top-0 w-11 h-11 rounded-full flex items-center justify-center text-slate-100 transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] overflow-hidden"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)',
+                    'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
                   backdropFilter: 'blur(6px) saturate(1.2)',
                   WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
                   boxShadow: [
-                    'inset 0 2px 4px rgba(0,0,0,0.55)',
+                    'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
                     'inset 0 -1px 2px rgba(255,255,255,0.07)',
-                    'inset 0 0 0 1px rgba(255,255,255,0.06)',
-                    '0 2px 6px rgba(0,0,0,0.3)',
-                    '0 6px 14px rgba(0,0,0,0.25)',
+                    'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
+                    'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
+                    'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
                   ].join(', '),
                 }}
               >
@@ -292,15 +292,15 @@ const DailySection = () => {
                 className="absolute left-1/2 -translate-x-[calc(69px+1rem+22px+30px)] w-11 h-11 rounded-full flex items-center justify-center text-foreground transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed overflow-hidden"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)',
+                    'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
                   backdropFilter: 'blur(6px) saturate(1.2)',
                   WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
                   boxShadow: [
-                    'inset 0 2px 4px rgba(0,0,0,0.55)',
+                    'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
                     'inset 0 -1px 2px rgba(255,255,255,0.07)',
-                    'inset 0 0 0 1px rgba(255,255,255,0.06)',
-                    '0 2px 6px rgba(0,0,0,0.3)',
-                    '0 6px 14px rgba(0,0,0,0.25)',
+                    'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
+                    'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
+                    'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
                   ].join(', '),
                 }}
               >
@@ -328,15 +328,15 @@ const DailySection = () => {
                   style={{
                     background: active
                       ? 'radial-gradient(circle at 50% 55%, rgba(10,186,181,0.85) 0%, rgba(10,186,181,0.65) 60%, rgba(10,186,181,0.45) 100%)'
-                      : 'radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)',
+                      : 'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
                     backdropFilter: 'blur(6px) saturate(1.2)',
                     WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
                     boxShadow: [
-                      'inset 0 2px 4px rgba(0,0,0,0.55)',
+                      'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
                       'inset 0 -1px 2px rgba(255,255,255,0.07)',
-                      'inset 0 0 0 1px rgba(255,255,255,0.06)',
-                      '0 2px 6px rgba(0,0,0,0.3)',
-                      '0 6px 14px rgba(0,0,0,0.25)',
+                      'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
+                      'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
+                      'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
                     ].join(', '),
                   }}
                 >
@@ -564,15 +564,15 @@ const DailySection = () => {
                 className="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-100 transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] overflow-hidden"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)',
+                    'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
                   backdropFilter: 'blur(6px) saturate(1.2)',
                   WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
                   boxShadow: [
-                    'inset 0 2px 4px rgba(0,0,0,0.55)',
+                    'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
                     'inset 0 -1px 2px rgba(255,255,255,0.07)',
-                    'inset 0 0 0 1px rgba(255,255,255,0.06)',
-                    '0 2px 6px rgba(0,0,0,0.3)',
-                    '0 6px 14px rgba(0,0,0,0.25)',
+                    'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
+                    'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
+                    'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
                   ].join(', '),
                 }}
               >
@@ -592,15 +592,15 @@ const DailySection = () => {
                 className="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-100 transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] overflow-hidden"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)',
+                    'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
                   backdropFilter: 'blur(6px) saturate(1.2)',
                   WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
                   boxShadow: [
-                    'inset 0 2px 4px rgba(0,0,0,0.55)',
+                    'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
                     'inset 0 -1px 2px rgba(255,255,255,0.07)',
-                    'inset 0 0 0 1px rgba(255,255,255,0.06)',
-                    '0 2px 6px rgba(0,0,0,0.3)',
-                    '0 6px 14px rgba(0,0,0,0.25)',
+                    'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
+                    'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
+                    'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
                   ].join(', '),
                 }}
               >

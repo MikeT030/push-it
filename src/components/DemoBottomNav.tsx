@@ -37,7 +37,7 @@ const DemoBottomNav = () => {
   return (
     <div className="relative w-full left-1/2 right-1/2 -mx-[50vw] w-screen">
       <div
-        className="relative flex items-stretch w-full backdrop-blur-2xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border-t border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_-8px_24px_rgba(0,0,0,0.45)] pb-[26px] pt-[10px] px-3 gap-2"
+        className="app-nav-bar relative flex items-stretch w-full backdrop-blur-2xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border-t border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_-8px_24px_rgba(0,0,0,0.45)] pb-[26px] pt-[10px] px-3 gap-2"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -49,8 +49,8 @@ const DemoBottomNav = () => {
               onClick={() => setActiveId(tab.id)}
               className={`group relative flex-1 flex flex-row items-center justify-center gap-2 py-[14px] rounded-2xl transition-all duration-200 overflow-hidden
                 ${active
-                  ? "translate-y-[1px] border border-[#0ABAB5]/70 bg-gradient-to-b from-white/[0.02] via-white/[0.04] to-white/[0.08] shadow-[inset_0_3px_6px_rgba(0,0,0,0.5),inset_0_-1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(10,186,181,0.15)]"
-                  : "bg-transparent border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),inset_0_-1px_0_rgba(0,0,0,0.4)]"
+                  ? "app-nav-tab-active translate-y-[1px] border border-[#0ABAB5]/70 bg-gradient-to-b from-white/[0.02] via-white/[0.04] to-white/[0.08] shadow-[inset_0_3px_6px_rgba(0,0,0,0.5),inset_0_-1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(10,186,181,0.15)]"
+                  : "app-nav-tab-idle bg-transparent border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.15),inset_0_-1px_0_rgba(0,0,0,0.4)]"
                 }`}
             >
               {active && (

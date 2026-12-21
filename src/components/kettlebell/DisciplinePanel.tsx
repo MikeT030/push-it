@@ -13,10 +13,10 @@ import {
 /** Presentational Daily / Calendar / Weekly / Yearly cards for one discipline. Data comes in through `ctx`. */
 
 const glassBtn: React.CSSProperties = {
-  background: "radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)",
+  background: "var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))",
   backdropFilter: "blur(6px) saturate(1.2)",
   WebkitBackdropFilter: "blur(6px) saturate(1.2)",
-  boxShadow: "inset 0 2px 4px rgba(0,0,0,0.55), inset 0 -1px 2px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3)",
+  boxShadow: "var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55)), inset 0 -1px 2px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3)",
 };
 export const card = "bg-card/40 rounded-2xl border border-[#3B404F] p-[10px]";
 
@@ -160,7 +160,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
             const pct = dailyTarget > 0 ? (c / dailyTarget) * 100 : 0;
             return (
               <div key={dayKey(day)} style={{ flex: "0 0 calc((100% - 16px) / 3)", direction: "ltr", background: c ? tierColor(pct) + (pct <= 100 ? "33" : "") : undefined }}
-                className={`flex flex-col items-center rounded-xl py-2 ${isSameDay(day, today) ? "border-2 border-primary" : ""} ${c && pct <= 100 ? "text-[#0ABAB5]" : "text-foreground"}`}>
+                className={`flex flex-col items-center rounded-xl py-2 ${isSameDay(day, today) ? "border-2 border-primary" : ""} ${c && pct <= 100 ? "text-[#0ABAB5]" : "text-foreground"} ${c && pct >= 101 && pct < 401 ? "tier-filled" : ""}`}>
                 <span className="text-[10px] uppercase opacity-70">{format(day, "EEE")}</span>
                 <span className="text-lg font-bold">{format(day, "d")}</span>
               </div>

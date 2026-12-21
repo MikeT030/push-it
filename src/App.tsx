@@ -11,7 +11,7 @@ import { useGoalHit } from "@/hooks/useGoalHit";
 import { useGoalSetThisYear } from "@/hooks/useGoalSetThisYear";
 import { GameProvider } from "@/contexts/GameContext";
 import { AvatarSelectorProvider } from "@/contexts/AvatarSelectorContext";
-import { ColorThemeProvider } from "@/contexts/ColorThemeContext";
+import { ColorThemeProvider, ColorThemeSync } from "@/contexts/ColorThemeContext";
 import BottomNav from "./components/BottomNav";
 import SplashScreen from "./components/SplashScreen";
 // Reload once if a lazy chunk fails to load (stale hash after redeploy)
@@ -215,6 +215,7 @@ const App = () => {
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <ColorThemeSync />
             <AvatarSelectorProvider>
               <GameProvider>
                 <AppContent />

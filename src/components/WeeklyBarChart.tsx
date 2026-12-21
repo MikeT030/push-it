@@ -178,7 +178,7 @@ const WeeklyBarChart = ({ days, dailyTarget }: WeeklyBarChartProps) => {
                   height: animate ? targetHeight : "0px",
                   transition: "height 1400ms cubic-bezier(0.33, 1, 0.68, 1)",
                   backgroundColor: hasFill ? undefined : "transparent",
-                  boxShadow: colorHex ? `0 0 12px ${colorHex}55` : undefined,
+                  boxShadow: colorHex ? `var(--bar-glow-size, 0 0 12px) color-mix(in srgb, ${colorHex} var(--bar-glow-strength, 33.3333%), transparent)` : undefined,
                 }}
               >
                 {/* Fill layer (clipped to bar shape) */}

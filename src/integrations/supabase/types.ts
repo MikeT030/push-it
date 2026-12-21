@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_theme: {
+        Row: {
+          admin_preview_theme: string | null
+          global_theme: string
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_preview_theme?: string | null
+          global_theme?: string
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          admin_preview_theme?: string | null
+          global_theme?: string
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       completed_goal_history: {
         Row: {
           average_day_of_week: number | null

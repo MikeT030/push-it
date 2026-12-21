@@ -43,6 +43,13 @@
       "when": 1797787977939,
       "tag": "0005_kettlebell_feature_flag_and_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797867921295,
+      "tag": "0006_app_theme_settings",
+      "breakpoints": true
     }
   ]
 }

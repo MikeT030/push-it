@@ -8,6 +8,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // Apply the last known color theme before first paint (the central setting is loaded by the app).
+      (function () {
+        try {
+          var t = localStorage.getItem("push-it-color-theme");
+          if (t !== "midnight" && t !== "frost") return;
+          document.documentElement.dataset.colorTheme = t;
+          if (t === "frost") {
+            var m = document.createElement("meta");
+            m.name = "theme-color";
+            m.content = "#F3F5F8";
+            document.head.appendChild(m);
+            document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content", "default");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>30K</title>
     <meta name="description" content="Push-it - Track your daily push-ups and reach 30,000 per year">
     <link rel="icon" type="image/png" href="/app-icon.png">

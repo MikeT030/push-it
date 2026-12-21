@@ -19,10 +19,10 @@ import {
 
 const card = "bg-card/40 rounded-2xl border border-[#3B404F] px-[10px] pt-[10px] pb-[12px] mb-[10px]";
 const glassBtn: React.CSSProperties = {
-  background: "radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%)",
+  background: "var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))",
   backdropFilter: "blur(6px) saturate(1.2)",
   WebkitBackdropFilter: "blur(6px) saturate(1.2)",
-  boxShadow: "inset 0 2px 4px rgba(0,0,0,0.55), inset 0 -1px 2px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3), 0 6px 14px rgba(0,0,0,0.25)",
+  boxShadow: "var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55)), inset 0 -1px 2px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3), 0 6px 14px rgba(0,0,0,0.25)",
 };
 const modes: WePushMode[] = ["pushups", "combined", "kettlebell"];
 const modeLabel = (mode: WePushMode) => mode === "pushups" ? "Push-ups" : mode === "kettlebell" ? "Kettlebell" : "Combined";

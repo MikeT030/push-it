@@ -27,6 +27,7 @@ const BarFlame = ({ orientation = "vertical", size = 28 }: BarFlameProps) => {
       style={{
         transform: orientation === "horizontal" ? "rotate(-90deg)" : undefined,
         transformOrigin: "center",
+        filter: "var(--flame-shadow, none)",
       }}
     >
       <defs>
