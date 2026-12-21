@@ -1,7 +1,18 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { isValidKbGoal, kbHoursPerYear, kbMinutesByYearEnd, secondaryLabel, summaryLine } from "./demoWelcome";
 
 describe("Demo Welcome kettlebell goal", () => {
+  test("Admin Welcome opens local demo state, never the real goal-saving screen", () => {
+    const admin = readFileSync(new URL("../pages/AdminPage.tsx", import.meta.url), "utf8");
+    const demo = readFileSync(new URL("../components/admin/DemoWelcome.tsx", import.meta.url), "utf8");
+    const welcomeSection = admin.split("{/* Welcome */}")[1].split("{/* Past Challenges */}")[0];
+    expect(welcomeSection).toContain("onClick={() => setWelcomeDemoOpen(true)}");
+    expect(welcomeSection).toContain("<DemoWelcome />");
+    expect(welcomeSection).not.toContain("navigate(");
+    expect(demo).not.toMatch(/import[^;]*(?:WelcomeShell|integrations\/supabase|AuthContext|react-router)/);
+    expect(demo).not.toMatch(/\.(?:rpc|from|invoke)\(/);
+  });
   test("rest-of-year minutes = minutes per week × remaining days ÷ 7, rounded", () => {
     expect(kbMinutesByYearEnd(36, 16)).toBe(82);
     expect(kbMinutesByYearEnd(18, 365)).toBe(939);

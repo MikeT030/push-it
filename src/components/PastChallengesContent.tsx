@@ -2,7 +2,7 @@ import { format, parseISO } from "date-fns";
 import { Trophy } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePastChallenges, useYearEndResults } from "@/hooks/usePastChallenges";
-import { groupPastChallenges, type PastChallenge, type YearEndResult } from "@/lib/pastChallenges";
+import { groupPastChallenges, visiblePastChallenges, type PastChallenge, type YearEndResult } from "@/lib/pastChallenges";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -103,7 +103,7 @@ const PastChallengesContent = () => {
   const { data: ends = [], isLoading: l2, isError: e2 } = useYearEndResults();
   const isLoading = l1 || l2;
   const isError = e1 || e2;
-  const years = groupPastChallenges(data, ends);
+  const years = groupPastChallenges(visiblePastChallenges(data), ends);
 
   if (isLoading) {
     return <p className="py-12 text-center text-sm text-muted-foreground">Loading your milestones…</p>;

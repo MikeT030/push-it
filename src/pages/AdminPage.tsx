@@ -24,6 +24,7 @@ import DemoDisciplines from "@/components/admin/disciplines/DemoDisciplines";
 import DemoWePush from "@/components/admin/disciplines/DemoWePush";
 import DemoAccordion from "@/components/admin/DemoAccordion";
 import DemoWelcome from "@/components/admin/DemoWelcome";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import DemoWhatsNew from "@/components/admin/DemoWhatsNew";
 import KettlebellFeaturePanel from "@/components/admin/KettlebellFeaturePanel";
 import { DEFAULT_MINUTE_FACTOR } from "@/lib/demoDisciplines";
@@ -36,6 +37,7 @@ const AdminPage = () => {
   const navigate = useNavigate();
   const demoNavActive = useDemoNav();
   const [demoMinuteFactor, setDemoMinuteFactor] = useState(DEFAULT_MINUTE_FACTOR);
+  const [welcomeDemoOpen, setWelcomeDemoOpen] = useState(false);
 
   const progressQuery = useGroupUserProgress();
   const entriesQuery = useGroupEntries();
@@ -218,13 +220,21 @@ const AdminPage = () => {
         <div className="bg-card/40 rounded-2xl mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.035s" }}>
           <Button
             variant="outline"
-            onClick={() => navigate("/welcome")}
+            onClick={() => setWelcomeDemoOpen(true)}
             className="w-full h-12 bg-[#0ABAB5]/10 border-[#0ABAB5] text-[#0ABAB5] hover:bg-[#0ABAB5] hover:text-white active:bg-[#0ABAB5]/25 active:text-white"
           >
             <Target className="w-4 h-4 mr-2" />
             Welcome
           </Button>
         </div>
+
+        <Dialog open={welcomeDemoOpen} onOpenChange={setWelcomeDemoOpen}>
+          <DialogContent className="max-h-[85dvh] overflow-y-auto">
+            <DialogTitle>Welcome demo</DialogTitle>
+            <DialogDescription>Preview only — your real goal will not change. Nothing is saved.</DialogDescription>
+            <DemoWelcome />
+          </DialogContent>
+        </Dialog>
 
 
         {/* Past Challenges */}

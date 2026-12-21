@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Hide only Michi's accidental 1,722 PU card without changing stored data; Admin Welcome opens the safe demo (tests and simulated browser checks, no live writes).
+
 - [x] Add Classic and Midnight color themes with an Admin-only selector and shared surface tokens.
 - [x] Kettlebell on You Push behind the scheduled switch (database, admin panel, tabs, tests, checks as admin and normal user).
 - [x] Frost light theme and central theme setting (theme for everyone + admin preview), with contrast check.

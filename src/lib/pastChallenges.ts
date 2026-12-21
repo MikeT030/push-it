@@ -33,6 +33,11 @@ export type PastChallengeYear = {
   yearEnd?: YearEndResult;
 };
 
+// Display-only exception requested by the owner for an accidental admin goal.
+// Use the immutable record ID, not its goal, so no other milestone is hidden.
+export const visiblePastChallenges = (challenges: PastChallenge[]): PastChallenge[] =>
+  challenges.filter((challenge) => challenge.id !== "03eeb653-42d0-478d-8d98-285fa03b8d3f");
+
 export const groupPastChallenges = (
   challenges: PastChallenge[],
   yearEnds: YearEndResult[] = [],
