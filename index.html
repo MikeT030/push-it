@@ -7,7 +7,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script>
       // Apply the last known color theme before first paint (the central setting is loaded by the app).
       (function () {
@@ -20,7 +19,10 @@
             m.name = "theme-color";
             m.content = "#F3F5F8";
             document.head.appendChild(m);
-            document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content", "default");
+            var status = document.createElement("meta");
+            status.name = "apple-mobile-web-app-status-bar-style";
+            status.content = "default";
+            document.head.appendChild(status);
           }
         } catch (e) {}
       })();

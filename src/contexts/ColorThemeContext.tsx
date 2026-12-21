@@ -33,7 +33,17 @@ const applySystemUi = (theme: ColorTheme) => {
   } else {
     meta?.remove();
   }
-  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute("content", statusBarStyle);
+  let statusMeta = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (statusBarStyle) {
+    if (!statusMeta) {
+      statusMeta = document.createElement("meta");
+      statusMeta.name = "apple-mobile-web-app-status-bar-style";
+      document.head.appendChild(statusMeta);
+    }
+    statusMeta.content = statusBarStyle;
+  } else {
+    statusMeta?.remove();
+  }
 };
 
 interface ColorThemeContextValue {

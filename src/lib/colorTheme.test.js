@@ -30,7 +30,7 @@ describe("resolveTheme", () => {
 describe("systemUiFor", () => {
   test("Frost uses a light browser bar with dark status-bar content; dark themes force no color", () => {
     expect(systemUiFor("frost")).toEqual({ themeColor: "#F3F5F8", statusBarStyle: "default" });
-    expect(systemUiFor("classic")).toEqual({ themeColor: null, statusBarStyle: "black-translucent" });
-    expect(systemUiFor("midnight")).toEqual({ themeColor: null, statusBarStyle: "black-translucent" });
+    expect(systemUiFor("classic")).toEqual({ themeColor: null, statusBarStyle: null });
+    expect(systemUiFor("midnight")).toEqual({ themeColor: null, statusBarStyle: null });
   });
 });
