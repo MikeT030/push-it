@@ -50,6 +50,13 @@
       "when": 1797867921295,
       "tag": "0006_app_theme_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797891949675,
+      "tag": "0007_restrict_role_lookup_and_protect_test_flag",
+      "breakpoints": true
     }
   ]
 }
