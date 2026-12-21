@@ -6,3 +6,4 @@
 - [ ] Optional next step, waiting on Mike: bring combined push-up + kettlebell numbers into the real We Push page and leaderboard.
 - [x] Admin demo "What's new" teaser overlay (kettlebell + themes), demo-only seen state and theme switch.
 - [ ] Waiting on Mike: launch the "What's new" teaser for users (per-account "seen" and personal theme fields, automatic show from Jan 1, 2027, theme switch in the profile).
+- [x] Frost glass: three-blob background, blurred glass cards and navigation bar, Safari twin check, softened top glow.
