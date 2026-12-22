@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { DailyDisciplineCard } from "@/components/kettlebell/DisciplinePanel";
+import { DemoVerticalTierBar } from "@/components/admin/disciplines/DemoTierBar";
+import { buildSegments } from "@/lib/demoDisciplineConfig";
+import { DailyDisciplineCard, card } from "@/components/kettlebell/DisciplinePanel";
 import { DisciplineTabBar } from "@/components/kettlebell/DisciplineTabs";
-import { kettlebellLoopFrame, themePreviewAt, TEASER_THEMES, type TeaserTheme } from "@/lib/whatsNew";
+import { kettlebellLoopFrame, KETTLEBELL_PREVIEW_WEEK, LOOP_MS, themePreviewAt, TEASER_THEMES, type TeaserTheme } from "@/lib/whatsNew";
 import type { Discipline } from "@/lib/kettlebell";
 
 const noop = () => {};
@@ -80,10 +82,10 @@ const KettlebellCard = ({ minutes }: { minutes: number }) => (
 
 const FINGER: Record<string, { left: string; top: string; opacity: number; scale: number }> = {
   hidden: { left: "74%", top: "52%", opacity: 0, scale: 1 },
-  start: { left: "74%", top: "52%", opacity: 1, scale: 1 },
-  swiped: { left: "26%", top: "52%", opacity: 1, scale: 1 },
-  button: { left: "50%", top: "var(--tap-y, 70%)", opacity: 1, scale: 1 },
-  tap: { left: "50%", top: "var(--tap-y, 70%)", opacity: 1, scale: 0.72 },
+  start: { left: "74%", top: "52%", opacity: 0.6, scale: 1 },
+  swiped: { left: "26%", top: "52%", opacity: 0.6, scale: 1 },
+  button: { left: "50%", top: "var(--tap-y, 70%)", opacity: 0.6, scale: 1 },
+  tap: { left: "50%", top: "var(--tap-y, 70%)", opacity: 0.6, scale: 0.72 },
 };
 
 const TabsAndCard = ({ tab, minutes }: { tab: Discipline; minutes: number }) => (
@@ -91,7 +93,7 @@ const TabsAndCard = ({ tab, minutes }: { tab: Discipline; minutes: number }) => 
     <DisciplineTabBar active={tab} onSelect={noop} />
     <div className="overflow-hidden">
       <div
-        className="flex w-[200%] items-start transition-transform duration-500 ease-out"
+        className="flex w-[200%] items-start transition-transform duration-[600ms] ease-in-out"
         style={{ transform: `translateX(${tab === "kettlebell" ? "-50%" : "0"})` }}
       >
         <div className="w-1/2"><PushupCard /></div>
@@ -101,34 +103,63 @@ const TabsAndCard = ({ tab, minutes }: { tab: Discipline; minutes: number }) => 
   </div>
 );
 
-/** Step 1: swipe from Push-ups to Kettlebell, one PUMP IT tap, 0 -> 6 min, back again. About 4s per loop. */
+/** Fixed example only: shared tier bars, same surfaces and styling as kettlebell Weekly. */
+const KettlebellWeeklyPreview = ({ grow, still = false }: { grow: boolean; still?: boolean }) => (
+  <div className={`${card} whatsnew-kb-weekly ${still ? "whatsnew-kb-still" : ""}`} data-testid="whatsnew-kb-weekly">
+    <h3 className="text-lg font-semibold px-[10px] mb-[6px]">Weekly</h3>
+    <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
+    <div className="flex justify-between px-[10px] py-[10px]">
+      <div><p className="font-black text-xl">66</p><p className="text-sm text-muted-foreground">min logged</p></div>
+      <div className="text-right"><p className="font-bold text-xl">18 min</p><p className="text-sm text-muted-foreground">daily target</p></div>
+    </div>
+    <div className="flex items-end justify-between gap-1 h-28 mx-[10px] my-3">
+      {KETTLEBELL_PREVIEW_WEEK.map((minutes, i) => (
+        <div key={i} className="flex flex-col items-center flex-1 h-full" data-testid={`whatsnew-kb-bar-${i}`} data-minutes={minutes} data-pct={minutes / KB_TARGET * 100}>
+          <DemoVerticalTierBar segments={buildSegments({ kettlebell: grow ? minutes : 0 })} pct={grow ? minutes / KB_TARGET * 100 : 0} heightPct={grow ? minutes / 24 * 100 : 0} label={minutes ? `${minutes}` : undefined} />
+          <span className={`text-[10px] mt-1 ${i === 5 ? "text-primary font-bold" : "text-muted-foreground"}`}>{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/** Step 1: calm swipe, one tap, scroll to Weekly, pause, then return. Nine seconds per loop. */
 export const KettlebellPreview = ({ reducedMotion }: { reducedMotion: boolean }) => {
   const [ms, setMs] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
-  const [tapY, setTapY] = useState<string | null>(null);
+  const daily = useRef<HTMLDivElement>(null);
+  const [windowHeight, setWindowHeight] = useState(400);
+  const [tapY, setTapY] = useState(280);
 
   useEffect(() => {
     if (reducedMotion) return;
     const start = performance.now();
-    const id = window.setInterval(() => setMs(performance.now() - start), 100);
+    const id = window.setInterval(() => setMs(performance.now() - start), 40);
     return () => window.clearInterval(id);
   }, [reducedMotion]);
 
-  // Aim the touch dot at the middle of the real PUMP IT ring.
+  // Match the existing Daily-plus-tabs footprint, not the full scrolling content height.
   useLayoutEffect(() => {
-    const b = box.current;
-    const ring = b?.querySelector<HTMLElement>('[data-kb-pane] [aria-label="PUMP IT"]');
-    if (!b || !ring || !b.offsetHeight) return;
-    let y = ring.offsetHeight / 2;
-    for (let el: HTMLElement | null = ring; el && el !== b; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
-    setTapY(`${(y / b.offsetHeight) * 100}%`);
+    const b = daily.current;
+    if (!b) return;
+    const measure = () => {
+      setWindowHeight(b.offsetHeight);
+      const ring = b.querySelector<HTMLElement>('[data-kb-pane] [aria-label="PUMP IT"]');
+      if (!ring) return;
+      let y = ring.offsetHeight / 2;
+      for (let el: HTMLElement | null = ring; el && el !== b; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
+      setTapY(y);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(b);
+    return () => ro.disconnect();
   }, [reducedMotion]);
 
   if (reducedMotion) {
     return (
-      <Picture testId="whatsnew-kettlebell-still" label="Before and after: the Push-ups tab, then the Kettlebell tab showing 6 minutes after one tap on Pump it.">
-        <FitScale width={300}><TabsAndCard tab="pushups" minutes={0} /></FitScale>
-        <FitScale width={300}><TabsAndCard tab="kettlebell" minutes={6} /></FitScale>
+      <Picture testId="whatsnew-kettlebell-still" label="Side by side: Kettlebell Daily at 6 minutes, and Weekly with finished bars including Friday at 24 minutes.">
+        <FitScale width={300}><KettlebellCard minutes={6} /></FitScale>
+        <FitScale width={300}><KettlebellWeeklyPreview grow still /></FitScale>
       </Picture>
     );
   }
@@ -136,20 +167,25 @@ export const KettlebellPreview = ({ reducedMotion }: { reducedMotion: boolean })
   const frame = kettlebellLoopFrame(ms);
   const f = FINGER[frame.finger];
   return (
-    <Picture testId="whatsnew-kettlebell-loop" label="Animation: a swipe left moves from the Push-ups tab to the Kettlebell tab, one tap on Pump it logs 6 minutes.">
+    <Picture testId="whatsnew-kettlebell-loop" label="Nine-second animation: swipe to Kettlebell, tap Pump it once for 6 minutes, scroll to Weekly tier bars, and return to Push-ups.">
       <FitScale width={320}>
-        <div ref={box} className="relative" data-tab={frame.tab} data-minutes={frame.minutes} style={tapY ? ({ "--tap-y": tapY } as React.CSSProperties) : undefined}>
-          <TabsAndCard tab={frame.tab} minutes={frame.minutes} />
-          <span
-            className="absolute z-10 w-9 h-9 rounded-full border-2 transition-all duration-500 ease-in-out"
-            style={{
-              left: f.left, top: f.top, opacity: f.opacity,
-              transform: `translate(-50%, -50%) scale(${f.scale})`,
-              background: "hsl(var(--foreground) / 0.28)",
-              borderColor: "hsl(var(--foreground) / 0.7)",
-              boxShadow: "0 0 0 6px hsl(var(--foreground) / 0.10)",
-            }}
-          />
+        <div className="relative overflow-hidden" style={{ height: windowHeight }} data-testid="whatsnew-kb-window" data-tab={frame.tab} data-minutes={frame.minutes} data-phase={frame.phase} data-scroll={frame.scroll}>
+          <div className="relative" style={{ transform: `translateY(${-frame.scroll * (windowHeight + 12)}px)` }}>
+            <div ref={daily} className="relative">
+              <TabsAndCard tab={frame.tab} minutes={frame.minutes} />
+              <span
+                className="absolute z-10 w-9 h-9 rounded-full border transition-all duration-[600ms] ease-in-out"
+                style={{
+                  left: f.left, top: frame.finger === "button" || frame.finger === "tap" ? tapY : f.top,
+                  opacity: f.opacity, transform: `translate(-50%, -50%) scale(${f.scale})`,
+                  background: "hsl(var(--foreground) / 0.18)", borderColor: "hsl(var(--foreground) / 0.35)",
+                }}
+              />
+            </div>
+            <div className="mt-3">
+              <KettlebellWeeklyPreview key={Math.floor(ms / LOOP_MS)} grow={frame.weekly} />
+            </div>
+          </div>
         </div>
       </FitScale>
     </Picture>

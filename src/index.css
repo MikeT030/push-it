@@ -803,3 +803,16 @@ html[data-demo-theme-fade="true"]::view-transition-new(root) {
 }
 @keyframes demo-theme-out { to { opacity: 0; } }
 @keyframes demo-theme-in { from { opacity: 0; } }
+
+/* Step-one teaser only: fit the real tier-bar growth and sweep into its two-second reveal. */
+.whatsnew-kb-weekly [class*="transition-[height]"] {
+  transition-duration: 1100ms;
+  transition-timing-function: ease-in-out;
+}
+.whatsnew-kb-weekly [class*="transition-opacity"] {
+  transition-duration: 500ms;
+  transition-delay: 900ms;
+}
+.whatsnew-kb-still [class*="transition-"] {
+  transition: none;
+}

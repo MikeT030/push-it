@@ -28,15 +28,22 @@ export const themePreviewAt = (elapsed: number, picked: TeaserTheme | null) =>
 /** Finishing without a tap keeps the currently displayed theme. */
 export const finishTeaserTheme = (picked: TeaserTheme | null, current: TeaserTheme) => picked ?? current;
 
-export const LOOP_MS = 4000;
+export const LOOP_MS = 9000;
 
-/** Where the kettlebell preview is at `t` ms into its 4s loop. */
+/** A fixed illustrative week; Saturday is the preview's "today", never live account data. */
+export const KETTLEBELL_PREVIEW_WEEK = [18, 0, 18, 0, 24, 6, 0] as const;
+
+const ease = (p: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, p)))) / 2;
+
+/** Where step one's calm nine-second Daily-to-Weekly preview is at t milliseconds. */
 export const kettlebellLoopFrame = (t: number) => {
   const ms = ((t % LOOP_MS) + LOOP_MS) % LOOP_MS;
-  const onKettlebell = ms >= 900 && ms < 3300;
-  // One tap at 1900ms adds 6 minutes; the number counts up over about half a second.
-  const minutes = ms < 1900 || ms >= 3700 ? 0 : Math.min(6, Math.floor((ms - 1900) / 90) + 1);
+  const onKettlebell = ms >= 1000 && ms < 8400;
+  const minutes = ms < 2800 ? 0 : Math.min(6, Math.floor(((ms - 2800) / 800) * 6));
+  const scroll = ms < 4200 ? 0 : ms < 5200 ? ease((ms - 4200) / 1000) : ms < 8000 ? 1 : 1 - ease((ms - 8000) / 600);
+  const weekly = ms >= 5200 && ms < 8600;
+  const phase = ms < 1000 ? "rest" : ms < 2000 ? "swipe" : ms < 2800 ? "daily-pause" : ms < 3600 ? "tap" : ms < 4200 ? "logged-pause" : ms < 5200 ? "scroll-down" : ms < 7200 ? "bars" : ms < 8000 ? "weekly-pause" : "return";
   const finger: "hidden" | "start" | "swiped" | "button" | "tap" =
-    ms < 250 ? "hidden" : ms < 500 ? "start" : ms < 1300 ? "swiped" : ms < 1850 ? "button" : ms < 2050 ? "tap" : ms < 2500 ? "button" : "hidden";
-  return { tab: onKettlebell ? ("kettlebell" as const) : ("pushups" as const), minutes, finger };
+    ms < 1000 ? "hidden" : ms < 1100 ? "start" : ms < 1800 ? "swiped" : ms < 2650 ? "hidden" : ms < 2800 ? "button" : ms < 3000 ? "tap" : ms < 3300 ? "button" : "hidden";
+  return { tab: onKettlebell ? ("kettlebell" as const) : ("pushups" as const), minutes, finger, scroll, weekly, phase };
 };

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { finishTeaserTheme, themePreviewAt, TEASER_THEMES, kettlebellLoopFrame, moveStep, shouldShowWhatsNew, teaserSwipe } from "./whatsNew";
+import { finishTeaserTheme, themePreviewAt, TEASER_THEMES, KETTLEBELL_PREVIEW_WEEK, LOOP_MS, kettlebellLoopFrame, moveStep, shouldShowWhatsNew, teaserSwipe } from "./whatsNew";
 
 describe("theme preview and completion", () => {
   test("cycles Classic, Midnight, Frost every two seconds", () => {
@@ -48,12 +48,38 @@ describe("teaser navigation", () => {
 });
 
 describe("kettlebellLoopFrame", () => {
-  test("starts on Push-ups at 0, taps once to 6 min on Kettlebell, then returns and loops", () => {
-    expect(kettlebellLoopFrame(0)).toEqual({ tab: "pushups", minutes: 0, finger: "hidden" });
-    expect(kettlebellLoopFrame(1500)).toMatchObject({ tab: "kettlebell", minutes: 0 });
-    expect(kettlebellLoopFrame(1900)).toMatchObject({ tab: "kettlebell", finger: "tap" });
-    expect(kettlebellLoopFrame(2800)).toMatchObject({ tab: "kettlebell", minutes: 6 });
-    expect(kettlebellLoopFrame(3500).tab).toBe("pushups");
-    expect(kettlebellLoopFrame(4000)).toEqual(kettlebellLoopFrame(0));
+  test("rests for one second then swipes and pauses on Kettlebell", () => {
+    expect(LOOP_MS).toBe(9000);
+    expect(kettlebellLoopFrame(0)).toMatchObject({ tab: "pushups", minutes: 0, finger: "hidden", phase: "rest", scroll: 0 });
+    expect(kettlebellLoopFrame(999).tab).toBe("pushups");
+    expect(kettlebellLoopFrame(1000)).toMatchObject({ tab: "kettlebell", phase: "swipe" });
+    expect(kettlebellLoopFrame(2000)).toMatchObject({ phase: "daily-pause", minutes: 0 });
+    expect(kettlebellLoopFrame(2799).minutes).toBe(0);
+  });
+  test("one tap counts from zero to six during 2.8–3.6 seconds", () => {
+    expect(kettlebellLoopFrame(2800)).toMatchObject({ finger: "tap", minutes: 0, phase: "tap" });
+    expect(kettlebellLoopFrame(3200).minutes).toBe(3);
+    expect(kettlebellLoopFrame(3600)).toMatchObject({ minutes: 6, phase: "logged-pause", scroll: 0 });
+    expect(kettlebellLoopFrame(4199).scroll).toBe(0);
+  });
+  test("scrolls down 4.2–5.2s, grows bars 5.2–7.2s and pauses", () => {
+    expect(kettlebellLoopFrame(4200)).toMatchObject({ phase: "scroll-down", scroll: 0, weekly: false });
+    expect(kettlebellLoopFrame(4700).scroll).toBeCloseTo(0.5);
+    expect(kettlebellLoopFrame(5200)).toMatchObject({ phase: "bars", scroll: 1, weekly: true });
+    expect(kettlebellLoopFrame(7200)).toMatchObject({ phase: "weekly-pause", scroll: 1, weekly: true });
+    expect(kettlebellLoopFrame(7999).scroll).toBe(1);
+  });
+  test("returns to Daily and Push-ups, then resets after nine seconds", () => {
+    expect(kettlebellLoopFrame(8000)).toMatchObject({ phase: "return", scroll: 1 });
+    expect(kettlebellLoopFrame(8300).scroll).toBeCloseTo(0.5);
+    expect(kettlebellLoopFrame(8400).tab).toBe("pushups");
+    expect(kettlebellLoopFrame(8600)).toMatchObject({ scroll: 0, weekly: false });
+    expect(kettlebellLoopFrame(9000)).toEqual(kettlebellLoopFrame(0));
+    expect(kettlebellLoopFrame(12600).minutes).toBe(6);
+  });
+  test("fixed example week has Friday above the eighteen-minute target and today at six", () => {
+    expect(KETTLEBELL_PREVIEW_WEEK).toEqual([18, 0, 18, 0, 24, 6, 0]);
+    expect(KETTLEBELL_PREVIEW_WEEK[4] / 18 * 100).toBeCloseTo(133.33, 2);
+    expect(KETTLEBELL_PREVIEW_WEEK[5]).toBe(6);
   });
 });
