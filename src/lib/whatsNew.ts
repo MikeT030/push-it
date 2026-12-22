@@ -18,8 +18,15 @@ export const moveStep = (step: number, action: "next" | "back") =>
   Math.min(WHATS_NEW_STEPS - 1, Math.max(0, step + (action === "next" ? 1 : -1)));
 
 /** Themes the teaser offers in step 2. */
-export const TEASER_THEMES = ["midnight", "frost"] as const;
+export const TEASER_THEMES = ["classic", "midnight", "frost"] as const;
 export type TeaserTheme = (typeof TEASER_THEMES)[number];
+
+/** Automatic preview never changes the choice; a tap holds its theme indefinitely. */
+export const themePreviewAt = (elapsed: number, picked: TeaserTheme | null) =>
+  picked ?? TEASER_THEMES[((Math.floor(elapsed / 2000) % 3) + 3) % 3];
+
+/** Finishing without a tap keeps the currently displayed theme. */
+export const finishTeaserTheme = (picked: TeaserTheme | null, current: TeaserTheme) => picked ?? current;
 
 export const LOOP_MS = 4000;
 

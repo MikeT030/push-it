@@ -1,8 +1,9 @@
+import { flushSync } from "react-dom";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useColorTheme } from "@/contexts/ColorThemeContext";
 import { COLOR_THEME_LABEL } from "@/lib/colorTheme";
-import { shouldShowWhatsNew, type TeaserTheme } from "@/lib/whatsNew";
+import { finishTeaserTheme, shouldShowWhatsNew, type TeaserTheme } from "@/lib/whatsNew";
 import WhatsNewOverlay from "./whatsnew/WhatsNewOverlay";
 
 /**
@@ -14,6 +15,19 @@ const DemoWhatsNew = () => {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   const [picked, setPicked] = useState<TeaserTheme | null>(null);
+
+  const pickTheme = (theme: TeaserTheme) => {
+    const apply = () => { setPicked(theme); setDemoOverride(theme); };
+    // Native visual snapshots crossfade the whole app, scoped only to this demo action.
+    const doc = document as Document & { startViewTransition?: (update: () => void) => { finished: Promise<void> } };
+    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches || colorTheme === theme) {
+      apply();
+      return;
+    }
+    document.documentElement.dataset.demoThemeFade = "true";
+    const transition = doc.startViewTransition(() => flushSync(apply));
+    void transition.finished.catch(() => {}).finally(() => { delete document.documentElement.dataset.demoThemeFade; });
+  };
 
   const reset = () => {
     setSeen(false);
@@ -42,9 +56,9 @@ const DemoWhatsNew = () => {
       <WhatsNewOverlay
         open={open}
         onClose={() => setOpen(false)}
-        onFinish={() => { setSeen(true); setOpen(false); }}
+        onFinish={() => { setPicked(finishTeaserTheme(picked, colorTheme)); setSeen(true); setOpen(false); }}
         activeTheme={colorTheme}
-        onPickTheme={(t) => { setPicked(t); setDemoOverride(t); }}
+        onPickTheme={pickTheme}
       />
     </div>
   );

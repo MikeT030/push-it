@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Update only What's new step two: three theme swatches, cycling/held preview, demo-only crossfade and completion checks (54 tests and simulated browser checks at 375px / desktop, including reduced motion; no writes).
+
 - [x] Hide only Michi's accidental 1,722 PU card without changing stored data; Admin Welcome opens the safe demo (tests and simulated browser checks, no live writes).
 
 - [x] Add Classic and Midnight color themes with an Admin-only selector and shared surface tokens.

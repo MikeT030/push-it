@@ -1,5 +1,23 @@
 import { describe, expect, test } from "bun:test";
-import { kettlebellLoopFrame, moveStep, shouldShowWhatsNew, teaserSwipe } from "./whatsNew";
+import { finishTeaserTheme, themePreviewAt, TEASER_THEMES, kettlebellLoopFrame, moveStep, shouldShowWhatsNew, teaserSwipe } from "./whatsNew";
+
+describe("theme preview and completion", () => {
+  test("cycles Classic, Midnight, Frost every two seconds", () => {
+    expect(TEASER_THEMES).toEqual(["classic", "midnight", "frost"]);
+    expect([0, 1999, 2000, 3999, 4000, 5999, 6000].map((t) => themePreviewAt(t, null)))
+      .toEqual(["classic", "classic", "midnight", "midnight", "frost", "frost", "classic"]);
+  });
+  test("a tap holds any of the three themes instead of cycling", () => {
+    for (const theme of TEASER_THEMES) {
+      expect(themePreviewAt(0, theme)).toBe(theme);
+      expect(themePreviewAt(8000, theme)).toBe(theme);
+      expect(finishTeaserTheme(theme, "classic")).toBe(theme);
+    }
+  });
+  test("no tap preserves the visible theme on completion", () => {
+    for (const theme of TEASER_THEMES) expect(finishTeaserTheme(null, theme)).toBe(theme);
+  });
+});
 
 describe("shouldShowWhatsNew", () => {
   test("shows from Jan 1, 2027, 00:00 Europe/Berlin, not a minute earlier", () => {

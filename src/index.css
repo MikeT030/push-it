@@ -6,7 +6,7 @@
 
 
 @layer base {
-  :root {
+  :root, .theme-scope[data-color-theme="classic"] {
     --background: 210 38% 10%;
     --foreground: 0 0% 98%;
 
@@ -757,7 +757,7 @@
   background-image: var(--page-noise), var(--page-gradient);
 }
 /* A dark preview inside the light app: put the dark values back and switch the Frost-only tokens off. */
-.theme-scope[data-color-theme="midnight"] {
+.theme-scope:is([data-color-theme="classic"], [data-color-theme="midnight"]) {
   color-scheme: dark;
   --foreground: 0 0% 98%;
   --card-foreground: 0 0% 98%;
@@ -793,13 +793,13 @@
   --flame-pill-glow: initial;
 }
 
-/* What's new teaser: Midnight <-> Frost crossfade, about 4s per loop. */
-@keyframes whatsnew-crossfade {
-  0%, 30% { opacity: 0; }
-  50%, 80% { opacity: 1; }
-  100% { opacity: 0; }
+
+/* Whole-app visual crossfade only while the admin demo picker requests it. */
+html[data-demo-theme-fade="true"]::view-transition-old(root) {
+  animation: demo-theme-out 400ms ease both;
 }
-.whatsnew-crossfade { animation: whatsnew-crossfade 4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .whatsnew-crossfade { animation: none; }
+html[data-demo-theme-fade="true"]::view-transition-new(root) {
+  animation: demo-theme-in 400ms ease both;
 }
+@keyframes demo-theme-out { to { opacity: 0; } }
+@keyframes demo-theme-in { from { opacity: 0; } }

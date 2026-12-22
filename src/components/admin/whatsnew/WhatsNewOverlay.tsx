@@ -13,13 +13,13 @@ const STEPS = [
     button: "Next",
   },
   {
-    title: "New: Midnight & Frost",
-    text: "Pick your style: a deeper, crisper dark mode or a fresh light mode. You can change it anytime in your profile.",
+    title: "Choose your look",
+    text: "Keep the original, go deeper with Midnight, or switch to the light Frost mode. You can change it anytime in your profile.",
     button: "Let's go",
   },
 ];
 
-const THEME_HINT: Record<TeaserTheme, string> = { midnight: "Deeper dark", frost: "Fresh light" };
+const THEME_HINT: Record<TeaserTheme, string> = { classic: "The original look", midnight: "Deeper and crisper", frost: "Light and fresh" };
 const roundBtn = "w-10 h-10 rounded-full flex items-center justify-center border border-[#3B404F] hover:bg-white/5 transition-colors";
 
 /**
@@ -36,11 +36,12 @@ const WhatsNewOverlay = ({ open, onClose, onFinish, activeTheme, onPickTheme }: 
   onPickTheme: (theme: TeaserTheme) => void;
 }) => {
   const [step, setStep] = useState(0);
+  const [pickedTheme, setPickedTheme] = useState<TeaserTheme | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (open) setStep(0);
+    if (open) { setStep(0); setPickedTheme(null); }
   }, [open]);
 
   const s = STEPS[step];
@@ -79,28 +80,31 @@ const WhatsNewOverlay = ({ open, onClose, onFinish, activeTheme, onPickTheme }: 
           <SheetDescription className="text-sm text-muted-foreground mt-2 text-left">{s.text}</SheetDescription>
 
           <div className="flex flex-1 min-h-[150px] my-4">
-            {step === 0 ? <KettlebellPreview reducedMotion={reducedMotion} /> : <ThemePreview reducedMotion={reducedMotion} />}
+            {step === 0 ? <KettlebellPreview reducedMotion={reducedMotion} /> : <ThemePreview reducedMotion={reducedMotion} pickedTheme={pickedTheme} />}
           </div>
 
           {last && (
-            <div role="group" aria-label="Color theme" className="grid grid-cols-2 gap-3 mb-4">
+            <div role="group" aria-label="Color theme" className="grid grid-cols-3 gap-2 mb-4">
               {TEASER_THEMES.map((t) => {
                 const selected = activeTheme === t;
                 return (
                   <button
-                    key={t} type="button" aria-pressed={selected} onClick={() => onPickTheme(t)}
-                    className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${selected ? "border-[#0ABAB5] bg-[#0ABAB5]/10" : "border-[#3B404F]"}`}
+                    key={t} type="button" aria-label={COLOR_THEME_LABEL[t]} aria-pressed={selected} onClick={() => { setPickedTheme(t); onPickTheme(t); }}
+                    className={`min-w-0 rounded-xl border p-1.5 text-center transition-colors ${selected ? "border-[#0ABAB5] bg-[#0ABAB5]/10" : "border-[#3B404F]"}`}
                   >
                     <span
                       data-color-theme={t} aria-hidden="true"
-                      className="theme-scope shrink-0 w-10 h-10 rounded-xl border flex items-end justify-center pb-1.5"
+                      className="theme-scope block w-full h-14 rounded-lg border p-2 mb-2"
                       style={{ borderColor: "var(--surface-border)" }}
                     >
-                      <span className="w-6 h-3 rounded-[4px] border" style={{ background: "var(--surface-card)", borderColor: "var(--surface-border)" }} />
+                      <span className="flex h-full items-end gap-1.5 rounded border p-1" style={{ background: "var(--glass-card-bg)", borderColor: "var(--glass-card-border)" }}>
+                        <span className="w-1/3 h-2/3 rounded-sm" style={{ background: "#0ABAB5" }} />
+                        <span className="w-1/3 h-full rounded-sm" style={{ background: "#7036FF" }} />
+                      </span>
                     </span>
                     <span className="min-w-0">
-                      <span className={`block font-semibold ${selected ? "text-[#0ABAB5]" : "text-foreground"}`}>{COLOR_THEME_LABEL[t]}</span>
-                      <span className="block text-xs text-muted-foreground">{THEME_HINT[t]}</span>
+                      <span className={`block text-sm ${selected ? "text-[#0ABAB5]" : "text-foreground"}`}>{COLOR_THEME_LABEL[t]}</span>
+                      <span className="block text-[9px] leading-4 whitespace-nowrap text-muted-foreground">{THEME_HINT[t]}</span>
                     </span>
                   </button>
                 );

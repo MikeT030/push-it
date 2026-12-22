@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DailyDisciplineCard } from "@/components/kettlebell/DisciplinePanel";
 import { DisciplineTabBar } from "@/components/kettlebell/DisciplineTabs";
-import { kettlebellLoopFrame, type TeaserTheme } from "@/lib/whatsNew";
+import { kettlebellLoopFrame, themePreviewAt, TEASER_THEMES, type TeaserTheme } from "@/lib/whatsNew";
 import type { Discipline } from "@/lib/kettlebell";
 
 const noop = () => {};
@@ -166,20 +166,34 @@ const ThemedCard = ({ theme, className = "" }: { theme: TeaserTheme; className?:
   </div>
 );
 
-/** Step 2: the Daily card crossfading between Midnight and Frost, drawn with the real theme tokens. */
-export const ThemePreview = ({ reducedMotion }: { reducedMotion: boolean }) =>
-  reducedMotion ? (
-    <Picture testId="whatsnew-theme-still" label="Side by side: the Daily card in the Midnight dark theme and in the Frost light theme.">
-      <FitScale width={300}><ThemedCard theme="midnight" /></FitScale>
-      <FitScale width={300}><ThemedCard theme="frost" /></FitScale>
-    </Picture>
-  ) : (
-    <Picture testId="whatsnew-theme-loop" label="Animation: the Daily card fades between the Midnight dark theme and the Frost light theme.">
+/** Step 2 only: all three real themes, cycling until a choice holds the preview. */
+export const ThemePreview = ({ reducedMotion, pickedTheme }: { reducedMotion: boolean; pickedTheme: TeaserTheme | null }) => {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (reducedMotion || pickedTheme) return;
+    const start = performance.now();
+    const id = window.setInterval(() => setElapsed(performance.now() - start), 100);
+    return () => window.clearInterval(id);
+  }, [reducedMotion, pickedTheme]);
+
+  if (reducedMotion && !pickedTheme) {
+    return (
+      <Picture testId="whatsnew-theme-still" label="Side by side: the Daily card in Classic, Midnight, and Frost.">
+        {TEASER_THEMES.map((theme) => <FitScale key={theme} width={300}><ThemedCard theme={theme} /></FitScale>)}
+      </Picture>
+    );
+  }
+
+  const theme = themePreviewAt(elapsed, pickedTheme);
+  return (
+    <Picture testId="whatsnew-theme-loop" label={`Daily card preview: ${theme}. ${pickedTheme ? "Selected theme, cycling stopped." : "Cycles Classic, Midnight, and Frost."}`}>
       <FitScale width={320}>
-        <div className="relative">
-          <ThemedCard theme="midnight" />
-          <ThemedCard theme="frost" className="absolute inset-0 whatsnew-crossfade" />
+        <div className="relative" data-testid="whatsnew-theme-frame" data-theme={theme} data-cycling={!pickedTheme && !reducedMotion}>
+          {TEASER_THEMES.map((t, i) => (
+            <ThemedCard key={t} theme={t} className={`${i ? "absolute inset-0" : ""} ${reducedMotion ? "" : "transition-opacity duration-[400ms]"} ${theme === t ? "opacity-100" : "opacity-0"}`} />
+          ))}
         </div>
       </FitScale>
     </Picture>
   );
+};
