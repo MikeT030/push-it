@@ -32,12 +32,14 @@ export interface GroupUserProgress {
 }
 
 /**
- * All push-up entries for the current year, filtered to the viewer's cohort
+ * All push-up entries for one year (the current one by default), filtered to the viewer's cohort
  * (demo vs. real). Demo accounts must never affect real leaderboards / charts.
  */
-export const useGroupEntries = () => {
+export const useGroupEntries = (yearOverride?: number) => {
   const { isTest, isLoading: cohortLoading } = useViewerCohort();
-  const year = useCalendarYear();
+  const currentYear = useCalendarYear();
+  // Past Challenges passes the challenge's own year; everything else omits it.
+  const year = yearOverride ?? currentYear;
   return useQuery({
     queryKey: ["group-entries", year, isTest],
     enabled: !cohortLoading,

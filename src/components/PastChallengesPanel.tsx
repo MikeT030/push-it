@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import smallCircleIcon from "@/assets/small-circle-icon.svg";
+import { insightsPanelSurface } from "@/components/insights/InsightCards";
 import PastChallengesContent from "@/components/PastChallengesContent";
 
 interface PastChallengesPanelProps {
@@ -31,7 +32,8 @@ const PastChallengesPanel = ({ trigger }: PastChallengesPanelProps) => {
       <SheetContent
         side="bottom"
         hideCloseButton
-        className="h-[100dvh] w-full max-w-none rounded-none border-none p-0 overflow-y-auto bg-background"
+        className="h-[100dvh] w-full max-w-none rounded-none border-none p-0 overflow-y-auto"
+        style={insightsPanelSurface}
       >
         <div className="relative safe-top px-6 pt-6 pb-12 max-w-sm mx-auto">
         <button

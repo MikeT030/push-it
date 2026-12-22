@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Past Challenges redesigned in the Insights style: goal card, per-challenge insights from the challenge period, older challenges collapsed (tests plus a signed-in check in Classic, Midnight and Frost with sample data; no writes).
+
 - [x] Update only What's new step-one preview: calm nine-second Daily-to-Weekly loop, tier bars, clipped frame and reduced-motion frames (58 tests, simulated phone / desktop walkthroughs and step-two regression check; zero live writes).
 
 - [x] Update only What's new step two: three theme swatches, cycling/held preview, demo-only crossfade and completion checks (54 tests and simulated browser checks at 375px / desktop, including reduced motion; no writes).

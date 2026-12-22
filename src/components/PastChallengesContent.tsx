@@ -1,60 +1,119 @@
+import { useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Trophy } from "lucide-react";
+import { ChevronDown, Trophy } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePastChallenges, useYearEndResults } from "@/hooks/usePastChallenges";
+import { useGroupEntries } from "@/hooks/useGroupData";
+import { useAuth } from "@/contexts/AuthContext";
+import { challengeDays, computeInsights, defaultOpenChallengeId, goalPercent } from "@/lib/insights";
+import {
+  BestRow,
+  ConsistencyCard,
+  GroupWinsCard,
+  InsightRows,
+  InsightSection,
+  PersonalBestsCard,
+  PushDaysCard,
+} from "@/components/insights/InsightCards";
 import { groupPastChallenges, visiblePastChallenges, type PastChallenge, type YearEndResult } from "@/lib/pastChallenges";
-
-const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 const formatDate = (date: string) => format(parseISO(date), "MMM d, yyyy");
 
-const ChallengeCard = ({ challenge }: { challenge: PastChallenge }) => {
-  const progressPercent = Math.round((challenge.total_at_completion / challenge.goal) * 100);
-  const averageDay = challenge.average_day_of_week === null
-    ? "–"
-    : DAY_NAMES[challenge.average_day_of_week];
+const GoalCard = ({ challenge }: { challenge: PastChallenge }) => {
+  const percent = goalPercent(challenge.total_at_completion, challenge.goal);
+  const days = challengeDays(challenge.period_start, challenge.period_end);
 
   return (
-    <article className="w-full rounded-2xl p-4 border border-border bg-card/40">
-      <div className="flex items-baseline justify-between gap-3 mb-3">
-        <h4 className="text-lg text-foreground">
-          <span className="font-bold">{challenge.goal.toLocaleString()}</span> PU Goal
-        </h4>
-        <span className="text-xs text-primary flex items-center gap-1 whitespace-nowrap">
-          <Trophy className="w-3 h-3" />
-          <span className="font-bold">{progressPercent}%</span> of goal
+    <InsightSection
+      tight
+      icon={<Trophy className="w-4 h-4 text-primary" />}
+      title="Goal reached"
+      aside={
+        <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs text-primary whitespace-nowrap">
+          <span className="font-bold">{percent}%</span> of goal
         </span>
-      </div>
+      }
+    >
+      <InsightRows>
+        <BestRow
+          value={challenge.total_at_completion.toLocaleString()}
+          unit="PU"
+          sub={`Total · Goal ${challenge.goal.toLocaleString()} PU`}
+        />
+        <BestRow value={formatDate(challenge.completed_at)} sub="Completed" />
+        <BestRow
+          value={days.toLocaleString()}
+          unit={days === 1 ? "day" : "days"}
+          sub={`${format(parseISO(challenge.period_start), "MMM d")} – ${formatDate(challenge.period_end)}`}
+        />
+      </InsightRows>
+    </InsightSection>
+  );
+};
 
-      <div className="space-y-2">
-        <Stat label="Total" value={<><strong>{challenge.total_at_completion.toLocaleString()}</strong> PU</>} />
-        <Stat label="Goal" value={<><strong>{challenge.goal.toLocaleString()}</strong> PU</>} />
-        <Stat
-          label="Completed"
-          value={<strong>{formatDate(challenge.completed_at)}</strong>}
-        />
-        <Stat
-          label="Period"
-          value={<strong>{format(parseISO(challenge.period_start), "MMM d")} – {formatDate(challenge.period_end)}</strong>}
-        />
-        <div className="border-b border-border" />
-        <Stat label="Average push-ups" value={<><strong>{challenge.average_pushups.toLocaleString()}</strong> PU</>} />
-        <Stat
-          label="Most PU on a day"
-          value={challenge.best_day_date ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="font-bold cursor-help">{challenge.best_day_count.toLocaleString()} PU</span>
-              </TooltipTrigger>
-              <TooltipContent>{formatDate(challenge.best_day_date)}</TooltipContent>
-            </Tooltip>
-          ) : <strong>–</strong>}
-        />
-        <Stat label={<>Your Push-Up day<br />on average</>} value={<strong>{averageDay}</strong>} />
-        <Stat label="Days logged" value={<><strong>{challenge.days_logged}</strong>d</>} />
-        <Stat label="Best streak" value={<><strong>{challenge.best_streak}</strong>d</>} />
-      </div>
-    </article>
+/** Mounted only while open, so a challenge's group data loads on demand. */
+const ChallengeInsights = ({ challenge }: { challenge: PastChallenge }) => {
+  const { user } = useAuth();
+  const { data: entries, isLoading, isError } = useGroupEntries(challenge.challenge_year);
+  const insights = useMemo(
+    () =>
+      computeInsights(entries ?? [], user?.id, {
+        start: challenge.period_start,
+        end: challenge.period_end,
+      }),
+    [entries, user?.id, challenge.period_start, challenge.period_end],
+  );
+
+  if (isLoading) {
+    return <p className="py-6 text-center text-xs text-muted-foreground">Loading insights…</p>;
+  }
+  if (isError) {
+    return <p className="py-6 text-center text-xs text-muted-foreground">These insights could not be loaded.</p>;
+  }
+  if (!insights?.hasData) {
+    return <p className="py-6 text-center text-xs text-muted-foreground">No push-ups were logged in this period.</p>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <PersonalBestsCard insights={insights} />
+      <ConsistencyCard insights={insights} />
+      <GroupWinsCard insights={insights} />
+      <PushDaysCard insights={insights} description="Average push-ups by weekday during this challenge." />
+    </div>
+  );
+};
+
+const ChallengeBlock = ({ challenge, newest }: { challenge: PastChallenge; newest: boolean }) => {
+  const [open, setOpen] = useState(newest);
+  const regionId = `challenge-insights-${challenge.id}`;
+
+  return (
+    <div className="space-y-4" data-testid="past-challenge">
+      <GoalCard challenge={challenge} />
+      {newest ? (
+        <h4 className="px-1 text-left text-xs text-muted-foreground">Insights for this challenge</h4>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls={regionId}
+          className="flex w-full items-center justify-between rounded-2xl border border-[#3B404F] bg-card/40 px-5 py-3 text-sm text-foreground transition-colors hover:bg-card/60"
+        >
+          {open ? "Hide insights" : "Show insights"}
+          <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+      )}
+      {open && (
+        <div id={regionId} className="space-y-4">
+          {!newest && (
+            <h4 className="px-1 text-left text-xs text-muted-foreground">Insights for this challenge</h4>
+          )}
+          <ChallengeInsights challenge={challenge} />
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -117,6 +176,8 @@ const PastChallengesContent = () => {
     return <p className="py-12 text-center text-sm text-muted-foreground">Your reached goals will appear here.</p>;
   }
 
+  const newestId = defaultOpenChallengeId(years);
+
   return (
     <div className="space-y-8">
       {years.map(({ year, challenges, yearEnd }) => (
@@ -124,10 +185,10 @@ const PastChallengesContent = () => {
           <h3 id={`challenge-year-${year}`} className="text-2xl text-foreground mb-3 text-left">
             <span className="font-bold">{year}</span>
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-6">
             {yearEnd && <YearEndCard result={yearEnd} />}
             {challenges.map((challenge) => (
-              <ChallengeCard key={challenge.id} challenge={challenge} />
+              <ChallengeBlock key={challenge.id} challenge={challenge} newest={challenge.id === newestId} />
             ))}
           </div>
         </section>

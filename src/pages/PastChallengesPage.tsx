@@ -1,13 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import smallCircleIcon from "@/assets/small-circle-icon.svg";
+import { insightsPanelSurface } from "@/components/insights/InsightCards";
 import PastChallengesContent from "@/components/PastChallengesContent";
 
 const PastChallengesPage = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="relative min-h-screen bg-background flex flex-col items-center px-6 safe-top pt-12 pb-12">
+    <div style={insightsPanelSurface} className="relative min-h-screen flex flex-col items-center px-6 safe-top pt-12 pb-12">
       <button
         type="button"
         onClick={() => navigate(-1)}
