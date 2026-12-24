@@ -7,7 +7,7 @@ import { DemoVerticalTierBar } from "@/components/admin/disciplines/DemoTierBar"
 import { buildSegments, tierColor } from "@/lib/demoDisciplineConfig";
 import {
   dayKey, formatHours, kbStep, kbTargets, projectGoalDate, sumRange, sumYear, toPU,
-  type DemoEntries, type Discipline, type KbLevel, type KbStyle,
+  type DemoEntries, type Discipline, type KbLevel, type KbStyle, type LastWorkoutIndicator,
 } from "@/lib/kettlebell";
 
 /** Presentational Daily / Calendar / Weekly / Yearly cards for one discipline. Data comes in through `ctx`. */
@@ -28,8 +28,16 @@ export interface TeaserInfo { label: string; message: string; onTap: () => void 
 
 export interface DailyStat { label: string; value: string }
 
+const LastWorkoutBlock = ({ indicator }: { indicator: LastWorkoutIndicator }) => (
+  <div className="absolute right-[10px] top-0 flex flex-col items-end text-right" data-testid="last-workout">
+    <p className="text-sm text-muted-foreground font-medium">Last workout</p>
+    <p className="font-black text-[#a7a8aa] text-xl">{indicator.value}{indicator.value !== "–" && <span className="text-xs font-normal ml-1">min</span>}</p>
+    <p className="text-xs text-muted-foreground">{indicator.dateLabel}</p>
+  </div>
+);
+
 /** The Daily card of one discipline: today's number, the ring button and the stat strip. Shared with the "What's new" teaser previews. */
-export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step, onAdjust, combined, stats }: {
+export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step, onAdjust, combined, stats, lastWorkout }: {
   d: Discipline; todayCount: number; dailyTarget: number; progress: number;
   /** Kettlebell minutes one tap adds; only used for the minus button's label. */
   step: number;
@@ -37,16 +45,18 @@ export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step
   combined?: { total: number; pushups: number; kbMin: number };
   /** Leave out to draw the card without its stat strip (teaser previews). */
   stats?: DailyStat[];
+  lastWorkout?: LastWorkoutIndicator;
 }) => {
   const isKb = d === "kettlebell";
   const fmt = (n: number) => n.toLocaleString();
   return (
       <div className={`${card} pt-5`} data-testid={`daily-${d}`} data-swipe-zone>
-        <div className="flex flex-col items-center text-center">
+        <div className="relative flex flex-col items-center text-center">
           <p className="text-sm text-muted-foreground font-medium">Today</p>
           <p className="text-5xl font-black text-foreground">{todayCount}</p>
           {isKb && <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{todayCount} / {dailyTarget}</span> min</p>}
           <span className="font-bold text-primary mt-1">{Math.round(progress)}%</span>
+          {lastWorkout && <LastWorkoutBlock indicator={lastWorkout} />}
         </div>
         <div className="relative flex items-center justify-center mt-5">
           <button
@@ -83,13 +93,14 @@ export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step
   );
 };
 
-const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCombined = true, teaser }: {
+const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCombined = true, teaser, lastWorkout }: {
   d: Discipline; ctx: Ctx; onAdjust: (d: Discipline, dir: 1 | -1) => void;
   weekIdx: number; setWeekIdx: (i: number) => void; weeks: Date[];
   /** Combined push-up + kettlebell lines; off wherever kettlebell values must stay hidden. */
   showCombined?: boolean;
   /** Preview mode: muted button that only announces the start, empty cards, nothing can be logged. */
   teaser?: TeaserInfo;
+  lastWorkout?: LastWorkoutIndicator;
 }) => {
   const [open, setOpen] = useState(false);
   const [period, setPeriod] = useState<"day" | "week" | "year">("year");
@@ -145,9 +156,10 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
     return (
       <div className="space-y-3">
         <div className={`${card} pt-5 pb-5`} data-testid={`daily-${d}`} data-swipe-zone>
-          <div className="flex flex-col items-center text-center">
+          <div className="relative flex flex-col items-center text-center">
             <p className="text-sm text-muted-foreground font-medium">Today</p>
             <p className="text-5xl font-black text-muted-foreground">0</p>
+            {lastWorkout && <LastWorkoutBlock indicator={lastWorkout} />}
           </div>
           <div className="flex items-center justify-center mt-5">
             <button onClick={teaser.onTap} aria-label={teaser.label} aria-disabled="true" className="opacity-50 grayscale">
@@ -175,6 +187,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
         onAdjust={(dir) => onAdjust(d, dir)}
         combined={showCombined ? { total: combinedToday, pushups: todayPu, kbMin: todayKb } : undefined}
         stats={stats}
+        lastWorkout={lastWorkout}
       />
 
       {/* Calendar strip */}

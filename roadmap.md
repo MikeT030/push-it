@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Last workout indicator on the live Kettlebell Daily card only: 72 tests pass; simulated phone/desktop checks cover relative dates, prior years, empty/teaser states and all three themes without writes or overlap.
+
 - [x] Past Challenges redesigned in the Insights style: goal card, per-challenge insights from the challenge period, older challenges collapsed (tests plus a signed-in check in Classic, Midnight and Frost with sample data; no writes).
 
 - [x] Update only What's new step-one preview: calm nine-second Daily-to-Weekly loop, tier bars, clipped frame and reduced-motion frames (58 tests, simulated phone / desktop walkthroughs and step-two regression check; zero live writes).

@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
-import { DEFAULT_WORKOUTS_PER_WEEK, type DemoEntries, type KbLevel, type KbStyle } from "@/lib/kettlebell";
+import { dayKey, DEFAULT_WORKOUTS_PER_WEEK, type DemoEntries, type KbLevel, type KbStyle, type LastWorkout } from "@/lib/kettlebell";
 
 export interface KbSettings { level: KbLevel; style: KbStyle; workouts: number }
 interface KbData { entries: DemoEntries; settings: KbSettings }
@@ -37,6 +37,19 @@ export const useKettlebellData = (enabled: boolean) => {
   const queryClient = useQueryClient();
   const year = useCalendarYear();
   const queryKey = ["kettlebell-data", userId, year];
+  const today = dayKey(new Date());
+  const lastWorkoutQuery = useQuery({
+    queryKey: ["kettlebell-data", userId, "last-workout", today],
+    enabled: enabled && !!userId,
+    staleTime: 60_000,
+    queryFn: async (): Promise<LastWorkout | null> => {
+      const { data, error } = await supabase.from("kettlebell_entries")
+        .select("date, minutes").eq("user_id", userId!).lt("date", today).gt("minutes", 0)
+        .order("date", { ascending: false }).limit(1).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
 
   const { data, isLoading, isError } = useQuery({
     queryKey,
@@ -115,8 +128,9 @@ export const useKettlebellData = (enabled: boolean) => {
   return {
     entries: data?.entries ?? {},
     settings: data?.settings ?? DEFAULT_SETTINGS,
-    isLoading: enabled && isLoading,
-    isError,
+    lastWorkout: lastWorkoutQuery.data ?? null,
+    isLoading: enabled && (isLoading || lastWorkoutQuery.isLoading),
+    isError: isError || lastWorkoutQuery.isError,
     setMinutes,
     updateSettings,
   };

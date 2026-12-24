@@ -1,5 +1,5 @@
 /** Kettlebell model shared by the live Kettlebell tab and the admin demos. Pure helpers only. */
-import { addDays, format } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 
 export type Discipline = "pushups" | "kettlebell";
 export type DemoEntries = Record<string, number>; // yyyy-MM-dd -> PU or kettlebell minutes
@@ -17,6 +17,22 @@ export const KB_SET_MINUTES: Record<KbLevel, number> = { beginner: 3, athlete: 4
 export const KB_CIRCUIT_MINUTES = 6;
 
 export const dayKey = (d: Date) => format(d, "yyyy-MM-dd");
+
+export interface LastWorkout { date: string; minutes: number }
+export interface LastWorkoutIndicator { value: string; dateLabel: string }
+
+export const lastWorkoutIndicator = (workout: LastWorkout | null, today: Date, teaser = false): LastWorkoutIndicator => {
+  if (teaser) return { value: "–", dateLabel: "Starts Jan 1" };
+  if (!workout || workout.minutes <= 0 || workout.date >= dayKey(today)) {
+    return { value: "–", dateLabel: "No workout yet" };
+  }
+  const date = parseISO(workout.date);
+  const days = differenceInCalendarDays(today, date);
+  return {
+    value: String(workout.minutes),
+    dateLabel: days === 1 ? "Yesterday" : format(date, days <= 6 ? "EEE" : "MMM d"),
+  };
+};
 
 export const kbStep = (level: KbLevel, style: KbStyle) => (style === "circuit" ? KB_CIRCUIT_MINUTES : KB_SET_MINUTES[level]);
 

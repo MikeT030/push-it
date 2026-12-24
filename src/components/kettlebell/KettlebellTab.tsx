@@ -6,7 +6,7 @@ import { usePushUpData } from "@/hooks/usePushUpData";
 import { useKettlebellData } from "@/hooks/useKettlebellData";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
 import {
-  adjustEntry, dayKey, kbStep, DEFAULT_MINUTE_FACTOR, KB_LEVEL_MINUTES,
+  adjustEntry, dayKey, kbStep, lastWorkoutIndicator, DEFAULT_MINUTE_FACTOR, KB_LEVEL_MINUTES,
   type DemoEntries, type Discipline, type KbLevel, type KbStyle,
 } from "@/lib/kettlebell";
 import { teaserButtonLabel, teaserMessage } from "@/lib/kettlebellFlag";
@@ -16,7 +16,8 @@ const KettlebellTab = ({ access, liveFrom }: { access: "teaser" | "full"; liveFr
   const full = access === "full";
   const year = useCalendarYear();
   const { getEntryForDate, dailyTarget } = usePushUpData();
-  const { entries, settings, setMinutes, updateSettings, isLoading, isError } = useKettlebellData(full);
+  const { entries, settings, lastWorkout, setMinutes, updateSettings, isLoading, isError } = useKettlebellData(full);
+  const indicator = lastWorkoutIndicator(lastWorkout, new Date(), !full);
   const factor = DEFAULT_MINUTE_FACTOR;
 
   const weeks = useMemo(() => {
@@ -60,6 +61,7 @@ const KettlebellTab = ({ access, liveFrom }: { access: "teaser" | "full"; liveFr
       <DisciplinePanel
         d="kettlebell" ctx={ctx} onAdjust={onAdjust} weekIdx={safeWeekIdx} setWeekIdx={setWeekIdx} weeks={weeks} showCombined={false}
         teaser={{ label: teaserButtonLabel(liveFrom), message, onTap: () => toast(message) }}
+        lastWorkout={indicator}
       />
     );
   }
@@ -82,7 +84,7 @@ const KettlebellTab = ({ access, liveFrom }: { access: "teaser" | "full"; liveFr
 
   return (
     <div className="space-y-3">
-      <DisciplinePanel d="kettlebell" ctx={ctx} onAdjust={onAdjust} weekIdx={safeWeekIdx} setWeekIdx={setWeekIdx} weeks={weeks} />
+      <DisciplinePanel d="kettlebell" ctx={ctx} onAdjust={onAdjust} weekIdx={safeWeekIdx} setWeekIdx={setWeekIdx} weeks={weeks} lastWorkout={indicator} />
       <div className={`${card} space-y-3`} data-testid="kettlebell-settings">
         <h3 className="text-lg font-semibold px-[10px]">Kettlebell settings</h3>
         {groups.map((g) => (
