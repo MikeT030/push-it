@@ -1,7 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { finishTeaserTheme, themePreviewAt, TEASER_THEMES, KETTLEBELL_PREVIEW_WEEK, LOOP_MS, kettlebellLoopFrame, moveStep, shouldShowWhatsNew, teaserSwipe } from "./whatsNew";
+import { saveTeaserTheme, finishTeaserTheme, themePreviewAt, TEASER_THEMES, KETTLEBELL_PREVIEW_WEEK, LOOP_MS, kettlebellLoopFrame, moveStep, shouldShowWhatsNew, teaserSwipe } from "./whatsNew";
 
 describe("theme preview and completion", () => {
+  test("completion saves an explicit choice but never replaces a preference without a tap", async () => {
+    const saved = [];
+    const save = async (theme) => { saved.push(theme); };
+    await saveTeaserTheme(null, save);
+    expect(saved).toEqual([]);
+    await saveTeaserTheme("frost", save);
+    expect(saved).toEqual(["frost"]);
+  });
+  test("failed theme persistence rejects completion", async () => {
+    await expect(saveTeaserTheme("midnight", async () => { throw new Error("save failed"); })).rejects.toThrow("save failed");
+  });
   test("cycles Classic, Midnight, Frost every two seconds", () => {
     expect(TEASER_THEMES).toEqual(["classic", "midnight", "frost"]);
     expect([0, 1999, 2000, 3999, 4000, 5999, 6000].map((t) => themePreviewAt(t, null)))

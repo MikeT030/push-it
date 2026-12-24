@@ -22,15 +22,14 @@ export const isColorTheme = (value: unknown): value is ColorTheme =>
 
 /**
  * Admins see the preview theme when one is set; everyone else sees the global theme.
- * A valid personal theme wins over both. Nothing passes one yet: it is prepared for the "What's new" launch.
+ * A personal preference wins over the default, but admin preview remains authoritative.
  */
 export const resolveTheme = (
   settings: AppThemeSettings | null | undefined, isAdmin: boolean, personalTheme?: string | null,
 ): ColorTheme => {
-  if (isColorTheme(personalTheme)) return personalTheme;
   const global = isColorTheme(settings?.global_theme) ? settings.global_theme : DEFAULT_COLOR_THEME;
   if (isAdmin && isColorTheme(settings?.admin_preview_theme)) return settings.admin_preview_theme;
-  return global;
+  return isColorTheme(personalTheme) ? personalTheme : global;
 };
 
 /** Browser bar color and iOS status-bar style for a theme; null means "no forced bar color". */

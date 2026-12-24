@@ -19,6 +19,7 @@ import { useAvatarSelector } from "@/contexts/AvatarSelectorContext";
 import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
 import InsightsCard from "@/components/InsightsCard";
 import PastChallengesPanel from "@/components/PastChallengesPanel";
+import ProfileThemePicker from "@/components/ProfileThemePicker";
 import DemoBanner from "@/components/DemoBanner";
 const ProfilePage = () => {
   const {
@@ -293,6 +294,8 @@ const ProfilePage = () => {
           </p>
           <PastChallengesPanel />
         </div>
+
+        <ProfileThemePicker />
 
         {/* Share Toggle Card */}
         <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>

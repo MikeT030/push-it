@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN theme_preference text DEFAULT NULL CONSTRAINT profiles_theme_preference_valid CHECK (theme_preference IS NULL OR theme_preference IN ('classic', 'midnight', 'frost'));

@@ -421,7 +421,7 @@ const AdminPage = () => {
         <DemoAccordion
           value="demo-whats-new"
           title="Demo – What's new"
-          description="Feature teaser overlay for kettlebell training and the new themes. Nothing is saved."
+          description="Feature teaser overlay for kettlebell training and the new themes. Theme choices save to your account."
           animationDelay="0.069s"
           keepMounted
         >

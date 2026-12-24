@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Per-user theme preference, Profile picker, admin teaser save, and Default theme wording: 74 tests pass; temporary-account saving/reload/independent-session checks, 375px layout, reduced motion, failed-save rollback and simulated admin preview/teaser completion pass; owner-only update policy unchanged.
+
 - [x] Last workout indicator on the live Kettlebell Daily card only: 72 tests pass; simulated phone/desktop checks cover relative dates, prior years, empty/teaser states and all three themes without writes or overlap.
 
 - [x] Past Challenges redesigned in the Insights style: goal card, per-challenge insights from the challenge period, older challenges collapsed (tests plus a signed-in check in Classic, Midnight and Frost with sample data; no writes).
@@ -15,4 +17,4 @@
 - [x] Frost light theme and central theme setting (theme for everyone + admin preview), with contrast check.
 - [ ] Optional next step, waiting on Mike: bring combined push-up + kettlebell numbers into the real We Push page and leaderboard.
 - [x] Admin demo "What's new" teaser overlay (kettlebell + themes), demo-only seen state and theme switch.
-- [ ] Waiting on Mike: launch the "What's new" teaser for users (per-account "seen" and personal theme fields, automatic show from Jan 1, 2027, theme switch in the profile).
+- [ ] Waiting on Mike: launch the "What's new" teaser for users (per-account "seen" and automatic show from Jan 1, 2027).

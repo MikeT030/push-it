@@ -5,6 +5,7 @@ import { COLOR_THEME_LABEL, type ColorTheme } from "@/lib/colorTheme";
 import { moveStep, teaserSwipe, TEASER_THEMES, WHATS_NEW_STEPS, type TeaserTheme } from "@/lib/whatsNew";
 import { KettlebellPreview, ThemePreview, usePrefersReducedMotion } from "./TeaserPreviews";
 import { panelSurface } from "./panelSurface";
+import ThemeSwatch from "@/components/ThemeSwatch";
 
 const STEPS = [
   {
@@ -26,12 +27,13 @@ const roundBtn = "w-10 h-10 rounded-full flex items-center justify-center border
  * The "What's new" teaser: two steps in the Insights panel's sheet. It keeps no state of its own beyond the step;
  * what "seen" and the theme choice mean is up to the caller (the admin demo keeps both in memory).
  */
-const WhatsNewOverlay = ({ open, onClose, onFinish, activeTheme, onPickTheme }: {
+const WhatsNewOverlay = ({ open, onClose, onFinish, activeTheme, onPickTheme, saving = false }: {
   open: boolean;
   /** Close button, swipe-down or Escape: ends the teaser without marking it seen. */
   onClose: () => void;
   /** "Let's go" on the last step. */
-  onFinish: () => void;
+  onFinish: () => void | Promise<void>;
+  saving?: boolean;
   activeTheme: ColorTheme;
   onPickTheme: (theme: TeaserTheme) => void;
 }) => {
@@ -92,16 +94,7 @@ const WhatsNewOverlay = ({ open, onClose, onFinish, activeTheme, onPickTheme }: 
                     key={t} type="button" aria-label={COLOR_THEME_LABEL[t]} aria-pressed={selected} onClick={() => { setPickedTheme(t); onPickTheme(t); }}
                     className={`min-w-0 rounded-xl border p-1.5 text-center transition-colors ${selected ? "border-[#0ABAB5] bg-[#0ABAB5]/10" : "border-[#3B404F]"}`}
                   >
-                    <span
-                      data-color-theme={t} aria-hidden="true"
-                      className="theme-scope block w-full h-14 rounded-lg border p-2 mb-2"
-                      style={{ borderColor: "var(--surface-border)" }}
-                    >
-                      <span className="flex h-full items-end gap-1.5 rounded border p-1" style={{ background: "var(--glass-card-bg)", borderColor: "var(--glass-card-border)" }}>
-                        <span className="w-1/3 h-2/3 rounded-sm" style={{ background: "#0ABAB5" }} />
-                        <span className="w-1/3 h-full rounded-sm" style={{ background: "#7036FF" }} />
-                      </span>
-                    </span>
+                    <ThemeSwatch theme={t} />
                     <span className="min-w-0">
                       <span className={`block text-sm ${selected ? "text-[#0ABAB5]" : "text-foreground"}`}>{COLOR_THEME_LABEL[t]}</span>
                       <span className="block text-[9px] leading-4 whitespace-nowrap text-muted-foreground">{THEME_HINT[t]}</span>
@@ -120,10 +113,11 @@ const WhatsNewOverlay = ({ open, onClose, onFinish, activeTheme, onPickTheme }: 
 
           <button
             type="button"
+            disabled={saving}
             onClick={() => (last ? onFinish() : setStep((cur) => moveStep(cur, "next")))}
             className="w-full h-12 shrink-0 rounded-xl bg-[#0ABAB5] text-white font-semibold active:scale-[0.99] transition-transform"
           >
-            {s.button}
+            {saving ? "Saving…" : s.button}
           </button>
         </div>
       </SheetContent>

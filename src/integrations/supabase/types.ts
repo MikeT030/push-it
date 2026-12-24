@@ -210,6 +210,7 @@ export type Database = {
           kb_style: string
           kb_workouts_per_week: number
           onboarded: boolean
+          theme_preference: string | null
           updated_at: string
           yearly_goal: number
         }
@@ -227,6 +228,7 @@ export type Database = {
           kb_style?: string
           kb_workouts_per_week?: number
           onboarded?: boolean
+          theme_preference?: string | null
           updated_at?: string
           yearly_goal?: number
         }
@@ -243,6 +245,7 @@ export type Database = {
           kb_style?: string
           kb_workouts_per_week?: number
           onboarded?: boolean
+          theme_preference?: string | null
           updated_at?: string
           yearly_goal?: number
         }

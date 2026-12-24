@@ -28,6 +28,11 @@ export const themePreviewAt = (elapsed: number, picked: TeaserTheme | null) =>
 /** Finishing without a tap keeps the currently displayed theme. */
 export const finishTeaserTheme = (picked: TeaserTheme | null, current: TeaserTheme) => picked ?? current;
 
+/** Only an explicit choice is persisted; a failed save leaves completion to the caller. */
+export const saveTeaserTheme = async (picked: TeaserTheme | null, save: (theme: TeaserTheme) => Promise<unknown>) => {
+  if (picked) await save(picked);
+};
+
 export const LOOP_MS = 9000;
 
 /** A fixed illustrative week; Saturday is the preview's "today", never live account data. */

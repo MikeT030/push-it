@@ -41,7 +41,7 @@ const ThemePanel = () => {
       ) : (
         <>
           <div>
-            <label htmlFor="theme-global" className="text-[11px] text-muted-foreground">Theme for everyone</label>
+            <label htmlFor="theme-global" className="text-[11px] text-muted-foreground">Default theme</label>
             <Select value={globalTheme} onValueChange={(v) => { if (isColorTheme(v)) save({ global_theme: v }); }}>
               <SelectTrigger id="theme-global" className={trigger}><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -49,6 +49,7 @@ const ThemePanel = () => {
               </SelectContent>
             </Select>
           </div>
+          <p className="text-xs text-muted-foreground">Used for users who haven't picked their own theme.</p>
           <div>
             <label htmlFor="theme-admin-preview" className="text-[11px] text-muted-foreground">Admin preview</label>
             <Select value={preview} onValueChange={(v) => save({ admin_preview_theme: isColorTheme(v) ? v : null })}>
@@ -60,7 +61,7 @@ const ThemePanel = () => {
             </Select>
           </div>
           <p className="text-sm text-muted-foreground">
-            Admins see the preview theme. Everyone else sees the theme for everyone.
+            Admins see the preview theme. Otherwise, personal choices take priority over the default.
           </p>
         </>
       )}

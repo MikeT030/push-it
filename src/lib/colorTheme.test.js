@@ -18,11 +18,13 @@ describe("resolveTheme", () => {
     expect(resolveTheme({ global_theme: "midnight", admin_preview_theme: null }, true)).toBe("midnight");
   });
 
-  test("a personal theme wins over the global theme and the admin preview; an invalid one is ignored", () => {
+  test("a personal theme wins over the default but admin preview takes priority; invalid preferences are ignored", () => {
     const settings = { global_theme: "classic", admin_preview_theme: "midnight" };
     expect(resolveTheme(settings, false, "frost")).toBe("frost");
-    expect(resolveTheme(settings, true, "frost")).toBe("frost");
+    expect(resolveTheme(settings, true, "frost")).toBe("midnight");
     expect(resolveTheme(settings, false, null)).toBe("classic");
+    expect(resolveTheme(settings, false, "")).toBe("classic");
+    expect(resolveTheme({ ...settings, admin_preview_theme: null }, true, "frost")).toBe("frost");
     expect(resolveTheme(settings, true, "bogus")).toBe("midnight");
   });
 });

@@ -794,7 +794,7 @@
 }
 
 
-/* Whole-app visual crossfade only while the admin demo picker requests it. */
+/* Whole-app visual crossfade for personal theme changes and admin demo previews. */
 html[data-demo-theme-fade="true"]::view-transition-old(root) {
   animation: demo-theme-out 400ms ease both;
 }
@@ -803,6 +803,14 @@ html[data-demo-theme-fade="true"]::view-transition-new(root) {
 }
 @keyframes demo-theme-out { to { opacity: 0; } }
 @keyframes demo-theme-in { from { opacity: 0; } }
+
+html[data-theme-color-fade="true"],
+html[data-theme-color-fade="true"] body,
+html[data-theme-color-fade="true"] body * {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: 400ms;
+  transition-timing-function: ease-in-out;
+}
 
 /* Step-one teaser only: fit the real tier-bar growth and sweep into its two-second reveal. */
 .whatsnew-kb-weekly [class*="transition-[height]"] {

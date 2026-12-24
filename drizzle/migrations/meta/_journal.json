@@ -57,6 +57,13 @@
       "when": 1797891949675,
       "tag": "0007_restrict_role_lookup_and_protect_test_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798153197540,
+      "tag": "0008_add_personal_theme_preference",
+      "breakpoints": true
     }
   ]
 }
