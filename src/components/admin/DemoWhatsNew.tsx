@@ -39,8 +39,8 @@ const DemoWhatsNew = () => {
         {" · "}Theme picked: <span className="font-bold text-foreground">{picked ? COLOR_THEME_LABEL[picked] : "none"}</span>
       </p>
       <p className="text-xs text-muted-foreground mt-1" data-testid="demo-whatsnew-rule">
-        Launch rule (first open from Jan 1, 2027, if not seen): would show right now —{" "}
-        <span className="font-bold text-foreground">{shouldShowWhatsNew(new Date(), seen) ? "yes" : "no"}</span>. Not switched on for users.
+        Launch rule (first open from Dec 25, 2026, if not seen): would show right now —{" "}
+        <span className="font-bold text-foreground">{shouldShowWhatsNew(new Date(), seen) ? "yes" : "no"}</span>. Switched on for all accounts; this demo has separate seen state.
       </p>
 
       <WhatsNewOverlay

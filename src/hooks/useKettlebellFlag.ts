@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useKettlebellPreview } from "@/contexts/KettlebellPreviewContext";
 import { effectiveState, kettlebellAccess, type KbAccess, type KbFlag } from "@/lib/kettlebellFlag";
 
 export const KB_FLAG_QUERY_KEY = ["feature-flag", "kettlebell"] as const;
@@ -11,6 +12,7 @@ export const KB_FLAG_QUERY_KEY = ["feature-flag", "kettlebell"] as const;
 export const useKettlebellFlag = () => {
   const { user } = useAuth();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { previewAsRegular, setPreviewAsRegular } = useKettlebellPreview();
   const [now, setNow] = useState(() => new Date());
 
   const query = useQuery({
@@ -44,6 +46,6 @@ export const useKettlebellFlag = () => {
   const flag = query.data ?? null;
   const effective = effectiveState(flag, now);
   const ready = !!user && !adminLoading && !query.isLoading && !query.isError;
-  const access: KbAccess = ready ? kettlebellAccess(effective, isAdmin) : "none";
-  return { flag, effective, access, isAdmin, now, isLoading: query.isLoading, isError: query.isError };
+  const access: KbAccess = ready ? kettlebellAccess(effective, isAdmin, isAdmin && previewAsRegular) : "none";
+  return { flag, effective, access, isAdmin, now, previewAsRegular: isAdmin && previewAsRegular, setPreviewAsRegular, isLoading: query.isLoading, isError: query.isError };
 };

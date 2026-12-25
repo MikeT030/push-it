@@ -1,7 +1,8 @@
-/** Rules for the "What's new" feature teaser. Only the admin demo uses them so far; nothing shows it to real users yet. */
+/** Shared rules for the live announcement and the independent admin demo. */
 
-/** Jan 1, 2027, 00:00 Europe/Berlin (CET, UTC+1). */
-export const WHATS_NEW_FROM = "2026-12-31T23:00:00.000Z";
+/** Dec 25, 2026, 00:00 Europe/Berlin (CET, UTC+1). */
+export const WHATS_NEW_FROM = "2026-12-24T23:00:00.000Z";
+export const WHATS_NEW_ID = "kettlebell-and-themes-2026";
 
 export const WHATS_NEW_STEPS = 2;
 

@@ -31,9 +31,10 @@ describe("theme preview and completion", () => {
 });
 
 describe("shouldShowWhatsNew", () => {
-  test("shows from Jan 1, 2027, 00:00 Europe/Berlin, not a minute earlier", () => {
-    expect(shouldShowWhatsNew(new Date("2026-12-31T22:59:00Z"), false)).toBe(false); // Dec 31, 23:59 Berlin
-    expect(shouldShowWhatsNew(new Date("2026-12-31T23:00:00Z"), false)).toBe(true); // Jan 1, 00:00 Berlin
+  test("shows from Dec 25, 2026, 00:00 Europe/Berlin, including admins", () => {
+    expect(shouldShowWhatsNew(new Date("2026-12-24T22:59:00Z"), false)).toBe(false);
+    expect(shouldShowWhatsNew(new Date("2026-12-24T23:00:00Z"), false)).toBe(true);
+    expect(shouldShowWhatsNew(new Date("2026-12-25T00:01:00Z"), false)).toBe(true);
     expect(shouldShowWhatsNew(new Date("2027-03-10T08:00:00Z"), false)).toBe(true);
   });
 

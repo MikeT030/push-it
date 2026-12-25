@@ -301,6 +301,40 @@ export type Database = {
         }
         Relationships: []
       }
+      whats_new_seen: {
+        Row: {
+          announcement_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          announcement_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whats_new_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whats_new_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_progress"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       year_end_results: {
         Row: {
           average_pushups: number

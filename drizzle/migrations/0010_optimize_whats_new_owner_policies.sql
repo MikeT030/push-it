@@ -1,0 +1,2 @@
+ALTER POLICY "Read own announcement completion" ON public.whats_new_seen USING ((select auth.uid()) = user_id);
+ALTER POLICY "Record own announcement completion" ON public.whats_new_seen WITH CHECK ((select auth.uid()) = user_id);

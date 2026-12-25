@@ -46,6 +46,14 @@ describe("kettlebell switch", () => {
     expect(statusLine(flag("admin", null, null), before)).toBe("Effective now: Admin only");
   });
 
+  test("regular-user admin preview follows rollout without changing normal admin access", () => {
+    expect(kettlebellAccess("teaser", true, true)).toBe("teaser");
+    expect(kettlebellAccess("off", true, true)).toBe("none");
+    expect(kettlebellAccess("admin", true, true)).toBe("none");
+    expect(kettlebellAccess("live", true, true)).toBe("full");
+    expect(kettlebellAccess("teaser", true, false)).toBe("full");
+  });
+
   test("teaser texts take their date from Live from", () => {
     expect(teaserButtonLabel(LIVE)).toBe("Starting Jan 1");
     expect(teaserMessage(LIVE)).toBe("Kettlebell training starts January 1");

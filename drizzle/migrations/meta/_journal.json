@@ -64,6 +64,20 @@
       "when": 1798153197540,
       "tag": "0008_add_personal_theme_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798156911208,
+      "tag": "0009_add_whats_new_account_completion",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798156969400,
+      "tag": "0010_optimize_whats_new_owner_policies",
+      "breakpoints": true
     }
   ]
 }

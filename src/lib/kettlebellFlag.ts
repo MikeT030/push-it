@@ -18,8 +18,8 @@ export const effectiveState = (flag: KbFlag | null | undefined, now: Date): KbFl
 };
 
 /** Admins always have full access; everyone else only once it is live, and a preview in teaser. */
-export const kettlebellAccess = (state: KbFlagState, isAdmin: boolean): KbAccess =>
-  isAdmin || state === "live" ? "full" : state === "teaser" ? "teaser" : "none";
+export const kettlebellAccess = (state: KbFlagState, isAdmin: boolean, previewAsRegular = false): KbAccess =>
+  (isAdmin && !previewAsRegular) || state === "live" ? "full" : state === "teaser" ? "teaser" : "none";
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-US", { timeZone: TZ, ...opts }).format(new Date(iso));

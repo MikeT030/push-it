@@ -12,6 +12,8 @@ import { useGoalSetThisYear } from "@/hooks/useGoalSetThisYear";
 import { GameProvider } from "@/contexts/GameContext";
 import { AvatarSelectorProvider } from "@/contexts/AvatarSelectorContext";
 import { ColorThemeProvider, ColorThemeSync } from "@/contexts/ColorThemeContext";
+import { KettlebellPreviewProvider } from "@/contexts/KettlebellPreviewContext";
+import WhatsNewAnnouncement from "@/components/WhatsNewAnnouncement";
 import BottomNav from "./components/BottomNav";
 import SplashScreen from "./components/SplashScreen";
 // Reload once if a lazy chunk fails to load (stale hash after redeploy)
@@ -186,6 +188,7 @@ const AppContent = () => {
         <Route path="*" element={<NotFound />} />
       </Routes>
       {showNav && <BottomNav />}
+      <WhatsNewAnnouncement />
     </Suspense>
   );
 };
@@ -215,12 +218,14 @@ const App = () => {
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <KettlebellPreviewProvider>
             <ColorThemeSync />
             <AvatarSelectorProvider>
               <GameProvider>
                 <AppContent />
               </GameProvider>
             </AvatarSelectorProvider>
+            </KettlebellPreviewProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

@@ -17,4 +17,4 @@
 - [x] Frost light theme and central theme setting (theme for everyone + admin preview), with contrast check.
 - [ ] Optional next step, waiting on Mike: bring combined push-up + kettlebell numbers into the real We Push page and leaderboard.
 - [x] Admin demo "What's new" teaser overlay (kettlebell + themes), demo-only seen state and theme switch.
-- [ ] Waiting on Mike: launch the "What's new" teaser for users (per-account "seen" and automatic show from Jan 1, 2027).
+- [x] Launch What’s new from Dec 25 for regular users and admins with per-account completion; temporary regular-user Kettlebell preview on Admin. 75 tests pass; temporary-account browser checks cover completion, saved theme, reload, independent session, failed completion, and simulated admin preview with no workout writes. Publishing remains required for the public app.

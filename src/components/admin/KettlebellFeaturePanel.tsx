@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { KB_FLAG_QUERY_KEY, useKettlebellFlag } from "@/hooks/useKettlebellFlag";
 import {
@@ -10,7 +11,7 @@ import {
 
 /** Admin control for the kettlebell rollout: manual state plus the scheduled teaser / live times. */
 const KettlebellFeaturePanel = () => {
-  const { flag, now, isLoading, isError } = useKettlebellFlag();
+  const { flag, now, isLoading, isError, previewAsRegular, setPreviewAsRegular } = useKettlebellFlag();
   const queryClient = useQueryClient();
 
   const save = async (patch: Partial<KbFlag>) => {
@@ -64,6 +65,11 @@ const KettlebellFeaturePanel = () => {
           {dateField("Teaser from", "teaser_from")}
           {dateField("Live from", "live_from")}
           <p className="text-sm text-muted-foreground" data-testid="kettlebell-status">{statusLine(flag, now)}</p>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="kb-preview-regular" className="text-sm text-foreground">Preview as regular user</label>
+            <Switch id="kb-preview-regular" checked={previewAsRegular} onCheckedChange={setPreviewAsRegular} />
+          </div>
+          <p className="text-xs text-muted-foreground">Preview the Kettlebell tab without admin access. Only your view changes; resets on reload.</p>
         </>
       )}
     </div>
