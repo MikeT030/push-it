@@ -170,12 +170,12 @@ const ProfilePage = () => {
   };
 
   return <div className="min-h-screen bg-background pb-32 safe-top">
-      {/* Animated Top Gradient */}
+      {/* Extend above the viewport so the blurred top edge stays off-screen. */}
       <div
-        className="absolute top-0 left-0 right-0 h-[28rem] opacity-80 blur-3xl pointer-events-none animated-aurora"
+        className="absolute -top-32 left-0 right-0 h-[36rem] opacity-80 blur-3xl pointer-events-none animated-aurora"
         style={{
-          WebkitMaskImage: "linear-gradient(to bottom, black 40%, transparent 100%)",
-          maskImage: "linear-gradient(to bottom, black 40%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 53.3333%, transparent 100%)",
+          maskImage: "linear-gradient(to bottom, black 53.3333%, transparent 100%)",
         }}
       />
 
