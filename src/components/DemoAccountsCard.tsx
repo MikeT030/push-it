@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { differenceInCalendarDays, format } from "date-fns";
-import { Trash2, RefreshCw, TestTube } from "lucide-react";
+import { Copy, Plus, Trash2, RefreshCw, TestTube } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -18,6 +18,9 @@ const DemoAccountsCard = () => {
   const [rows, setRows] = useState<DemoRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  const [creating, setCreating] = useState(false);
+  const [login, setLogin] = useState<{ id: string; email: string; password: string } | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -58,6 +61,32 @@ const DemoAccountsCard = () => {
     load();
   }, []);
 
+  const createOne = async () => {
+    setCreating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-demo-account", { body: {} });
+      if (error || !data?.email || !data?.password) {
+        toast.error("Could not create a demo account. Please try again.");
+        return;
+      }
+      setLogin({ id: data.userId, email: data.email, password: data.password });
+      toast.success("Demo account created");
+      load();
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const copyLogin = async () => {
+    if (!login) return;
+    try {
+      await navigator.clipboard.writeText(`${login.email}\n${login.password}`);
+      toast.success("Login copied");
+    } catch {
+      toast.error("Could not copy. Select the text instead.");
+    }
+  };
+
   const deleteOne = async (userId: string) => {
     if (!confirm("Delete this demo account and all its data?")) return;
     setBusyId(userId);
@@ -68,6 +97,7 @@ const DemoAccountsCard = () => {
       if (error) throw error;
       toast.success("Demo account deleted");
       setRows((r) => r.filter((x) => x.id !== userId));
+      setLogin((l) => (l?.id === userId ? null : l));
     } catch (e: any) {
       toast.error(e.message ?? "Failed to delete");
     } finally {
@@ -107,9 +137,26 @@ const DemoAccountsCard = () => {
         </div>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        Auto-created via the "Try the demo" button. Expire after {DEMO_TTL_DAYS} days — delete
-        manually.
+        Only admins can create these. Expire after {DEMO_TTL_DAYS} days — delete manually.
       </p>
+
+      <Button variant="outline" onClick={createOne} disabled={creating} className="w-full h-10 mb-3">
+        <Plus className="w-4 h-4 mr-2" />
+        {creating ? "Creating..." : "Create demo account"}
+      </Button>
+
+      {login && (
+        <div className="flex items-center justify-between gap-2 mb-3 rounded-xl border border-border p-3 text-sm">
+          <div className="min-w-0 select-text">
+            <div className="text-foreground break-all">{login.email}</div>
+            <div className="text-foreground break-all">{login.password}</div>
+            <p className="text-xs text-muted-foreground mt-1">The password is shown only once.</p>
+          </div>
+          <Button size="icon" variant="ghost" onClick={copyLogin} aria-label="Copy demo login">
+            <Copy className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
 
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground py-2">No demo accounts.</p>
