@@ -32,7 +32,7 @@ const DailySection = () => {
   const [inputValue, setInputValue] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  const { hasCounterActivity, toggleCounterActivity } = useCounterActivities();
+  const { hasCounterActivity } = useCounterActivities();
 
   const [shareEnabled, setShareEnabled] = useState(() => {
     try {
@@ -317,40 +317,7 @@ const DailySection = () => {
             <button onClick={() => isEditable && adjustCount(10)} disabled={!isEditable} className="disabled:opacity-50">
               <ProgressRing progress={progress} size={138} strokeWidth={7} enableGame={false} enableAnimation={false} enableOuterGlow={true} topBadge={currentCount} />
             </button>
-            {(() => {
-              const active = hasCounterActivity(selectedDate);
-              return (
-                <button
-                  onClick={() => toggleCounterActivity(selectedDate)}
-                  aria-label="Toggle counter activity"
-                  aria-pressed={active}
-                  className="absolute left-1/2 translate-x-[calc(69px+1rem+22px+30px-44px)] w-11 h-11 rounded-full flex items-center justify-center transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] overflow-hidden"
-                  style={{
-                    background: active
-                      ? 'radial-gradient(circle at 50% 55%, rgba(10,186,181,0.85) 0%, rgba(10,186,181,0.65) 60%, rgba(10,186,181,0.45) 100%)'
-                      : 'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
-                    backdropFilter: 'blur(6px) saturate(1.2)',
-                    WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
-                    boxShadow: [
-                      'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
-                      'inset 0 -1px 2px rgba(255,255,255,0.07)',
-                      'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
-                      'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
-                      'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
-                    ].join(', '),
-                  }}
-                >
-                  <span
-                    className="pointer-events-none absolute inset-x-[18%] top-[10%] h-[8%] rounded-full opacity-30"
-                    style={{
-                      background: 'linear-gradient(to bottom, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 100%)',
-                      filter: 'blur(3px)',
-                    }}
-                  />
-                  <img src={kettleBellAsset.url} alt="" className="relative w-5 h-5" style={{ filter: 'brightness(0) invert(1)' }} />
-                </button>
-              );
-            })()}
+
           </div>
         </div>
 
