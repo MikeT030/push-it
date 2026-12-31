@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useKettlebellFlag } from "@/hooks/useKettlebellFlag";
 import { showKettlebellExercises } from "@/lib/kettlebellExercises";
+import aroundTheBody from "@/assets/kb-0-around-the-body.png.asset.json";
 import figure8 from "@/assets/kb-1-figure-8.png.asset.json";
 import deadlifts from "@/assets/kb-2-deadlifts.png.asset.json";
 import swings from "@/assets/kb-3-swings.png.asset.json";
@@ -49,8 +50,24 @@ export default function KettlebellExercisesPanel() {
             <X className="w-5 h-5 text-foreground" />
           </button>
         </div>
-        <SheetDescription className="text-sm leading-relaxed mb-6">One round = all 6 exercises, 40s work / 20s rest each. Warm up first, e.g. with Around the Body.</SheetDescription>
+        <SheetDescription className="text-sm leading-relaxed mb-6">One round = exercises 1–6, 40s work / 20s rest each. Start with the warm-up.</SheetDescription>
         <div className="space-y-4">
+          <section className="card-glass rounded-2xl p-4">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-8 h-8 shrink-0 rounded-full border border-primary bg-transparent text-primary flex items-center justify-center font-bold">0</span>
+              <h3 className="text-base font-bold text-foreground">Warm-up</h3>
+              <span className="text-sm text-muted-foreground">3–5 min</span>
+            </div>
+            <div className="rounded-2xl border border-white/60 overflow-hidden" style={{ backgroundColor: "var(--kb-image-plate)", borderColor: "rgba(255, 255, 255, 0.6)" }}>
+              <img src={aroundTheBody.url} alt="Around the Body warm-up" loading="lazy" width="1024" height="1024" className="w-full h-auto object-contain" />
+            </div>
+            <ol className="list-decimal pl-5 space-y-1 text-sm text-muted-foreground mt-3">
+              <li>Around the Body – 30s each direction</li>
+              <li>Hip hinge without weight – 10 reps</li>
+              <li>Bodyweight squats – 10 reps</li>
+              <li>Arm circles – 20s forward, 20s backward</li>
+            </ol>
+          </section>
           {exercises.map((exercise, index) => <section key={exercise.name} className="card-glass rounded-2xl p-4">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-8 shrink-0 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">{index + 1}</span>
