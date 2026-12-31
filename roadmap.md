@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Extend Recalibrate Your Goal with two-step kettlebell planning; 88 tests and simulated browser checks pass for atomic save payloads, retry, keep-plan, cancellation, Back retention, access gating and three-theme mobile/desktop layout; no live account data changed.
+
 - [x] Fix the New Year redirect loop: shared clock snapshots keep retained guards and new Welcome in the same year; rollover, direct Welcome, missing-goal and celebration browser checks pass without writes; live preview recovered; 86 tests pass.
 
 - [x] Fix Jan 1 goal-saving timezone mismatch and connect real yearly setup to optional Kettlebell goals; temporary-account saving, preserved 2026 archive, failed-save retry, duplicate guard, skip payload, reload and three-theme 375px checks pass; 84 tests pass.
