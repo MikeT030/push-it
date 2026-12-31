@@ -96,7 +96,7 @@ const WelcomeShell = ({
     return () => {
       cancelled = true;
     };
-  }, [showEoyInput, user]);
+  }, [showEoyInput, user, thisYear]);
 
   useEffect(() => {
     if (!showFireworks) return;

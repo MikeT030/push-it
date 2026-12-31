@@ -1,19 +1,9 @@
-import { useEffect, useState } from "react";
-import { challengeYear } from "@/lib/challengeYear";
+import { useSyncExternalStore } from "react";
+import { calendarYearSnapshot, subscribeCalendarYear } from "@/lib/calendarYearStore";
 
 /** Current calendar year that updates when the app resumes or crosses midnight. */
 export const useCalendarYear = () => {
-  const [year, setYear] = useState(() => challengeYear());
-  useEffect(() => {
-    const check = () => setYear(challengeYear());
-    const id = window.setInterval(check, 60_000);
-    document.addEventListener("visibilitychange", check);
-    window.addEventListener("focus", check);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", check);
-      window.removeEventListener("focus", check);
-    };
-  }, []);
-  return year;
+  // Read the clock for every snapshot, including retained pages after midnight/HMR.
+  // Per-hook state can let the route guard and a newly mounted page disagree.
+  return useSyncExternalStore(subscribeCalendarYear, calendarYearSnapshot, calendarYearSnapshot);
 };
