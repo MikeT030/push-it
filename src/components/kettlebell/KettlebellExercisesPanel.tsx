@@ -55,7 +55,7 @@ export default function KettlebellExercisesPanel() {
           <section className="card-glass rounded-2xl p-4">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-8 shrink-0 rounded-full border border-primary bg-transparent text-primary flex items-center justify-center font-bold">0</span>
-              <h3 className="text-base font-bold text-foreground">Warm-up</h3>
+              <h3 className="text-lg text-foreground font-semibold">Warm-up</h3>
               <span className="text-sm text-muted-foreground">3–5 min</span>
             </div>
             <div className="rounded-2xl border border-white/60 overflow-hidden" style={{ backgroundColor: "var(--kb-image-plate)", borderColor: "rgba(255, 255, 255, 0.6)" }}>
@@ -71,7 +71,7 @@ export default function KettlebellExercisesPanel() {
           {exercises.map((exercise, index) => <section key={exercise.name} className="card-glass rounded-2xl p-4">
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-8 shrink-0 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">{index + 1}</span>
-              <h3 className="text-base font-bold text-foreground">{exercise.name}</h3>
+              <h3 className="text-lg text-foreground font-semibold">{exercise.name}</h3>
             </div>
             <div className="rounded-2xl border border-white/60 overflow-hidden" style={{ backgroundColor: "var(--kb-image-plate)", borderColor: "rgba(255, 255, 255, 0.6)" }}>
               <img src={exercise.image.url} alt={`${exercise.name} start and end positions`} loading="lazy" width="1024" height="1024" className="w-full h-auto object-contain" />
