@@ -25,6 +25,7 @@ export type WelcomeShellProps = {
   showFireworks?: boolean;
   fireworksDelayMs?: number;
   showBackButton?: boolean;
+  backButtonClassName?: string;
   successToast?: string;
   onConfirmRedirect?: string;
   contentOffsetY?: number;
@@ -55,6 +56,7 @@ const WelcomeShell = ({
   showFireworks = false,
   fireworksDelayMs = 5000,
   showBackButton = true,
+  backButtonClassName,
   successToast = "Goal locked in. Let's push!",
   onConfirmRedirect = "/",
   contentOffsetY = 0,
@@ -448,7 +450,7 @@ const WelcomeShell = ({
                 variant="outline"
                 onClick={() => navigate("/")}
                 disabled={isSubmitting}
-                className="w-full h-8 mt-3 bg-transparent border-white text-white hover:bg-white hover:text-black active:bg-white active:text-black"
+                className={cn("w-full h-8 mt-3 bg-transparent border-white text-white hover:bg-white hover:text-black active:bg-white active:text-black", backButtonClassName)}
               >
                 Back with no changes
               </Button>

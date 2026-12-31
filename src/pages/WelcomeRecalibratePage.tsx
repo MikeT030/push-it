@@ -69,6 +69,7 @@ const WelcomeRecalibratePage = () => {
     showCloseButton
     showEoyInput
     confirmLabel="Next"
+    backButtonClassName="h-12"
     onGoalSelected={setGoal}
   />
   </div>
