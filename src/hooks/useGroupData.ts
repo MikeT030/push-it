@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useViewerCohort } from "@/hooks/useViewerCohort";
 
 import { useCalendarYear } from "@/hooks/useCalendarYear";
-import { yearEndIso, yearStartIso } from "@/lib/challengeYear";
+import { goalForYear, yearEndIso, yearStartIso } from "@/lib/challengeYear";
 
 const STALE_MS = 60_000;
 
@@ -80,21 +80,22 @@ export const useGroupEntries = (yearOverride?: number) => {
  */
 export const useGroupProfiles = () => {
   const { isTest, isLoading: cohortLoading } = useViewerCohort();
+  const year = useCalendarYear();
   return useQuery({
-    queryKey: ["group-profiles", isTest],
+    queryKey: ["group-profiles", isTest, year],
     enabled: !cohortLoading,
     staleTime: STALE_MS,
     queryFn: async (): Promise<GroupProfile[]> => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, display_name, avatar_url, yearly_goal, is_test")
+        .select("id, display_name, avatar_url, yearly_goal, goal_set_year, is_test")
         .eq("is_test", isTest);
       if (error) throw error;
       return (data ?? []).map((p: any) => ({
         id: p.id,
         display_name: p.display_name ?? null,
         avatar_url: p.avatar_url ?? null,
-        yearly_goal: Number(p.yearly_goal) || 29930,
+        yearly_goal: goalForYear(Number(p.yearly_goal) || 29930, p.goal_set_year, year),
         is_test: !!p.is_test,
       }));
     },

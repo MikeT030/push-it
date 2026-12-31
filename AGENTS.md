@@ -2,7 +2,8 @@
 
 - Record every reached goal as an immutable row in `completed_goal_history`; milestone snapshots must remain unchanged when later push-ups or goals are added.
 - Render Past Challenges through the shared `PastChallengesContent` component so the profile layer and standalone page cannot diverge.
-- Scope goal maths, group totals and `user_progress` to the current calendar year via `src/lib/challengeYear.ts` and `useCalendarYear`; never hardcode a year (the app must roll over on Jan 1).
+- Scope goal maths, group totals and `user_progress` to both bounds of the Europe/Berlin challenge year via `src/lib/challengeYear.ts` and `useCalendarYear`; use `challengeToday` for group date-only UI and expose only current-year goals, so totals, labels and targets agree at rollover.
+- Refresh group and milestone readers from the pending push-up writer's success callbacks, shared by timer and lifecycle flushes; refetch personal data on failure, so optimistic taps never become persisted group results.
 - Start a new year's goal only through `start_year_with_goal`, which archives finished years into immutable `year_end_results` first; unknown past goals stay NULL rather than guessed.
 - Resolve the challenge year in Europe/Berlin through `challengeYear` / `useCalendarYear` and the matching SQL year, so the Jan 1 goal guard and saving agree; `useCalendarYear` reads external clock snapshots rather than per-instance year state, so retained guards and newly mounted pages cannot redirect between different years. Live two-discipline setup calls `start_year_with_training`, which wraps archive-first `start_year_with_goal` atomically.
 - Keep the admin "Demo – Disciplines" sandbox on in-memory state with helpers in `src/lib/demoDisciplines.ts`; it must never use live-data hooks or tables, so tests stay safe for production data.

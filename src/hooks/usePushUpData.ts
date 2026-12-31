@@ -54,6 +54,8 @@ type PendingWrite = {
   count: number;
   date: Date;
   timer: ReturnType<typeof setTimeout> | null;
+  onPersisted: () => void;
+  onError: () => void;
 };
 const pendingWrites = new Map<string, PendingWrite>(); // key: `${userId}|${dateStr}`
 
@@ -72,8 +74,10 @@ const persistWrite = async (userId: string, dateStr: string) => {
       .eq("date", dateStr);
     if (error) {
       toast({ title: "Failed to save", description: error.message, variant: "destructive" });
+      pending.onError();
     } else {
       scheduleSaveToast(dateStr, 0, date, true);
+      pending.onPersisted();
     }
   } else {
     const { error } = await supabase
@@ -84,8 +88,10 @@ const persistWrite = async (userId: string, dateStr: string) => {
       );
     if (error) {
       toast({ title: "Failed to save", description: error.message, variant: "destructive" });
+      pending.onError();
     } else {
       scheduleSaveToast(dateStr, count, date, false);
+      pending.onPersisted();
     }
   }
 };
@@ -193,13 +199,17 @@ export const usePushUpData = () => {
     const key = `${userId}|${dateStr}`;
     const existing = pendingWrites.get(key);
     if (existing?.timer) clearTimeout(existing.timer);
-    const entry: PendingWrite = { count, date, timer: null };
+    const entry: PendingWrite = {
+      count, date, timer: null,
+      onPersisted: () => {
+        for (const key of ["group-entries", "group-user-progress", "goal-hit-30k", "celebration-goal"]) {
+          queryClient.invalidateQueries({ queryKey: [key] });
+        }
+      },
+      onError: () => { queryClient.invalidateQueries({ queryKey: ["push-up-data", userId] }); },
+    };
     entry.timer = setTimeout(() => {
-      persistWrite(userId, dateStr).then(() => {
-        // Refresh group/leaderboard caches that depend on this user's entries
-        queryClient.invalidateQueries({ queryKey: ["group-entries"] });
-        queryClient.invalidateQueries({ queryKey: ["group-user-progress"] });
-      });
+      persistWrite(userId, dateStr);
     }, WRITE_DEBOUNCE_MS);
     pendingWrites.set(key, entry);
   }, [userId, queryClient, profile]);

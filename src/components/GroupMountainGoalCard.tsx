@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { startOfYear, eachWeekOfInterval, endOfWeek, min, format, differenceInDays } from "date-fns";
+import { eachWeekOfInterval, endOfWeek, min, format, differenceInDays } from "date-fns";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { challengeToday, yearStartDate } from "@/lib/challengeYear";
 
 interface GroupMountainGoalCardProps {
   totalPushUps: number;
@@ -44,6 +45,10 @@ const GroupMountainGoalCard = ({
   useEffect(() => {
     const el = cardRef.current;
     if (!el) return;
+    if (hasAnimated.current) {
+      animateCount(totalPushUps);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !hasAnimated.current) {
@@ -58,8 +63,8 @@ const GroupMountainGoalCard = ({
   }, [totalPushUps, animateCount]);
 
   const chartData = useMemo(() => {
-    const today = new Date();
-    const yearStart = startOfYear(today);
+    const today = challengeToday();
+    const yearStart = yearStartDate(year);
     const weeks = eachWeekOfInterval({ start: yearStart, end: today }, { weekStartsOn: 1 });
     const dateMap = new Map<string, number>();
     allEntries.forEach((e) => {
@@ -78,15 +83,15 @@ const GroupMountainGoalCard = ({
       points.push({ week: i, total: cumulative });
     });
     return points;
-  }, [allEntries]);
+  }, [allEntries, year]);
 
   const projectedEOY = useMemo(() => {
-    const today = new Date();
-    const yearStart = startOfYear(today);
+    const today = challengeToday();
+    const yearStart = yearStartDate(year);
     const daysElapsed = differenceInDays(today, yearStart) + 1;
     if (daysElapsed <= 0) return 0;
     return Math.round((totalPushUps / daysElapsed) * 365);
-  }, [totalPushUps]);
+  }, [totalPushUps, year]);
 
   // SVG geometry — mountain spans full width, peak in the middle-top
   const W = 400;
@@ -463,8 +468,8 @@ const GroupMountainGoalCard = ({
     );
   }
 
-  const today = new Date();
-  const yearStart = startOfYear(today);
+  const today = challengeToday();
+  const yearStart = yearStartDate(year);
   const daysElapsed = differenceInDays(today, yearStart) + 1;
   const expectedProgress = Math.min((daysElapsed / 365) * 100, 100);
   const avgProgress = progressPercent;

@@ -85,6 +85,13 @@
       "when": 1798758420328,
       "tag": "0011_align_new_year_goals_with_berlin_and_add_training_setup",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798760717840,
+      "tag": "0012_scope_group_progress_to_berlin_challenge_year",
+      "breakpoints": true
     }
   ]
 }

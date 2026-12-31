@@ -5,9 +5,11 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import WeeklyBarChart from "./WeeklyBarChart";
 import { useGroupEntries, useGroupUserProgress } from "@/hooks/useGroupData";
 
+import { useCalendarYear } from "@/hooks/useCalendarYear";
+import { challengeToday, yearStartDate } from "@/lib/challengeYear";
+
 const DAILY_TARGET = 82; // 82 push-ups per day per person
-// Current challenge year; recomputed on each use so it follows Jan 1.
-const yearStart = () => new Date(new Date().getFullYear(), 0, 1);
+
 
 interface WeekOption {
   weekNumber: number;
@@ -27,10 +29,13 @@ interface WeeklyGroupOverviewProps {
 }
 
 const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroupOverviewProps = {}) => {
+  const year = useCalendarYear();
+  const yearStart = () => yearStartDate(year);
   const { data: entries, isLoading: entriesLoading } = useGroupEntries();
   const { data: users, isLoading: usersLoading } = useGroupUserProgress();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(-1);
+  useEffect(() => { setSelectedWeekIndex(-1); }, [year]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const weekRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
 
@@ -51,7 +56,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
   }, [entries]);
 
   const memberCount = useMemo(() => {
-    const cutoff = format(subDays(new Date(), 30), "yyyy-MM-dd");
+    const cutoff = format(subDays(challengeToday(), 30), "yyyy-MM-dd");
     const ids = new Set<string>();
     (entries ?? []).forEach((e: any) => {
       if (e.date >= cutoff && e.count > 0) ids.add(e.user_id);
@@ -59,9 +64,9 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
     return ids.size;
   }, [entries]);
 
-  // Generate week options starting from January 1, 2026
+  // Generate weeks from the shared challenge year
   const weekOptions = useMemo((): WeekOption[] => {
-    const today = new Date();
+    const today = challengeToday();
     const weeks: WeekOption[] = [];
 
     let weekStart = new Date(yearStart());
@@ -79,7 +84,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
       weekNumber++;
     }
     return weeks; // Oldest first, newest last (left to right)
-  }, []);
+  }, [year]);
 
   // Set default to current week (last item) once weekOptions is ready
   useEffect(() => {
@@ -151,7 +156,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
       return {
         date: day,
         count: isBeforeYearStart ? 0 : getEntryForDate(day),
-        isToday: isSameDay(day, new Date()),
+        isToday: isSameDay(day, challengeToday()),
         isBeforeYearStart
       };
     });
@@ -223,7 +228,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
                     setIsOpen(true);
                     // Emit first day of selected week, clamped to [yearStart(), today]
                     const monday = startOfWeek(week.startDate, { weekStartsOn: 1 });
-                    const today = new Date();
+                    const today = challengeToday();
                     let target = monday;
                     if (target < yearStart()) target = yearStart();
                     if (target > today) target = today;

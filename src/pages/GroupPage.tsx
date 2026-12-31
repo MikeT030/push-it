@@ -1,6 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear, differenceInDays } from "date-fns";
+import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, differenceInDays } from "date-fns";
 import { Users, Trophy, Flame, TrendingUp, Info, List, BookOpen, Lightbulb } from "lucide-react";
 import defaultAvatarWhite from "@/assets/default-avatar-white.svg";
 import defaultAvatarList from "@/assets/default-avatar-list.svg";
@@ -12,6 +12,8 @@ import DailyGroupOverview from "@/components/DailyGroupOverview";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { useGroupEntries, useGroupProfiles, useGroupUserProgress } from "@/hooks/useGroupData";
+import { useCalendarYear } from "@/hooks/useCalendarYear";
+import { challengeToday, yearStartDate } from "@/lib/challengeYear";
 import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import GroupLineChartGoalCard from "@/components/GroupLineChartGoalCard";
@@ -119,7 +121,9 @@ const GroupPage = () => {
   const [leaderboardPeriod, setLeaderboardPeriod] = useState<LeaderboardPeriod>("weekly");
   const [leaderboardView, setLeaderboardView] = useState<LeaderboardView>("podium");
   
-  const [groupSelectedDate, setGroupSelectedDate] = useState<Date>(() => new Date());
+  const year = useCalendarYear();
+  const [groupSelectedDate, setGroupSelectedDate] = useState<Date>(() => challengeToday());
+  useEffect(() => { setGroupSelectedDate(challengeToday()); }, [year]);
 
   const progressQuery = useGroupUserProgress();
   const profilesQuery = useGroupProfiles();
@@ -145,7 +149,7 @@ const GroupPage = () => {
     const streakMap = new Map<string, number>();
     userDates.forEach((dates, userId) => {
       let streak = 0;
-      let checkDate = new Date();
+      let checkDate = challengeToday();
       const todayStr = format(checkDate, "yyyy-MM-dd");
       if (dates.has(todayStr)) {
         streak++;
@@ -192,7 +196,7 @@ const GroupPage = () => {
       return users.filter((u) => u.total_pushups > 0);
     }
 
-    const now = new Date();
+    const now = challengeToday();
     let periodStart: Date;
     let periodEnd: Date;
 
@@ -234,7 +238,7 @@ const GroupPage = () => {
 
   // Active users = logged at least one push-up in the last 30 calendar days
   const activeUserIds = useMemo(() => {
-    const cutoff = format(subDays(new Date(), 30), "yyyy-MM-dd");
+    const cutoff = format(subDays(challengeToday(), 30), "yyyy-MM-dd");
     const ids = new Set<string>();
     allEntries.forEach((e: any) => {
       if (e.date >= cutoff && e.count > 0) ids.add(e.user_id);
@@ -247,11 +251,11 @@ const GroupPage = () => {
   const stats = useMemo(() => {
     const activeUsers = users.filter((u) => activeUserIds.has(u.user_id));
     const totalMembers = activeUsers.length;
-    // Total push-ups includes ALL users (historical push-ups are never removed)
+    // Current-year totals include all users; original history stays saved.
     const totalPushups = users.reduce((sum, u) => sum + u.total_pushups, 0);
     const avgProgress = totalMembers > 0 ? activeUsers.reduce((sum, u) => sum + u.progress_percent, 0) / totalMembers : 0;
-    const today = new Date();
-    const yearStart = startOfYear(today);
+    const today = challengeToday();
+    const yearStart = yearStartDate(year);
     const daysElapsed = differenceInDays(today, yearStart) + 1;
     const expectedProgress = daysElapsed / 365 * 100;
     const onTrackCount = activeUsers.filter((u) => u.progress_percent >= expectedProgress).length;
@@ -264,7 +268,7 @@ const GroupPage = () => {
       expectedProgress,
       avgPuPerDay
     };
-  }, [users, activeUserIds]);
+  }, [users, activeUserIds, year]);
 
 
   // Swipe handling
@@ -517,7 +521,7 @@ const GroupPage = () => {
                 groupGoal={activeUserCount * 82 * 365}
                 progressPercent={stats.avgProgress}
                 allEntries={allEntries}
-                year={new Date().getFullYear()}
+                year={year}
                 memberCount={activeUserCount}
               />
             </div>

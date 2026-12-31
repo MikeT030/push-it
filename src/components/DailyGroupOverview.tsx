@@ -13,9 +13,11 @@ import PillFlame from "./PillFlame";
 
 
 
+import { useCalendarYear } from "@/hooks/useCalendarYear";
+import { challengeToday, yearStartDate } from "@/lib/challengeYear";
+
 const DAILY_TARGET = 82; // 82 push-ups per day per person
-// Current challenge year; recomputed on each use so it follows Jan 1.
-const yearStart = () => new Date(new Date().getFullYear(), 0, 1);
+
 
 interface DayOption {
   date: Date;
@@ -363,9 +365,12 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
   const profilesQuery = useGroupProfiles();
   const usersQuery = useGroupUserProgress();
   const { user } = useAuth();
+  const year = useCalendarYear();
+  const yearStart = () => yearStartDate(year);
 
   const [isOpen, setIsOpen] = useState(false);
   const [selectedDayIndex, setSelectedDayIndex] = useState(-1);
+  useEffect(() => { setSelectedDayIndex(-1); }, [year]);
   const { hasCounterActivity } = useCounterActivities();
   const scrollRef = useRef<HTMLDivElement>(null);
   const dayRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
@@ -384,7 +389,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
   }, [profilesQuery.data]);
 
   const memberCount = useMemo(() => {
-    const cutoff = format(subDays(new Date(), 30), "yyyy-MM-dd");
+    const cutoff = format(subDays(challengeToday(), 30), "yyyy-MM-dd");
     const ids = new Set<string>();
     allEntries.forEach((e: any) => {
       if (e.date >= cutoff && e.count > 0) ids.add(e.user_id);
@@ -394,7 +399,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
 
   // Generate day options from year start to today
   const dayOptions = useMemo((): DayOption[] => {
-    const today = new Date();
+    const today = challengeToday();
     const days = eachDayOfInterval({ start: yearStart(), end: today });
 
     return days.map((date) => ({
@@ -402,7 +407,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
       label: format(date, "EEEE, MMM d"),
       isToday: isSameDay(date, today)
     })); // Oldest first, newest last (left to right)
-  }, []);
+  }, [year]);
 
   // Set default to today (last item) once dayOptions is ready
   useEffect(() => {
