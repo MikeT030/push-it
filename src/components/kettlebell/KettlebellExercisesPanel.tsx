@@ -44,7 +44,7 @@ export default function KettlebellExercisesPanel() {
         <div className="flex items-start justify-between gap-3 mb-6 mt-5">
           <div className="flex items-start gap-3 min-w-0">
             <KettlebellIcon className="w-7 h-7 text-white mt-1 shrink-0" />
-            <SheetTitle className="text-3xl font-normal text-foreground tracking-tight">Kettlebell exercises</SheetTitle>
+            <SheetTitle className="text-3xl font-black text-foreground tracking-tight">Kettlebell exercises</SheetTitle>
           </div>
           <button onClick={() => setOpen(false)} className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center border hover:bg-white/5 transition-colors" style={{ borderColor: "var(--surface-border)" }} aria-label="Close">
             <X className="w-5 h-5 text-foreground" />
