@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAvatarSelector } from "@/contexts/AvatarSelectorContext";
 import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
+import KettlebellExercisesPanel from "@/components/kettlebell/KettlebellExercisesPanel";
 import InsightsCard from "@/components/InsightsCard";
 import PastChallengesPanel from "@/components/PastChallengesPanel";
 import ProfileThemePicker from "@/components/ProfileThemePicker";
@@ -188,6 +189,7 @@ const ProfilePage = () => {
               Profile
             </h1>
             <div className="rounded-full bg-card/40 border border-[#3B404F] p-1 flex items-center gap-2 ml-auto">
+              <KettlebellExercisesPanel />
               <PushTheRightWayPanel
                 trigger={
                   <button

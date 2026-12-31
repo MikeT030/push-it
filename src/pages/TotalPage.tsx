@@ -17,6 +17,7 @@ import WeeklyOverview from "@/components/WeeklyOverview";
 import DailySection from "@/components/DailySection";
 import InsightsCard from "@/components/InsightsCard";
 import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
+import KettlebellExercisesPanel from "@/components/kettlebell/KettlebellExercisesPanel";
 import { useGroupEntries } from "@/hooks/useGroupData";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGame } from "@/contexts/GameContext";
@@ -208,6 +209,7 @@ const TotalPage = () => {
               <h1 className="sr-only">You Push</h1>
             </div>
             <div className="rounded-full bg-card/40 border border-[#3B404F] p-1 flex items-center gap-2">
+              <KettlebellExercisesPanel />
               <PushTheRightWayPanel
                 trigger={
                   <button

@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Kettlebell exercises layer: shared gated icon on You Push, We Push and Profile; all six uploaded illustrations; Classic/Midnight/Frost plates; 375px/desktop, scrolling, close/Escape and simulated access checks pass; 81 tests pass.
+
 - [x] Per-user theme preference, Profile picker, admin teaser save, and Default theme wording: 74 tests pass; temporary-account saving/reload/independent-session checks, 375px layout, reduced motion, failed-save rollback and simulated admin preview/teaser completion pass; owner-only update policy unchanged.
 
 - [x] Last workout indicator on the live Kettlebell Daily card only: 72 tests pass; simulated phone/desktop checks cover relative dates, prior years, empty/teaser states and all three themes without writes or overlap.

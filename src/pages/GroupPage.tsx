@@ -21,6 +21,7 @@ import PlayerCard from "@/components/PlayerCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserAvatar } from "@/hooks/useUserAvatar";
 import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
+import KettlebellExercisesPanel from "@/components/kettlebell/KettlebellExercisesPanel";
 import InsightsCard from "@/components/InsightsCard";
 import DemoBanner from "@/components/DemoBanner";
 
@@ -309,6 +310,7 @@ const GroupPage = () => {
               <h1 className="sr-only">We Push</h1>
             </div>
             <div className="rounded-full bg-card/40 border border-[#3B404F] p-1 flex items-center gap-2">
+              <KettlebellExercisesPanel />
               <PushTheRightWayPanel
                 trigger={
                   <button
