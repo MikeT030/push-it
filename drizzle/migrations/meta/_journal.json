@@ -92,6 +92,13 @@
       "when": 1798760717840,
       "tag": "0012_scope_group_progress_to_berlin_challenge_year",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798761318821,
+      "tag": "0013_add_past_year_group_standings",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Add yearly Group and result cards with total push-ups, daily averages and final standings to both Past Challenges surfaces; 94 tests pass, live 2026 totals / eight standings verified, all three 375px themes and desktop checked, empty/error/retry states checked; read-only cohort-scoped calculation preserves workouts and archives.
+
 - [x] Fresh yearly group totals and rankings in Berlin time; all 1,478 original entries / 221,139 PU and snapshots preserved, 2026 archives cover every participant, 91 tests pass, live temporary-account first-entry / lifecycle / failure / period / player-card / archive checks and retained-page UTC-device rollover pass.
 
 - [x] Extend Recalibrate Your Goal with two-step kettlebell planning; 88 tests and simulated browser checks pass for atomic save payloads, retry, keep-plan, cancellation, Back retention, access gating and three-theme mobile/desktop layout; no live account data changed.

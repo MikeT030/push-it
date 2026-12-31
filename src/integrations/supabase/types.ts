@@ -433,6 +433,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      past_year_group_standings: {
+        Args: { _year: number }
+        Returns: {
+          display_name: string
+          final_rank: number
+          total_pushups: number
+          user_id: string
+        }[]
+      }
       start_year_with_goal: { Args: { _goal: number }; Returns: undefined }
       start_year_with_training: {
         Args: { _goal: number; _kb_level?: string; _kb_workouts?: number }

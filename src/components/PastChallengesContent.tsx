@@ -5,6 +5,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { usePastChallenges, useYearEndResults } from "@/hooks/usePastChallenges";
 import { useGroupEntries } from "@/hooks/useGroupData";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCalendarYear } from "@/hooks/useCalendarYear";
+import PastYearGroupCard from "@/components/PastYearGroupCard";
 import { challengeDays, computeInsights, defaultOpenChallengeId, goalPercent } from "@/lib/insights";
 import {
   BestRow,
@@ -158,6 +160,7 @@ const Stat = ({ label, value }: { label: React.ReactNode; value: React.ReactNode
 );
 
 const PastChallengesContent = () => {
+  const currentYear = useCalendarYear();
   const { data = [], isLoading: l1, isError: e1 } = usePastChallenges();
   const { data: ends = [], isLoading: l2, isError: e2 } = useYearEndResults();
   const isLoading = l1 || l2;
@@ -187,6 +190,7 @@ const PastChallengesContent = () => {
           </h3>
           <div className="space-y-6">
             {yearEnd && <YearEndCard result={yearEnd} />}
+            {year < currentYear && <PastYearGroupCard year={year} />}
             {challenges.map((challenge) => (
               <ChallengeBlock key={challenge.id} challenge={challenge} newest={challenge.id === newestId} />
             ))}
