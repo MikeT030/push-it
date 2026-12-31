@@ -67,8 +67,8 @@ export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step
           >
             <Minus className="w-5 h-5" />
           </button>
-          <button onClick={() => onAdjust(1)} aria-label={isKb ? "PUMP IT" : "PUSH IT"}>
-            <ProgressRing progress={progress} size={138} strokeWidth={7} enableAnimation={false} enableOuterGlow label={isKb ? "Pump it" : "Push it"} />
+          <button onClick={() => onAdjust(1)} aria-label="PUSH IT">
+            <ProgressRing progress={progress} size={138} strokeWidth={7} enableAnimation={false} enableOuterGlow label="Push it" />
           </button>
         </div>
 {combined && (

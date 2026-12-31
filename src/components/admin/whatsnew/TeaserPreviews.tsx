@@ -143,7 +143,7 @@ export const KettlebellPreview = ({ reducedMotion }: { reducedMotion: boolean })
     if (!b) return;
     const measure = () => {
       setWindowHeight(b.offsetHeight);
-      const ring = b.querySelector<HTMLElement>('[data-kb-pane] [aria-label="PUMP IT"]');
+      const ring = b.querySelector<HTMLElement>('[data-kb-pane] [aria-label="PUSH IT"]');
       if (!ring) return;
       let y = ring.offsetHeight / 2;
       for (let el: HTMLElement | null = ring; el && el !== b; el = el.offsetParent as HTMLElement | null) y += el.offsetTop;
@@ -167,7 +167,7 @@ export const KettlebellPreview = ({ reducedMotion }: { reducedMotion: boolean })
   const frame = kettlebellLoopFrame(ms);
   const f = FINGER[frame.finger];
   return (
-    <Picture testId="whatsnew-kettlebell-loop" label="Nine-second animation: swipe to Kettlebell, tap Pump it once for 6 minutes, scroll to Weekly tier bars, and return to Push-ups.">
+    <Picture testId="whatsnew-kettlebell-loop" label="Nine-second animation: swipe to Kettlebell, tap Push it once for 6 minutes, scroll to Weekly tier bars, and return to Push-ups.">
       <FitScale width={320}>
         <div className="relative overflow-hidden" style={{ height: windowHeight }} data-testid="whatsnew-kb-window" data-tab={frame.tab} data-minutes={frame.minutes} data-phase={frame.phase} data-scroll={frame.scroll}>
           <div className="relative" style={{ transform: `translateY(${-frame.scroll * (windowHeight + 12)}px)` }}>
