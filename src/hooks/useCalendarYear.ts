@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { challengeYear } from "@/lib/challengeYear";
 
 /** Current calendar year that updates when the app resumes or crosses midnight. */
 export const useCalendarYear = () => {
-  const [year, setYear] = useState(() => new Date().getFullYear());
+  const [year, setYear] = useState(() => challengeYear());
   useEffect(() => {
-    const check = () => setYear(new Date().getFullYear());
+    const check = () => setYear(challengeYear());
     const id = window.setInterval(check, 60_000);
     document.addEventListener("visibilitychange", check);
     window.addEventListener("focus", check);

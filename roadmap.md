@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Fix Jan 1 goal-saving timezone mismatch and connect real yearly setup to optional Kettlebell goals; temporary-account saving, preserved 2026 archive, failed-save retry, duplicate guard, skip payload, reload and three-theme 375px checks pass; 84 tests pass.
+
 - [x] Kettlebell exercises layer: shared gated icon on You Push, We Push and Profile; all six uploaded illustrations; Classic/Midnight/Frost plates; 375px/desktop, scrolling, close/Escape and simulated access checks pass; 81 tests pass.
 
 - [x] Per-user theme preference, Profile picker, admin teaser save, and Default theme wording: 74 tests pass; temporary-account saving/reload/independent-session checks, 375px layout, reduced motion, failed-save rollback and simulated admin preview/teaser completion pass; owner-only update policy unchanged.

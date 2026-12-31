@@ -4,6 +4,7 @@
 - Render Past Challenges through the shared `PastChallengesContent` component so the profile layer and standalone page cannot diverge.
 - Scope goal maths, group totals and `user_progress` to the current calendar year via `src/lib/challengeYear.ts` and `useCalendarYear`; never hardcode a year (the app must roll over on Jan 1).
 - Start a new year's goal only through `start_year_with_goal`, which archives finished years into immutable `year_end_results` first; unknown past goals stay NULL rather than guessed.
+- Resolve the challenge year in Europe/Berlin through `challengeYear` / `useCalendarYear` and the matching SQL year, so the Jan 1 goal guard and saving agree; live two-discipline setup calls `start_year_with_training`, which wraps archive-first `start_year_with_goal` atomically.
 - Keep the admin "Demo – Disciplines" sandbox on in-memory state with helpers in `src/lib/demoDisciplines.ts`; it must never use live-data hooks or tables, so tests stay safe for production data.
 - Draw admin demo bars only through `DemoTierBar` with segments from `src/lib/demoDisciplineConfig.ts` (discipline config + one tier palette); new disciplines are added to that config, not to bar code.
 - Gate every kettlebell surface through `useKettlebellFlag` / `src/lib/kettlebellFlag.ts` (mirrored server-side by `can_use_kettlebell()` in RLS); never check the flag or admin role ad hoc, so client and server visibility cannot drift.

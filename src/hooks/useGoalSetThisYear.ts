@@ -9,7 +9,7 @@ export const useGoalSetThisYear = () => {
   const currentYear = useCalendarYear();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["profile-goal-set-year", userId],
+    queryKey: ["profile-goal-set-year", userId, currentYear],
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {

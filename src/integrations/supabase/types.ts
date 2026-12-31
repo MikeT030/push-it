@@ -434,6 +434,10 @@ export type Database = {
         Returns: string
       }
       start_year_with_goal: { Args: { _goal: number }; Returns: undefined }
+      start_year_with_training: {
+        Args: { _goal: number; _kb_level?: string; _kb_workouts?: number }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

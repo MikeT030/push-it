@@ -1,6 +1,5 @@
-import { useState, useMemo, useEffect, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { differenceInCalendarDays, endOfYear } from "date-fns";
 import { X } from "lucide-react";
 import smallCircleIcon from "@/assets/small-circle-icon.svg";
 import muscleIcon from "@/assets/muscle-icon.svg";
@@ -13,7 +12,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import Fireworks from "./Fireworks";
 import { useGoalSetThisYear } from "@/hooks/useGoalSetThisYear";
-import { yearEndIso, yearStartIso } from "@/lib/challengeYear";
+import { challengeDaysRemaining, yearEndIso, yearStartIso } from "@/lib/challengeYear";
+import { useCalendarYear } from "@/hooks/useCalendarYear";
 
 export type WelcomeShellProps = {
   headline: ReactNode;
@@ -35,6 +35,9 @@ export type WelcomeShellProps = {
   onClose?: () => void;
   /** Adds an input card where the user types an end-of-year total goal. */
   showEoyInput?: boolean;
+  /** Live onboarding can collect a goal before saving both disciplines together. */
+  onGoalSelected?: (goal: number) => void;
+  confirmLabel?: string;
 };
 
 const DEFAULT_INFO = (
@@ -59,12 +62,14 @@ const WelcomeShell = ({
   showCloseButton = false,
   onClose,
   showEoyInput = false,
+  onGoalSelected,
+  confirmLabel = "Confirm goal",
 }: WelcomeShellProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isSetThisYear } = useGoalSetThisYear();
-  const thisYear = new Date().getFullYear();
+  const thisYear = useCalendarYear();
   const [selected, setSelected] = useState<number | "custom" | "eoy" | null>(null);
   const [customValue, setCustomValue] = useState("");
   const [eoyValue, setEoyValue] = useState("");
@@ -99,10 +104,7 @@ const WelcomeShell = ({
     return () => window.clearTimeout(t);
   }, [showFireworks, fireworksDelayMs]);
 
-  const daysRemaining = useMemo(() => {
-    const today = new Date();
-    return Math.max(1, differenceInCalendarDays(endOfYear(today), today) + 1);
-  }, []);
+  const daysRemaining = challengeDaysRemaining();
 
   const dailyValue =
     selected === "custom"
@@ -158,6 +160,10 @@ const WelcomeShell = ({
         }
         goal = Math.min(999999, goal);
       }
+      if (onGoalSelected) {
+        onGoalSelected(goal);
+        return;
+      }
       const { error } = celebratedGoal
         ? await supabase.rpc("complete_goal_and_set_next", {
             _reached_goal: celebratedGoal,
@@ -171,7 +177,7 @@ const WelcomeShell = ({
             .update({
               yearly_goal: goal,
               onboarded: true,
-              goal_set_year: new Date().getFullYear(),
+              goal_set_year: thisYear,
             })
             .eq("id", user.id);
       if (error) {
@@ -256,7 +262,7 @@ const WelcomeShell = ({
                 )}
               >
                 <span className="font-bold">{daysRemaining}d</span> remaining in{" "}
-                {new Date().getFullYear()}
+                {thisYear}
               </p>
             </>
           )}
@@ -433,7 +439,7 @@ const WelcomeShell = ({
               }
               className="w-full h-12 mt-4 bg-[#0ABAB5]/10 border-[#0ABAB5] text-[#0ABAB5] hover:bg-[#0ABAB5] hover:text-white active:bg-[#0ABAB5]/25 active:text-white"
             >
-              {isSubmitting ? "Saving..." : "Confirm goal"}
+              {isSubmitting ? "Saving..." : confirmLabel}
             </Button>
 
             {showBackButton && (

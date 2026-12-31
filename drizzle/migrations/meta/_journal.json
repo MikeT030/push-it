@@ -78,6 +78,13 @@
       "when": 1798156969400,
       "tag": "0010_optimize_whats_new_owner_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798758420328,
+      "tag": "0011_align_new_year_goals_with_berlin_and_add_training_setup",
+      "breakpoints": true
     }
   ]
 }
