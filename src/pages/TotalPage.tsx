@@ -1,23 +1,18 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
 import { format, startOfYear, endOfYear, differenceInDays, eachDayOfInterval, subDays } from "date-fns";
-import { TrendingUp, Flame, Calendar, ChevronDown, ChevronRight, Wrench, BookOpen, Lightbulb } from "lucide-react";
+import { TrendingUp, Flame, Calendar, ChevronDown, ChevronRight, Wrench } from "lucide-react";
 
-import defaultAvatarWhite from "@/assets/default-avatar-white.svg";
 import rocketAsset from "@/assets/rocket.svg.asset.json";
 import megaphoneAsset from "@/assets/megaphone.svg.asset.json";
 import controllerIcon from "@/assets/controller.svg";
 import { Button } from "@/components/ui/button";
 import { usePushUpData } from "@/hooks/usePushUpData";
-import { useUserAvatar } from "@/hooks/useUserAvatar";
 import ProgressRing from "@/components/ProgressRing";
 import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
 import WeeklyOverview from "@/components/WeeklyOverview";
 import DailySection from "@/components/DailySection";
 import InsightsCard from "@/components/InsightsCard";
-import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
-import KettlebellExercisesPanel from "@/components/kettlebell/KettlebellExercisesPanel";
 import { useGroupEntries } from "@/hooks/useGroupData";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGame } from "@/contexts/GameContext";
@@ -28,9 +23,9 @@ import MiniGameSelectorLayer from "@/components/MiniGameSelectorLayer";
 import DisciplineTabs from "@/components/kettlebell/DisciplineTabs";
 import KettlebellTab from "@/components/kettlebell/KettlebellTab";
 import { useKettlebellFlag } from "@/hooks/useKettlebellFlag";
+import HeaderActionMenu from "@/components/HeaderActionMenu";
 
 const TotalPage = () => {
-  const navigate = useNavigate();
   const [activeGame, setActiveGame] = useState<"select" | "brickbreaker" | "spaceshooter" | null>(null);
   const {
     getTotalPushUps,
@@ -44,7 +39,6 @@ const TotalPage = () => {
     isLoaded
   } = usePushUpData();
 
-  const { avatar } = useUserAvatar();
   const { user: authUser } = useAuth();
   const { isGameActive } = useGame();
   const kb = useKettlebellFlag();
@@ -208,39 +202,7 @@ const TotalPage = () => {
             <div className="flex items-center gap-3">
               <h1 className="sr-only">You Push</h1>
             </div>
-            <div className="rounded-full bg-card/40 border border-[#3B404F] p-1 flex items-center gap-2">
-              <KettlebellExercisesPanel />
-              <PushTheRightWayPanel
-                trigger={
-                  <button
-                    className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
-                    aria-label="Open Push the Right Way"
-                  >
-                    <BookOpen className="w-5 h-5 text-white" />
-                  </button>
-                }
-              />
-              <InsightsCard
-                userId={authUser?.id ?? null}
-                allEntries={allEntries}
-                colorVariant="sky"
-                trigger={
-                  <button
-                    className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
-                    aria-label="Get your insights"
-                  >
-                    <Lightbulb className="w-5 h-5 text-white" />
-                  </button>
-                }
-              />
-              <button onClick={() => navigate("/profile")} className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center hover:opacity-80 transition-opacity" style={{ background: avatar ? "linear-gradient(135deg, #BEE7FD, #ECF5FF)" : "transparent", border: avatar ? "none" : "1px solid white" }}>
-                {avatar ? (
-                  <img src={avatar.src} alt={avatar.name} className="w-full h-full object-cover" />
-                ) : (
-                  <img src={defaultAvatarWhite} alt="User" className="icon-on-surface w-4 h-4 object-contain" />
-                )}
-              </button>
-            </div>
+            <HeaderActionMenu userId={authUser?.id ?? null} allEntries={allEntries} />
           </div>
         </div>
 

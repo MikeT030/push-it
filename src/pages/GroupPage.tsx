@@ -1,8 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, differenceInDays } from "date-fns";
-import { Users, Trophy, Flame, TrendingUp, Info, List, BookOpen, Lightbulb, Layers } from "lucide-react";
-import defaultAvatarWhite from "@/assets/default-avatar-white.svg";
+import { Users, Trophy, Flame, TrendingUp, Info, List, Layers } from "lucide-react";
 import defaultAvatarList from "@/assets/default-avatar-list.svg";
 
 import { MuscleIcon } from "@/components/BottomNav";
@@ -22,14 +21,11 @@ import GroupMountainGoalCard from "@/components/GroupMountainGoalCard";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import PlayerCard from "@/components/PlayerCard";
 import { useAuth } from "@/contexts/AuthContext";
-import { useUserAvatar } from "@/hooks/useUserAvatar";
-import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
-import KettlebellExercisesPanel from "@/components/kettlebell/KettlebellExercisesPanel";
-import InsightsCard from "@/components/InsightsCard";
 import DemoBanner from "@/components/DemoBanner";
 import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 import { useKettlebellFlag } from "@/hooks/useKettlebellFlag";
 import { GROUP_MODES, groupModeLabel, groupTraining, rankTraining, nextGroupMode, type GroupMode } from "@/lib/wePush";
+import HeaderActionMenu from "@/components/HeaderActionMenu";
 
 
 
@@ -112,8 +108,6 @@ const LeaderboardListView = ({ users }: {users: UserProgress[];}) => {
 };
 
 const GroupPage = () => {
-  const navigate = useNavigate();
-  const { avatar } = useUserAvatar();
   const { user: authUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const { access: kettlebellAccess } = useKettlebellFlag();
@@ -324,39 +318,7 @@ const GroupPage = () => {
               
               <h1 className="sr-only">We Push</h1>
             </div>
-            <div className="rounded-full bg-card/40 border border-[#3B404F] p-1 flex items-center gap-2">
-              <KettlebellExercisesPanel />
-              <PushTheRightWayPanel
-                trigger={
-                  <button
-                    className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
-                    aria-label="Open Push the Right Way"
-                  >
-                    <BookOpen className="w-5 h-5 text-white" />
-                  </button>
-                }
-              />
-              <InsightsCard
-                userId={authUser?.id ?? null}
-                allEntries={allEntries}
-                colorVariant="sky"
-                trigger={
-                  <button
-                    className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
-                    aria-label="Get your insights"
-                  >
-                    <Lightbulb className="w-5 h-5 text-white" />
-                  </button>
-                }
-              />
-              <button onClick={() => navigate("/profile")} className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center hover:opacity-80 transition-opacity" style={{ background: avatar ? "linear-gradient(135deg, #BEE7FD, #ECF5FF)" : "transparent", border: avatar ? "none" : "1px solid white" }}>
-                {avatar ?
-              <img src={avatar.src} alt={avatar.name} className="w-full h-full object-cover" /> :
-
-              <img src={defaultAvatarWhite} alt="User" className="icon-on-surface w-4 h-4 object-contain" />
-              }
-              </button>
-            </div>
+            <HeaderActionMenu userId={authUser?.id ?? null} allEntries={allEntries} />
           </div>
         </div>
 
