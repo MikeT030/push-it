@@ -539,7 +539,7 @@ const GroupPage = () => {
 
 
               {/* Weekly Group Overview */}
-              <div className="mb-3 animate-slide-up" style={{
+              <div className={`mb-3 animate-slide-up${mode === "kettlebell" ? " mt-3" : ""}`} style={{
               animationDelay: "0.1s"
             }}>
                 <WeeklyGroupOverview
