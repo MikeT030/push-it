@@ -570,6 +570,21 @@
   .wepush-discipline-button:active .wepush-discipline-circle { transform: none; }
 }
 
+/* Header action icons — the same circle treatment as the discipline switchers, at the header's compact size. */
+.header-action-circle {
+  border: 1px solid var(--surface-border);
+  background-color: transparent;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out,
+    transform 200ms ease-out, opacity 200ms ease-out;
+}
+.header-action-circle:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-action-circle { transition: none; }
+  .header-action-circle:active { transform: none; }
+}
+
 /* ───────────────────────── Frost (light) color theme ─────────────────────────
    Everything below is scoped to Frost, so Classic and Midnight render unchanged.
    Components read the Frost-only tokens through var(--token, <dark value>). */

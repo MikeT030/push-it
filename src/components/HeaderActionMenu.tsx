@@ -36,7 +36,7 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
         <PushTheRightWayPanel
           trigger={
             <button
-              className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+              className="header-action-circle w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80"
               aria-label="Open Push the Right Way"
             >
               <BookOpen className="w-5 h-5 text-white" />
@@ -49,7 +49,7 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
           colorVariant="sky"
           trigger={
             <button
-              className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+              className="header-action-circle w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80"
               aria-label="Get your insights"
             >
               <Lightbulb className="w-5 h-5 text-white" />
@@ -77,7 +77,7 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
       <button
         type="button"
         onClick={() => setMenuOpen((open) => !open)}
-        className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+        className="header-action-circle w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80"
         aria-label="Menu"
         aria-expanded={menuOpen}
         aria-controls={menuId}
