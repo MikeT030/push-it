@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Restyle only the We Push discipline switcher as round icons; temporary-account browser checks with read-only simulated data pass in three themes at 375px/desktop, including taps, keyboard, swipe, pressed/reduced-motion states, feature visibility and unchanged period markup.
+
 - [x] Update only kettlebell goal option wording in Welcome, Recalibrate and Admin Demo Welcome; 96 tests pass, live options show 100/150/150, custom demo conversion and unchanged selection checked without writes in all three themes on phone and desktop.
 
 - [x] Add yearly Group and result cards with total push-ups, daily averages and final standings to both Past Challenges surfaces; 94 tests pass, live 2026 totals / eight standings verified, all three 375px themes and desktop checked, empty/error/retry states checked; read-only cohort-scoped calculation preserves workouts and archives.

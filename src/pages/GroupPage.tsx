@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, differenceInDays } from "date-fns";
-import { Users, Trophy, Flame, TrendingUp, Info, List, BookOpen, Lightbulb } from "lucide-react";
+import { Users, Trophy, Flame, TrendingUp, Info, List, BookOpen, Lightbulb, Layers } from "lucide-react";
 import defaultAvatarWhite from "@/assets/default-avatar-white.svg";
 import defaultAvatarList from "@/assets/default-avatar-list.svg";
 
+import { MuscleIcon } from "@/components/BottomNav";
 import LeaderboardPodium, { type UserProgress } from "@/components/LeaderboardPodium";
 import { getAvatarById } from "@/data/avatars";
 import WeeklyGroupOverview from "@/components/WeeklyGroupOverview";
@@ -361,21 +362,25 @@ const GroupPage = () => {
 
 
         {/* Section Label */}
-        <h2 className="text-foreground mb-6 text-xl font-medium animate-fade-in" style={{ animationDelay: "0.05s" }}>Leaderboard & Stats</h2>
+        <h2 className={`text-foreground ${hasDisciplines ? "mb-[14px]" : "mb-6"} text-xl font-medium animate-fade-in`} style={{ animationDelay: "0.05s" }}>Leaderboard & Stats</h2>
 
         <div className="animate-slide-up" style={{ animationDelay: "0.1s" }}>
           <div>
             <div className="mt-0">
 
-              {hasDisciplines && <div role="tablist" aria-label="We Push discipline" className="relative grid grid-cols-3 rounded-xl border border-[#3B404F] p-1 mb-4">
-                <div className="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg border border-[#0ABAB5] bg-[#0ABAB5]/15 transition-transform duration-300" style={{ transform: `translateX(${GROUP_MODES.indexOf(mode)*100}%)` }} />
-                {GROUP_MODES.map(m => <button type="button" key={m} role="tab" aria-selected={mode===m} tabIndex={mode===m ? 0 : -1} onClick={()=>setMode(m)} onKeyDown={e=>{
+              {hasDisciplines && <div role="group" aria-label="We Push discipline" className="wepush-discipline-switcher flex justify-center gap-[14px] mb-[14px]">
+                {GROUP_MODES.map(m => <button type="button" key={m} aria-label={groupModeLabel(m)} aria-pressed={mode===m} tabIndex={mode===m ? 0 : -1} onClick={()=>setMode(m)} onKeyDown={e=>{
                   if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
                   e.preventDefault();
                   const index = e.key === "Home" ? 0 : e.key === "End" ? 2 : (GROUP_MODES.indexOf(m) + (e.key === "ArrowRight" ? 1 : 2)) % 3;
                   setMode(GROUP_MODES[index]);
-                  (e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[index])?.focus();
-                }} className={`relative z-10 min-w-0 whitespace-nowrap py-2 px-1 text-xs sm:text-sm font-normal ${mode===m ? "text-[#0ABAB5]" : "text-muted-foreground"}`}>{groupModeLabel(m)}</button>)}
+                  (e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('button')[index])?.focus();
+                }} className="wepush-discipline-button flex flex-col items-center gap-1.5 min-w-[58px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                  <span aria-hidden="true" className="wepush-discipline-circle flex h-11 w-11 items-center justify-center rounded-full border">
+                    {m === "pushups" ? <MuscleIcon className="h-5 w-5" fill="currentColor" /> : m === "combined" ? <Layers className="h-5 w-5" /> : <span className="h-5 w-5" style={{ backgroundColor: "currentColor", mask: `url(${kettleBellAsset.url}) center / contain no-repeat`, WebkitMask: `url(${kettleBellAsset.url}) center / contain no-repeat` }} />}
+                  </span>
+                  <span className="wepush-discipline-label text-[11px] leading-[14px] whitespace-nowrap">{groupModeLabel(m)}</span>
+                </button>)}
               </div>}
               {/* Period Toggle */}
               <div className="flex gap-1 rounded-full p-1 mb-5 px-[4px]">

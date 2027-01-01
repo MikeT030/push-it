@@ -541,12 +541,42 @@
 
 
 
+/* Round discipline switcher — scoped to We Push only. */
+.wepush-discipline-button {
+  color: hsl(var(--muted-foreground));
+}
+.wepush-discipline-circle {
+  border-color: var(--surface-border);
+  background-color: transparent;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out, transform 200ms ease-out;
+}
+.wepush-discipline-label {
+  transition: color 200ms ease-out;
+}
+.wepush-discipline-button[aria-pressed="true"] .wepush-discipline-circle {
+  background-color: #0ABAB5;
+  border-color: #0ABAB5;
+  color: #062E2C;
+}
+.wepush-discipline-button[aria-pressed="true"] .wepush-discipline-label {
+  color: var(--wepush-discipline-active-label, #5ED3CF);
+  font-weight: 500;
+}
+.wepush-discipline-button:active .wepush-discipline-circle {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wepush-discipline-circle, .wepush-discipline-label { transition: none; }
+  .wepush-discipline-button:active .wepush-discipline-circle { transform: none; }
+}
+
 /* ───────────────────────── Frost (light) color theme ─────────────────────────
    Everything below is scoped to Frost, so Classic and Midnight render unchanged.
    Components read the Frost-only tokens through var(--token, <dark value>). */
 :is(:root, .theme-scope)[data-color-theme="frost"] {
   color-scheme: light;
   --kb-image-plate: rgba(255, 255, 255, 0.65);
+  --wepush-discipline-active-label: #078F8B;
 
   --background: 216 26% 96%;
   --foreground: 210 11% 7%;
