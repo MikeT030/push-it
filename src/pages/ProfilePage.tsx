@@ -193,7 +193,7 @@ const ProfilePage = () => {
               <PushTheRightWayPanel
                 trigger={
                   <button
-                    className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+                    className="header-action-circle w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
                     aria-label="Open Push the Right Way"
                   >
                     <BookOpen className="w-5 h-5 text-white" />
@@ -206,7 +206,7 @@ const ProfilePage = () => {
                 colorVariant="sky"
                 trigger={
                   <button
-                    className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+                    className="header-action-circle w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
                     aria-label="Get your insights"
                   >
                     <Lightbulb className="w-5 h-5 text-white" />
