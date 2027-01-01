@@ -196,7 +196,7 @@ const TotalPage = () => {
       
       <div className="relative max-w-lg mx-auto px-6 space-y-3 py-[32px]">
         {/* Demo Banner + Header */}
-        <div className="flex flex-col gap-[10px]">
+        <div className="flex flex-col">
           <DemoBanner />
           <div className="flex justify-between items-center mb-4 animate-fade-in pb-[20px]">
             <div className="flex items-center gap-3">

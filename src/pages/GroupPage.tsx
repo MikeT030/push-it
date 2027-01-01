@@ -311,7 +311,7 @@ const GroupPage = () => {
   return <div className="min-h-screen bg-background pb-32 safe-top">
       <div className="relative max-w-lg mx-auto px-6 py-8">
         {/* Demo Banner + Header */}
-        <div className="relative z-10 flex flex-col gap-[10px]">
+        <div className="relative z-10 flex flex-col">
           <DemoBanner />
           <div className="flex justify-between items-center mb-4 animate-fade-in pb-[20px]">
             <div className="flex items-center gap-3">
