@@ -29,6 +29,6 @@
 - [x] Add Classic and Midnight color themes with an Admin-only selector and shared surface tokens.
 - [x] Kettlebell on You Push behind the scheduled switch (database, admin panel, tabs, tests, checks as admin and normal user).
 - [x] Frost light theme and central theme setting (theme for everyone + admin preview), with contrast check.
-- [ ] Optional next step, waiting on Mike: bring combined push-up + kettlebell numbers into the real We Push page and leaderboard.
+- [x] Bring approved Push-ups / Combined / Kettlebell tabs into live We Push; 108 tests pass, three-theme 375px/desktop tabs, periods, podium/list, targets, chip scroll, empty/error/retry verified; two temporary accounts verify live cohort reads and owner-only writes; real timer/lifecycle saves, saved plan refresh and failed-save group stability checked; test workouts removed.
 - [x] Admin demo "What's new" teaser overlay (kettlebell + themes), demo-only seen state and theme switch.
 - [x] Launch What’s new from Dec 25 for regular users and admins with per-account completion; temporary regular-user Kettlebell preview on Admin. 75 tests pass; temporary-account browser checks cover completion, saved theme, reload, independent session, failed completion, and simulated admin preview with no workout writes. Publishing remains required for the public app.

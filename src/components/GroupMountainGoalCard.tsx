@@ -4,6 +4,8 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { challengeToday, yearStartDate } from "@/lib/challengeYear";
 
 interface GroupMountainGoalCardProps {
+  unit?: "PU" | "min";
+  compact?: boolean;
   totalPushUps: number;
   groupGoal: number;
   progressPercent: number;
@@ -21,6 +23,8 @@ const GroupMountainGoalCard = ({
   year,
   memberCount,
   embedded,
+  unit = "PU",
+  compact = false,
 }: GroupMountainGoalCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [displayCount, setDisplayCount] = useState(0);
@@ -331,7 +335,7 @@ const GroupMountainGoalCard = ({
                 opacity="0.3"
               />
               <text x={6} y={expectedPath.end.y - 4} fill="#0ABAB5" fontSize={showIdealPace ? "14" : "12"} opacity="0.8">
-                {(groupGoal / 1000).toFixed(0)}k goal
+                {(groupGoal / 1000).toFixed(0)}k{unit === "min" ? " min" : ""} goal
               </text>
 
               {/* Projected horizontal reference line at its ridge height */}
@@ -353,7 +357,7 @@ const GroupMountainGoalCard = ({
                 opacity="0.85"
                 textAnchor="end"
               >
-                {(projectedEOY / 1000).toFixed(0)}k projected
+                {(projectedEOY / 1000).toFixed(0)}k{unit === "min" ? " min" : ""} projected
               </text>
 
               {/* Mountain body — muted gray fill, light gray outline */}
@@ -440,7 +444,7 @@ const GroupMountainGoalCard = ({
             setShowProjection(false);
           }}
         >
-          <p className="text-[10px] leading-tight">Exp. PU (EOY)</p>
+          <p className="text-[10px] leading-tight">Exp. {unit} (EOY)</p>
           <p className="text-base font-bold leading-snug">{groupGoal.toLocaleString("de-DE")}</p>
         </button>
         <button
@@ -452,7 +456,7 @@ const GroupMountainGoalCard = ({
             setShowIdealPace(false);
           }}
         >
-          <p className="text-[10px] leading-tight">Proj. PU (EOY)</p>
+          <p className="text-[10px] leading-tight">Proj. {unit} (EOY)</p>
           <p className="text-base font-bold leading-snug">{projectedEOY.toLocaleString("de-DE")}</p>
         </button>
       </div>
@@ -498,23 +502,23 @@ const GroupMountainGoalCard = ({
       <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
 
       <div className="flex items-center gap-6 mx-[10px] mt-2">
-        <div className="flex-1 flex items-start gap-8">
+        <div className={compact ? "flex-1 grid grid-cols-3 gap-3 min-w-0" : "flex-1 flex items-start gap-8"}>
           <div>
             <p className="text-sm text-muted-foreground">Completed</p>
             <p className="font-black text-[#0ab8b2] text-xl">
-              {totalPushUps.toLocaleString()}
+              {totalPushUps.toLocaleString()}{unit === "min" && <span className="ml-1 text-xs font-normal text-muted-foreground">min</span>}
             </p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Remaining</p>
             <p className="text-xl font-bold text-foreground">
-              {remaining.toLocaleString()}
+              {remaining.toLocaleString()}{unit === "min" && <span className="ml-1 text-xs font-normal text-muted-foreground">min</span>}
             </p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Goal</p>
             <p className="text-xl font-bold text-foreground">
-              {groupGoal.toLocaleString()}
+              {groupGoal.toLocaleString()}{unit === "min" && <span className="ml-1 text-xs font-normal text-muted-foreground">min</span>}
             </p>
           </div>
         </div>

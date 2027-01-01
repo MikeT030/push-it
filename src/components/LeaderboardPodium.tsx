@@ -12,7 +12,7 @@ import {
 import PlayerCard from "@/components/PlayerCard";
 import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 
-interface UserProgress {
+export interface UserProgress {
   user_id: string;
   display_name: string | null;
   total_pushups: number;
@@ -22,6 +22,10 @@ interface UserProgress {
   avatar_url?: string | null;
   streak?: number;
   avg_pushups?: number;
+  unit?: "PU" | "min";
+  workouts_line?: string;
+  hide_pushup_stats?: boolean;
+  player_progress?: UserProgress;
   split_line?: string;
   has_kettlebell?: boolean;
   goal_badge?: string;
@@ -76,13 +80,14 @@ const PodiumAvatar = ({ user, rank, onClick }: {user: UserProgress;rank: number;
         <span className="truncate">{user.display_name || `Member`}</span>
         {user.has_kettlebell && <img src={kettleBellAsset.url} alt="Kettlebell" className="w-3 h-3 shrink-0 brightness-0 invert" />}
       </p>
-      <p className="font-medium text-foreground text-xs flex items-center gap-0.5 justify-center">
+      {!user.hide_pushup_stats && <><p className="font-medium text-foreground text-xs flex items-center gap-0.5 justify-center">
         <Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak
       </p>
       <p className="font-medium text-foreground flex items-center gap-0.5 justify-center text-xs whitespace-nowrap">
         <span className="text-sm font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> {user.average_label ?? "Avg. PU"}
       </p>
 
+      </>}
       {/* Goal + Score badges (matched widths) */}
       <div className="inline-flex flex-col items-stretch gap-1">
         <div className={`flex items-center justify-center gap-1 rounded-full px-2.5 py-[2px] border ${rank === 0 ? "border-yellow-500" : rank === 1 ? "border-gray-300" : "border-amber-600"}`}>
@@ -90,8 +95,9 @@ const PodiumAvatar = ({ user, rank, onClick }: {user: UserProgress;rank: number;
         </div>
 
         <div className="flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 pt-[4px] border border-[#575F78]">
-          <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}</span>
+          <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}{user.unit && ` ${user.unit}`}</span>
         </div>
+        {user.workouts_line && <p className="text-[9px] text-muted-foreground text-center pt-0.5">{user.workouts_line}</p>}
         {user.split_line && <p className="text-[9px] text-muted-foreground text-center whitespace-nowrap pt-0.5">{user.split_line}</p>}
       </div>
 
@@ -163,8 +169,9 @@ const LeaderboardPodium = ({ users }: LeaderboardPodiumProps) => {
                     <span className="truncate">{user.display_name || `Member ${index + 4}`}</span>
                     {user.has_kettlebell && <img src={kettleBellAsset.url} alt="Kettlebell" className="w-3 h-3 shrink-0 brightness-0 invert" />}
                   </p>
-                  <p className="text-xs text-foreground flex items-center gap-0.5"><Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak</p>
+                  {!user.hide_pushup_stats && <><p className="text-xs text-foreground flex items-center gap-0.5"><Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak</p>
                   <p className="text-xs text-foreground flex items-center gap-0.5"><span className="text-xs font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> {user.average_label ?? "Avg. PU"}</p>
+                  </>}
                 </div>
 
               <div className="flex items-center gap-1 rounded-full px-1.5 py-[2px] border border-white/60">
@@ -172,7 +179,8 @@ const LeaderboardPodium = ({ users }: LeaderboardPodiumProps) => {
               </div>
 
                 <div className="rounded-full px-2.5 py-1 text-right">
-                  <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}</span>
+                  <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}{user.unit && ` ${user.unit}`}</span>
+                  {user.workouts_line && <p className="text-[9px] text-muted-foreground">{user.workouts_line}</p>}
                   {user.split_line && <p className="text-[9px] text-muted-foreground whitespace-nowrap">{user.split_line}</p>}
                 </div>
               </div>);
@@ -187,12 +195,12 @@ const LeaderboardPodium = ({ users }: LeaderboardPodiumProps) => {
           <PlayerCard
             displayName={selectedUser.display_name || "Unknown"}
             avatar={getAvatarById(selectedUser.avatar_url ?? null)}
-            totalPushUps={selectedUser.total_pushups}
-            yearlyGoal={selectedUser.yearly_goal}
-            currentStreak={selectedUser.streak ?? 0}
-            weeklyAverage={Math.round(selectedUser.avg_pushups ?? 0)}
-            yearProgress={selectedUser.progress_percent}
-            daysWithEntries={selectedUser.days_logged}
+            totalPushUps={(selectedUser.player_progress ?? selectedUser).total_pushups}
+            yearlyGoal={(selectedUser.player_progress ?? selectedUser).yearly_goal}
+            currentStreak={(selectedUser.player_progress ?? selectedUser).streak ?? 0}
+            weeklyAverage={Math.round((selectedUser.player_progress ?? selectedUser).avg_pushups ?? 0)}
+            yearProgress={(selectedUser.player_progress ?? selectedUser).progress_percent}
+            daysWithEntries={(selectedUser.player_progress ?? selectedUser).days_logged}
             onAvatarClick={
             authUser?.id === selectedUser.user_id ?
             () => {

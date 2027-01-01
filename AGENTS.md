@@ -15,3 +15,5 @@
 - Keep the "What's new" overlay presentational in `src/components/admin/whatsnew/`, with shared launch rules in `src/lib/whatsNew.ts`; `WhatsNewAnnouncement` stores completion per account in `whats_new_seen`, while `DemoWhatsNew` keeps independent in-memory seen state, so demo resets never erase real completion.
 - Keep the Kettlebell regular-user preview in `KettlebellPreviewContext` and apply it only through `useKettlebellFlag`/`kettlebellAccess`; never change auth roles or server rollout rules for a presentation preview.
 - Keep insight cards in `src/components/insights/InsightCards.tsx` rendering a result of `computeInsights(entries, userId, range?)` from `src/lib/insights.ts`; a screen picks the date range (Insights: none, Past Challenges: the challenge period) and never copies card code, so the two layers cannot drift.
+
+- Keep live We Push projections in `src/lib/wePush.ts`, gated group minutes in `useGroupKettlebell`, and group bars in `src/components/group/`; preserve the push-ups path and admin sandbox, so live rankings never read demo state or rewrite workouts.

@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useViewerCohort } from "@/hooks/useViewerCohort";
 
+import { type KbLevel } from "@/lib/kettlebell";
+import { type KettlebellEntry } from "@/lib/wePush";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
 import { goalForYear, yearEndIso, yearStartIso } from "@/lib/challengeYear";
 
@@ -19,6 +21,8 @@ export interface GroupProfile {
   avatar_url: string | null;
   yearly_goal: number;
   is_test?: boolean;
+  kb_level?: KbLevel;
+  kb_workouts_per_week?: number;
 }
 
 export interface GroupUserProgress {
@@ -88,7 +92,7 @@ export const useGroupProfiles = () => {
     queryFn: async (): Promise<GroupProfile[]> => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, display_name, avatar_url, yearly_goal, goal_set_year, is_test")
+        .select("id, display_name, avatar_url, yearly_goal, goal_set_year, is_test, kb_level, kb_workouts_per_week")
         .eq("is_test", isTest);
       if (error) throw error;
       return (data ?? []).map((p: any) => ({
@@ -97,6 +101,8 @@ export const useGroupProfiles = () => {
         avatar_url: p.avatar_url ?? null,
         yearly_goal: goalForYear(Number(p.yearly_goal) || 29930, p.goal_set_year, year),
         is_test: !!p.is_test,
+        kb_level: p.kb_level as KbLevel,
+        kb_workouts_per_week: p.kb_workouts_per_week,
       }));
     },
   });
@@ -120,6 +126,35 @@ export const useGroupUserProgress = () => {
         .order("total_pushups", { ascending: false });
       if (error) throw error;
       return (data ?? []) as GroupUserProgress[];
+    },
+  });
+};
+
+/** Cohort-filtered, server-aggregated daily minutes; only enabled with full rollout access. */
+export const useGroupKettlebell = (enabled: boolean) => {
+  const { isTest, isLoading: cohortLoading } = useViewerCohort();
+  const year = useCalendarYear();
+  return useQuery({
+    queryKey: ["group-kettlebell", year, isTest],
+    enabled: enabled && !cohortLoading,
+    staleTime: STALE_MS,
+    queryFn: async (): Promise<KettlebellEntry[]> => {
+      const { data: profiles, error: profileError } = await supabase.from("profiles").select("id").eq("is_test", isTest);
+      if (profileError) throw profileError;
+      const ids = (profiles ?? []).map(p => p.id);
+      if (!ids.length) return [];
+      const all: KettlebellEntry[] = [];
+      // Continue until empty, not until a short page: server caps may be below 1000.
+      for (let from = 0; ; ) {
+        const { data, error } = await supabase.from("group_kettlebell_daily").select("user_id,date,minutes")
+          .in("user_id", ids).gte("date", yearStartIso(year)).lte("date", yearEndIso(year))
+          .order("date").order("user_id").range(from, from + 999);
+        if (error) throw error;
+        if (!data?.length) break;
+        all.push(...data as KettlebellEntry[]);
+        from += data.length;
+      }
+      return all;
     },
   });
 };

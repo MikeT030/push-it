@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS: KbSettings = { level: "beginner", style: "circuit", work
 const WRITE_DEBOUNCE_MS = 500;
 
 // Module-level so a tap is still saved when the page is left right after it.
-const pending = new Map<string, { minutes: number; timer: ReturnType<typeof setTimeout> | null }>();
+const pending = new Map<string, { minutes: number; timer: ReturnType<typeof setTimeout> | null; onPersisted: () => void }>();
 
 const persist = async (userId: string, date: string, onError: () => void) => {
   const key = `${userId}|${date}`;
@@ -27,6 +27,8 @@ const persist = async (userId: string, date: string, onError: () => void) => {
   if (error) {
     toast.error("Kettlebell minutes could not be saved");
     onError();
+  } else {
+    p.onPersisted();
   }
 };
 
@@ -103,7 +105,7 @@ export const useKettlebellData = (enabled: boolean) => {
     const key = `${userId}|${date}`;
     const existing = pending.get(key);
     if (existing?.timer) clearTimeout(existing.timer);
-    pending.set(key, { minutes: safe, timer: setTimeout(() => persist(userId, date, refresh), WRITE_DEBOUNCE_MS) });
+    pending.set(key, { minutes: safe, onPersisted: () => { queryClient.invalidateQueries({ queryKey: ["group-kettlebell"] }); }, timer: setTimeout(() => persist(userId, date, refresh), WRITE_DEBOUNCE_MS) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, enabled, queryClient, year, refresh]);
 
@@ -121,6 +123,8 @@ export const useKettlebellData = (enabled: boolean) => {
     if (error) {
       toast.error("Kettlebell settings could not be saved");
       refresh();
+    } else {
+      queryClient.invalidateQueries({ queryKey: ["group-profiles"] });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, enabled, queryClient, year, refresh]);

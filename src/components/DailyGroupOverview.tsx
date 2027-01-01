@@ -1,3 +1,7 @@
+import { GroupHorizontalTierBar } from "@/components/group/GroupTierBar";
+import { buildSegments, segmentTooltip } from "@/lib/demoDisciplineConfig";
+import { DEFAULT_MINUTE_FACTOR } from "@/lib/kettlebell";
+import { type GroupTraining } from "@/lib/wePush";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { format, eachDayOfInterval, isSameDay, subDays } from "date-fns";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -355,11 +359,12 @@ const GroupProgressBar = ({ cycleKey, percentage, dayTotal }: GroupProgressBarPr
 };
 
 interface DailyGroupOverviewProps {
+  training?: GroupTraining;
   selectedDate?: Date;
   onSelectedDateChange?: (date: Date) => void;
 }
 
-const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOverviewProps = {}) => {
+const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: DailyGroupOverviewProps = {}) => {
 
   const entriesQuery = useGroupEntries();
   const profilesQuery = useGroupProfiles();
@@ -378,7 +383,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
 
   const isLoaded =
     !entriesQuery.isLoading && !profilesQuery.isLoading && !usersQuery.isLoading;
-  const allEntries = entriesQuery.data || [];
+  const allEntries = training?.entries ?? entriesQuery.data ?? [];
 
   const profiles = useMemo(() => {
     const map = new Map<string, { name: string | null; goal: number }>();
@@ -481,14 +486,14 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
         goal: profile?.goal ?? 29930,
       };
     }).
-    sort((a, b) => b.count - a.count);
+    filter(c => !training || c.count > 0).sort((a, b) => b.count - a.count);
 
     const total = contributions.reduce((sum, c) => sum + c.count, 0);
 
     return { dayTotal: total, memberContributions: contributions };
-  }, [allEntries, selectedDateStr, profiles]);
+  }, [allEntries, selectedDateStr, profiles, training]);
 
-  const dailyTarget = DAILY_TARGET * Math.max(memberCount, 1);
+  const dailyTarget = training?.dayTarget ?? DAILY_TARGET * Math.max(memberCount, 1);
   const percentage = dailyTarget > 0 ? Math.round(dayTotal / dailyTarget * 100) : 0;
 
   if (!isLoaded) {
@@ -578,7 +583,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
         <div className="flex items-center justify-between p-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity pl-[10px] pt-[10px] pr-[10px] pb-[10px]" onClick={() => setIsOpen((prev) => !prev)}>
           <div>
             <p className="font-black text-foreground text-xl">{dayTotal.toLocaleString()}</p>
-            <p className="text-sm text-muted-foreground">Push-Ups</p>
+            <p className="text-sm text-muted-foreground">{training?.mode === "kettlebell" ? "Minutes" : "Push-Ups"}</p>
           </div>
           <div className="text-right">
           <p className="font-bold text-white text-xl">
@@ -603,11 +608,21 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
           {memberContributions.length > 0 ?
           <div>
               {memberContributions.map((member, index) => {
-                const personalTarget = Math.max(1, member.goal / 365);
+                const personalTarget = Math.max(1, training?.dayMemberTargets.get(member.user_id) ?? member.goal / 365);
                 const memberPct = (member.count / personalTarget) * 100;
                 return (
                 <div key={member.user_id}>
-                  <MemberBar
+                  {training ? <div className="py-3 px-3 flex items-center gap-3">
+                    <span className="text-sm text-foreground truncate w-16 shrink-0">{member.display_name || "Member"}</span>
+                    <GroupHorizontalTierBar segments={buildSegments(training.mode === "combined" ? {
+                      pushups: training.pushups.filter(e=>e.user_id===member.user_id && e.date===selectedDateStr).reduce((s,e)=>s+e.count,0),
+                      kettlebell: training.kettlebell.filter(e=>e.user_id===member.user_id && e.date===selectedDateStr).reduce((s,e)=>s+e.minutes,0),
+                    } : { kettlebell: member.count }, DEFAULT_MINUTE_FACTOR)} pct={memberPct} label={member.count.toLocaleString()}
+                    tooltip={training.mode === "combined" ? segmentTooltip(buildSegments({
+                      pushups: training.pushups.filter(e=>e.user_id===member.user_id && e.date===selectedDateStr).reduce((s,e)=>s+e.count,0),
+                      kettlebell: training.kettlebell.filter(e=>e.user_id===member.user_id && e.date===selectedDateStr).reduce((s,e)=>s+e.minutes,0),
+                    }, DEFAULT_MINUTE_FACTOR), DEFAULT_MINUTE_FACTOR) : undefined}/>
+                  </div> : <MemberBar
                     cycleKey={`${selectedDateStr}-${isOpen}`}
                     name={member.display_name || "Member"}
                     count={member.count}
@@ -615,7 +630,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
                     isOpen={isOpen}
                     showCounterActivity={hasCounterActivity(selectedDateStr, member.user_id)}
 
-                  />
+                  />}
                   {index < memberContributions.length - 1 && (
                     <div className="h-px mx-3" style={{ backgroundColor: "var(--divider)" }} />
                   )}
@@ -625,13 +640,13 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange }: DailyGroupOv
             </div> :
 
           <p className="text-sm text-muted-foreground text-center py-2">
-              No push-ups logged for this day
+              {training ? "No activity logged for this day" : "No push-ups logged for this day"}
             </p>
           }
 
           {/* Member count note */}
           <p className="text-xs text-muted-foreground text-center">
-            Based on {memberCount} active {memberCount === 1 ? "member" : "members"} (last 30 days)
+            Based on {training?.memberCount ?? memberCount} active {(training?.memberCount ?? memberCount) === 1 ? "member" : "members"} (last 30 days)
           </p>
         </CollapsibleContent>
       </div>

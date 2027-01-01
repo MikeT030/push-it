@@ -398,6 +398,30 @@ export type Database = {
       }
     }
     Views: {
+      group_kettlebell_daily: {
+        Row: {
+          date: string | null
+          minutes: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "kettlebell_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kettlebell_entries_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_progress"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       user_progress: {
         Row: {
           days_logged: number | null

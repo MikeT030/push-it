@@ -1,3 +1,5 @@
+import { GroupWeeklyBars } from "@/components/group/GroupTierBar";
+import { groupWeeklyTarget, type GroupTraining } from "@/lib/wePush";
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, addWeeks, isSameDay, subDays } from "date-fns";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -24,15 +26,17 @@ interface DailyGroupEntry {
 }
 
 interface WeeklyGroupOverviewProps {
+  training?: GroupTraining;
   selectedDate?: Date;
   onSelectedDateChange?: (date: Date) => void;
 }
 
-const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroupOverviewProps = {}) => {
+const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: WeeklyGroupOverviewProps = {}) => {
   const year = useCalendarYear();
   const yearStart = () => yearStartDate(year);
-  const { data: entries, isLoading: entriesLoading } = useGroupEntries();
+  const { data: pushupEntries, isLoading: entriesLoading } = useGroupEntries();
   const { data: users, isLoading: usersLoading } = useGroupUserProgress();
+  const entries = training?.entries ?? pushupEntries;
   const [isOpen, setIsOpen] = useState(false);
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(-1);
   useEffect(() => { setSelectedWeekIndex(-1); }, [year]);
@@ -164,7 +168,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
     const countableDays = dailyLogs.filter((d) => !d.isBeforeYearStart);
     const total = countableDays.reduce((sum, d) => sum + d.count, 0);
     // Target is per member per day * members * days
-    const weeklyTarget = countableDays.length * DAILY_TARGET * Math.max(memberCount, 1);
+    const weeklyTarget = training ? groupWeeklyTarget(training, countableDays.length) : countableDays.length * DAILY_TARGET * Math.max(memberCount, 1);
     const percentage = weeklyTarget > 0 ? Math.round(total / weeklyTarget * 100) : 0;
 
     return {
@@ -173,7 +177,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
       percentage,
       weeklyTarget
     };
-  }, [selectedWeek, dailyTotals, isLoaded, memberCount]);
+  }, [selectedWeek, dailyTotals, isLoaded, memberCount, training, year]);
 
   if (!isLoaded) {
     return (
@@ -269,7 +273,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
         <div className="flex items-center justify-between p-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsOpen((prev) => !prev)}>
           <div>
             <p className="font-black text-foreground text-xl">{weeklyData.total.toLocaleString()}</p>
-            <p className="text-sm text-muted-foreground">Push-Ups</p>
+            <p className="text-sm text-muted-foreground">{training?.mode === "kettlebell" ? "Minutes" : "Push-Ups"}</p>
           </div>
           <div className="text-right">
             <p className="font-bold text-white text-xl">
@@ -281,7 +285,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
 
         {/* Bar Chart */}
         <div className="mx-[10px]">
-          <WeeklyBarChart key={selectedWeek?.weekNumber ?? "current"} days={weeklyData.days} dailyTarget={DAILY_TARGET * Math.max(memberCount, 1)} />
+          {training ? <GroupWeeklyBars days={weeklyData.days} dailyTarget={training.dayTarget} training={training} /> : <WeeklyBarChart key={selectedWeek?.weekNumber ?? "current"} days={weeklyData.days} dailyTarget={DAILY_TARGET * Math.max(memberCount, 1)} />}
         </div>
 
         <CollapsibleContent className="space-y-4">
@@ -328,7 +332,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange }: WeeklyGroup
 
           {/* Member count note */}
           <p className="text-xs text-muted-foreground text-center">
-            Based on {memberCount} active {memberCount === 1 ? "member" : "members"} (last 30 days)
+            Based on {training?.memberCount ?? memberCount} active {(training?.memberCount ?? memberCount) === 1 ? "member" : "members"} (last 30 days)
           </p>
         </CollapsibleContent>
       </div>

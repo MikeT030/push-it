@@ -1,0 +1,25 @@
+import { describe, expect, test } from "bun:test";
+import { groupTraining, groupWeeklyTarget, kbPeriodTarget, nextGroupMode, rankTraining, trainingTotal } from "./wePush";
+const today = new Date(2027,0,15), year = 2027;
+const profiles = [
+  {id:"a",display_name:"Amy",avatar_url:null,yearly_goal:29930,kb_level:"beginner",kb_workouts_per_week:2},
+  {id:"b",display_name:"Bob",avatar_url:null,yearly_goal:29930,kb_level:"beginner",kb_workouts_per_week:3},
+  {id:"c",display_name:"Chris",avatar_url:null,yearly_goal:29930,kb_level:"athlete",kb_workouts_per_week:3},
+  {id:"d",display_name:"Dana",avatar_url:null,yearly_goal:29930,kb_level:"expert",kb_workouts_per_week:3},
+];
+const pu = [{user_id:"a",date:"2027-01-14",count:1080},{user_id:"b",date:"2027-01-15",count:300},{user_id:"c",date:"2026-12-31",count:9999},{user_id:"c",date:"2028-01-01",count:9999}];
+const kb = [{user_id:"a",date:"2027-01-14",minutes:18},{user_id:"b",date:"2027-01-13",minutes:18},{user_id:"b",date:"2027-01-14",minutes:18},{user_id:"b",date:"2027-01-15",minutes:18},{user_id:"c",date:"2026-12-31",minutes:1000},{user_id:"c",date:"2028-01-01",minutes:1000}];
+describe("Live We Push read-only discipline rules",()=>{
+  test("conversion is exactly 10 PU per minute without altering inputs",()=>{expect(trainingTotal(1080,18,"combined")).toBe(1260);expect(trainingTotal(1080,18,"pushups")).toBe(1080);expect(trainingTotal(1080,18,"kettlebell")).toBe(18);expect(kb[0].minutes).toBe(18);});
+  test("combined rankings preserve split and count distinct union days",()=>{const r=rankTraining(profiles,pu,kb,"combined","weekly",today,year);expect(r.map(r=>r.profile.id)).toEqual(["a","b"]);expect(r[0].pushups).toBe(1080);expect(r[0].minutes).toBe(18);expect(r[0].total).toBe(1260);expect(r[1].days).toBe(3);expect(r[1].average).toBe(280);});
+  test("kettlebell ranking includes only positive minutes and counts logged days as workouts",()=>{const r=rankTraining(profiles,pu,kb,"kettlebell","weekly",today,year);expect(r.map(r=>r.profile.id)).toEqual(["b","a"]);expect(r[0].total).toBe(54);expect(r[0].workouts).toBe(3);expect(r[0].percent).toBe(100);});
+  test("workouts count once per date even with multiple rows",()=>{const dup=[...kb,{...kb[0],minutes:6}];const r=rankTraining(profiles,pu,dup,"kettlebell","weekly",today,year);expect(r.find(r=>r.profile.id==="a").workouts).toBe(1);expect(groupTraining(profiles,pu,dup,"kettlebell",today,year).workouts).toBe(4);});
+  test("year, month and week exclude adjacent challenge years",()=>{for(const p of ["alltime","weekly","monthly"]){expect(rankTraining(profiles,pu,kb,"combined",p,today,year).map(r=>r.profile.id)).toEqual(["a","b"]);}});
+  test("a week crossing New Year includes no December totals",()=>{const r=rankTraining(profiles,pu,kb,"combined","weekly",new Date(2027,0,1),year);expect(r).toEqual([]);});
+  test("targets reuse 18/24/30 minutes and 50 weeks with calendar-month scaling",()=>{expect(kbPeriodTarget(profiles[0],"day",today)).toBe(18);expect(kbPeriodTarget(profiles[0],"week",today)).toBe(36);expect(kbPeriodTarget(profiles[1],"year",today)).toBe(2700);expect(kbPeriodTarget(profiles[2],"year",today)).toBe(3600);expect(kbPeriodTarget(profiles[3],"year",today)).toBe(4500);expect(kbPeriodTarget(profiles[0],"month",today)).toBe(36*31/7);});
+  test("group targets sum training members, not all preset profiles",()=>{const t=groupTraining(profiles,pu,kb,"kettlebell",today,year);expect(t.dayTarget).toBe(36);expect(t.weeklyKbTarget).toBe(90);expect(t.yearlyTarget).toBe(4500);expect(t.memberCount).toBe(2);expect(t.total).toBe(72);expect(t.workouts).toBe(4);expect(t.averageMinutesPerWeek).toBe(34);});
+  test("combined group and weekly targets add current PU targets plus converted kettlebell targets",()=>{const t=groupTraining(profiles,pu,kb,"combined",today,year);expect(t.total).toBe(2100);expect(t.dayTarget).toBe(164+360);expect(t.yearlyTarget).toBe(2*82*365+45000);expect(groupWeeklyTarget(t,7)).toBe(164*7+900);expect(groupWeeklyTarget(t,3)).toBe(164*3+900);});
+  test("empty kettlebell data yields zero target and combined equals pushups",()=>{const a=groupTraining(profiles,pu,[],"combined",today,year),b=groupTraining(profiles,pu,[],"pushups",today,year);expect(a.total).toBe(b.total);expect(a.yearlyTarget).toBe(b.yearlyTarget);expect(groupTraining(profiles,pu,[],"kettlebell",today,year).dayTarget).toBe(0);});
+  test("inactive kettlebell members still contribute logged yearly minutes, not group targets",()=>{const t=groupTraining(profiles,[],[{user_id:"a",date:"2027-01-01",minutes:18}],"kettlebell",new Date(2027,2,1),year);expect(t.total).toBe(18);expect(t.yearlyTarget).toBe(0);});
+  test("swipes only change adjacent tabs when horizontal, never chip/vertical/small gestures",()=>{expect(nextGroupMode("combined",-80,10)).toBe("kettlebell");expect(nextGroupMode("combined",80,10)).toBe("pushups");expect(nextGroupMode("pushups",80,0)).toBe("pushups");expect(nextGroupMode("combined",80,10,true)).toBe("combined");expect(nextGroupMode("combined",80,60)).toBe("combined");expect(nextGroupMode("combined",30,0)).toBe("combined");});
+});

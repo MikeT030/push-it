@@ -99,6 +99,13 @@
       "when": 1798761318821,
       "tag": "0013_add_past_year_group_standings",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798797476569,
+      "tag": "0014_allow_gated_group_kettlebell_reads",
+      "breakpoints": true
     }
   ]
 }

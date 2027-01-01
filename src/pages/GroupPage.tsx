@@ -1,17 +1,17 @@
 import { useState, useMemo, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { format, subDays, startOfWeek, endOfWeek, startOfMonth, endOfMonth, differenceInDays } from "date-fns";
 import { Users, Trophy, Flame, TrendingUp, Info, List, BookOpen, Lightbulb } from "lucide-react";
 import defaultAvatarWhite from "@/assets/default-avatar-white.svg";
 import defaultAvatarList from "@/assets/default-avatar-list.svg";
 
-import LeaderboardPodium from "@/components/LeaderboardPodium";
+import LeaderboardPodium, { type UserProgress } from "@/components/LeaderboardPodium";
 import { getAvatarById } from "@/data/avatars";
 import WeeklyGroupOverview from "@/components/WeeklyGroupOverview";
 import DailyGroupOverview from "@/components/DailyGroupOverview";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { useGroupEntries, useGroupProfiles, useGroupUserProgress } from "@/hooks/useGroupData";
+import { useGroupEntries, useGroupProfiles, useGroupUserProgress, useGroupKettlebell } from "@/hooks/useGroupData";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
 import { challengeToday, yearStartDate } from "@/lib/challengeYear";
 import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
@@ -26,21 +26,14 @@ import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
 import KettlebellExercisesPanel from "@/components/kettlebell/KettlebellExercisesPanel";
 import InsightsCard from "@/components/InsightsCard";
 import DemoBanner from "@/components/DemoBanner";
+import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
+import { useKettlebellFlag } from "@/hooks/useKettlebellFlag";
+import { GROUP_MODES, groupModeLabel, groupTraining, rankTraining, nextGroupMode, type GroupMode } from "@/lib/wePush";
+
 
 
 type LeaderboardPeriod = "weekly" | "monthly" | "alltime";
 type LeaderboardView = "podium" | "list";
-interface UserProgress {
-  user_id: string;
-  display_name: string | null;
-  total_pushups: number;
-  yearly_goal: number;
-  progress_percent: number;
-  days_logged: number;
-  avatar_url?: string | null;
-  streak?: number;
-  avg_pushups?: number;
-}
 const LeaderboardListView = ({ users }: {users: UserProgress[];}) => {
   const [selectedUser, setSelectedUser] = useState<UserProgress | null>(null);
   const { user: authUser } = useAuth();
@@ -69,17 +62,21 @@ const LeaderboardListView = ({ users }: {users: UserProgress[];}) => {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground truncate">
                 {user.display_name || `Member ${index + 1}`}
+                {user.has_kettlebell && <img src={kettleBellAsset.url} alt="Kettlebell" className="inline-block ml-1 w-3 h-3 brightness-0 invert" />}
               </p>
-              <p className="text-xs text-foreground flex items-center gap-0.5"><Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak</p>
+              {!user.hide_pushup_stats && <><p className="text-xs text-foreground flex items-center gap-0.5"><Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak</p>
               <p className="text-xs text-foreground flex items-center gap-0.5"><span className="text-xs font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> Avg. PU</p>
+              </>}
             </div>
 
             <div className="flex items-center gap-1 rounded-full px-1.5 py-[2px] border border-white/60">
-              <span className="text-[10px] font-bold text-white">{Math.round(user.yearly_goal / 1000)}K</span>
+              <span className="text-[10px] font-bold text-white">{user.goal_badge ?? `${Math.round(user.yearly_goal / 1000)}K`}</span>
             </div>
 
-            <div className="flex items-center gap-1 rounded-full px-2.5 py-1">
-              <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}</span>
+            <div className="rounded-full px-2.5 py-1 text-right">
+              <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}{user.unit && ` ${user.unit}`}</span>
+              {user.split_line && <p className="text-[9px] text-muted-foreground whitespace-nowrap">{user.split_line}</p>}
+              {user.workouts_line && <p className="text-[9px] text-muted-foreground">{user.workouts_line}</p>}
             </div>
           </div>);
 
@@ -91,12 +88,12 @@ const LeaderboardListView = ({ users }: {users: UserProgress[];}) => {
           <PlayerCard
             displayName={selectedUser.display_name || "Unknown"}
             avatar={getAvatarById(selectedUser.avatar_url ?? null)}
-            totalPushUps={selectedUser.total_pushups}
-            yearlyGoal={selectedUser.yearly_goal}
-            currentStreak={selectedUser.streak ?? 0}
-            weeklyAverage={Math.round(selectedUser.avg_pushups ?? 0)}
-            yearProgress={selectedUser.progress_percent}
-            daysWithEntries={selectedUser.days_logged}
+            totalPushUps={(selectedUser.player_progress ?? selectedUser).total_pushups}
+            yearlyGoal={(selectedUser.player_progress ?? selectedUser).yearly_goal}
+            currentStreak={(selectedUser.player_progress ?? selectedUser).streak ?? 0}
+            weeklyAverage={Math.round((selectedUser.player_progress ?? selectedUser).avg_pushups ?? 0)}
+            yearProgress={(selectedUser.player_progress ?? selectedUser).progress_percent}
+            daysWithEntries={(selectedUser.player_progress ?? selectedUser).days_logged}
             onAvatarClick={
             authUser?.id === selectedUser.user_id ?
             () => {
@@ -117,7 +114,12 @@ const GroupPage = () => {
   const navigate = useNavigate();
   const { avatar } = useUserAvatar();
   const { user: authUser } = useAuth();
-  const [activeTab, setActiveTab] = useState("leaderboard");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { access: kettlebellAccess } = useKettlebellFlag();
+  const hasDisciplines = kettlebellAccess === "full";
+  const requestedMode = searchParams.get("discipline");
+  const mode: GroupMode = hasDisciplines ? GROUP_MODES.includes(requestedMode as GroupMode) ? requestedMode as GroupMode : "combined" : "pushups";
+  const setMode = (next: GroupMode) => setSearchParams(previous => { const params = new URLSearchParams(previous); params.set("discipline", next); return params; }, { replace: true });
   const [leaderboardPeriod, setLeaderboardPeriod] = useState<LeaderboardPeriod>("weekly");
   const [leaderboardView, setLeaderboardView] = useState<LeaderboardView>("podium");
   
@@ -128,6 +130,7 @@ const GroupPage = () => {
   const progressQuery = useGroupUserProgress();
   const profilesQuery = useGroupProfiles();
   const entriesQuery = useGroupEntries();
+  const kettlebellQuery = useGroupKettlebell(hasDisciplines);
 
   const isLoading =
     progressQuery.isLoading || profilesQuery.isLoading || entriesQuery.isLoading;
@@ -271,32 +274,39 @@ const GroupPage = () => {
   }, [users, activeUserIds, year]);
 
 
-  // Swipe handling
+  const training = useMemo(() => groupTraining(profilesQuery.data ?? [], allEntries, kettlebellQuery.data ?? [], mode, challengeToday(), year), [profilesQuery.data, entriesQuery.data, kettlebellQuery.data, mode, year]);
+  const trainingRows = useMemo(() => rankTraining(profilesQuery.data ?? [], allEntries, kettlebellQuery.data ?? [], mode, leaderboardPeriod, challengeToday(), year), [profilesQuery.data, entriesQuery.data, kettlebellQuery.data, mode, leaderboardPeriod, year]);
+  const displayedUsers: UserProgress[] = mode === "pushups" ? filteredUsers : trainingRows.map(row => {
+    const pushupUser = users.find(u => u.user_id === row.profile.id);
+    return { user_id: row.profile.id, display_name: row.profile.display_name, avatar_url: row.profile.avatar_url,
+      total_pushups: row.total, yearly_goal: row.yearlyTarget, progress_percent: row.percent, days_logged: row.days,
+      streak: row.streak, avg_pushups: row.average, unit: mode === "kettlebell" ? "min" : "PU",
+      split_line: mode === "combined" ? `${row.pushups.toLocaleString()} PU + ${row.minutes.toLocaleString()} min` : undefined,
+      has_kettlebell: row.minutes > 0,
+      hide_pushup_stats: mode === "kettlebell",
+      workouts_line: mode === "kettlebell" ? `${row.workouts} ${row.workouts === 1 ? "workout" : "workouts"}` : undefined,
+      goal_badge: mode === "kettlebell" ? `${Math.round(row.percent)}%` : undefined,
+      player_progress: { ...pushupUser, user_id: row.profile.id, display_name: row.profile.display_name, avatar_url: row.profile.avatar_url,
+        total_pushups: row.pushups, yearly_goal: row.profile.yearly_goal, progress_percent: pushupUser?.progress_percent ?? 0,
+        days_logged: row.pushupDays, avg_pushups: row.pushupDays ? row.pushups/row.pushupDays : 0 },
+    };
+  });
+  const inactiveKb = (profilesQuery.data ?? []).filter(p => !!p.display_name && !trainingRows.some(r => r.profile.id === p.id)).map(p => p.display_name);
+  const displayedStats = mode === "pushups" ? stats : { ...stats, totalPushups: training.total, avgPuPerDay: training.averagePerDay, avgProgress: training.averageProgress, onTrackCount: training.onTrack, totalMembers: training.memberCount };
+  const trainingPending = mode !== "pushups" && (kettlebellQuery.isLoading || profilesQuery.isLoading || entriesQuery.isLoading);
+  const trainingError = mode !== "pushups" && (kettlebellQuery.isError || profilesQuery.isError || entriesQuery.isError);
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
-    const el = e.currentTarget as HTMLElement;
-    el.dataset.touchStartX = touch.clientX.toString();
-    el.dataset.touchStartY = touch.clientY.toString();
-    // Store whether touch started inside a scrollable element
-    const target = e.target as HTMLElement;
-    el.dataset.touchInsideScrollable = target.closest("[data-horizontal-scroll]") ? "1" : "0";
+    e.currentTarget.setAttribute("data-touch-x", String(touch.clientX));
+    e.currentTarget.setAttribute("data-touch-y", String(touch.clientY));
+    e.currentTarget.setAttribute("data-touch-skip", (e.target as HTMLElement).closest("[data-horizontal-scroll]") ? "1" : "0");
   };
   const handleTouchEnd = (e: React.TouchEvent) => {
-    const touch = e.changedTouches[0];
-    const el = e.currentTarget as HTMLElement;
-    const startX = parseFloat(el.dataset.touchStartX || "0");
-    const startY = parseFloat(el.dataset.touchStartY || "0");
-    const diffX = touch.clientX - startX;
-    const diffY = touch.clientY - startY;
-    const isInsideScrollable = el.dataset.touchInsideScrollable === "1";
-    // Only switch tabs if swipe is predominantly horizontal (ratio > 2) and exceeds threshold
-    if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY) * 2 && !isInsideScrollable) {
-      if (diffX > 0 && activeTab === "stats") {
-        setActiveTab("leaderboard");
-      } else if (diffX < 0 && activeTab === "leaderboard") {
-        setActiveTab("stats");
-      }
-    }
+    if (!hasDisciplines) return;
+    const dx = e.changedTouches[0].clientX - Number(e.currentTarget.getAttribute("data-touch-x"));
+    const dy = e.changedTouches[0].clientY - Number(e.currentTarget.getAttribute("data-touch-y"));
+    const next = nextGroupMode(mode, dx, dy, e.currentTarget.getAttribute("data-touch-skip") === "1");
+    if (next !== mode) setMode(next);
   };
   if (isLoading) {
     return <div className="min-h-screen bg-background flex items-center justify-center pb-32">
@@ -357,6 +367,16 @@ const GroupPage = () => {
           <div>
             <div className="mt-0">
 
+              {hasDisciplines && <div role="tablist" aria-label="We Push discipline" className="relative grid grid-cols-3 rounded-xl border border-[#3B404F] p-1 mb-4">
+                <div className="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg border border-[#0ABAB5] bg-[#0ABAB5]/15 transition-transform duration-300" style={{ transform: `translateX(${GROUP_MODES.indexOf(mode)*100}%)` }} />
+                {GROUP_MODES.map(m => <button type="button" key={m} role="tab" aria-selected={mode===m} tabIndex={mode===m ? 0 : -1} onClick={()=>setMode(m)} onKeyDown={e=>{
+                  if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+                  e.preventDefault();
+                  const index = e.key === "Home" ? 0 : e.key === "End" ? 2 : (GROUP_MODES.indexOf(m) + (e.key === "ArrowRight" ? 1 : 2)) % 3;
+                  setMode(GROUP_MODES[index]);
+                  (e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[index])?.focus();
+                }} className={`relative z-10 min-w-0 whitespace-nowrap py-2 px-1 text-xs sm:text-sm font-normal ${mode===m ? "text-[#0ABAB5]" : "text-muted-foreground"}`}>{groupModeLabel(m)}</button>)}
+              </div>}
               {/* Period Toggle */}
               <div className="flex gap-1 rounded-full p-1 mb-5 px-[4px]">
                 {(["alltime", "weekly", "monthly"] as LeaderboardPeriod[]).map((period) =>
@@ -373,6 +393,7 @@ const GroupPage = () => {
                   </button>
               )}
               </div>
+              {trainingPending ? <p role="status" className="text-center text-muted-foreground p-6">Loading group training…</p> : trainingError ? <div role="alert" className="text-center p-6"><p className="text-muted-foreground">Group training could not be loaded.</p><Button variant="outline" className="mt-3" onClick={()=>{kettlebellQuery.refetch(); profilesQuery.refetch(); entriesQuery.refetch();}}>Retry group training</Button></div> : <>
               {/* View Toggle */}
               <div className="flex justify-center mb-3">
                 <button
@@ -388,18 +409,21 @@ const GroupPage = () => {
                 </button>
               </div>
 
-              {filteredUsers.length === 0 ?
+              <div data-testid="wepush-swipe" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} style={{ touchAction: "pan-y" }}>
+              {displayedUsers.length === 0 ?
             <div className="p-6 text-center">
                   <p className="text-muted-foreground">No data for this period yet.</p>
                 </div> :
             leaderboardView === "podium" ?
-            <LeaderboardPodium users={filteredUsers} /> :
+            <LeaderboardPodium key={mode} users={displayedUsers} /> :
 
-            <LeaderboardListView users={filteredUsers} />
+            <LeaderboardListView key={mode} users={displayedUsers} />
             }
 
+              {mode === "kettlebell" && inactiveKb.length > 0 && <p className="text-xs text-muted-foreground text-center py-3">Not training kettlebell yet: {inactiveKb.join(", ")}</p>}
+              </div>
               {/* Group Stats Row - attached to leaderboard */}
-              <div className="bg-card/40 rounded-b-2xl px-4 pt-[20px] animate-slide-up" style={{ animationDelay: "0.05s" }}>
+              {mode === "kettlebell" ? <div data-testid="group-stats" className="bg-card/40 rounded-b-2xl px-4"><div data-horizontal-scroll className="flex gap-6 overflow-x-auto py-6 border-t border-[#575F78] scrollbar-hide">{[["Total min",training.total],["Workouts",training.workouts],["Avg. min/week",training.averageMinutesPerWeek]].map(([label,value])=><div key={label} className="shrink-0 min-w-[80px]"><p className="text-xs text-muted-foreground">{label}</p><p className="text-xl font-black text-foreground">{value.toLocaleString()}</p></div>)}</div></div> : <div data-testid="group-stats" className="bg-card/40 rounded-b-2xl px-4 pt-[20px] animate-slide-up" style={{ animationDelay: "0.05s" }}>
                 <div className="flex gap-6 overflow-x-auto py-4 border-t border-[#575F78] pt-[24px] pb-[24px]" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
                   <div className="flex-shrink-0 flex items-start gap-2 pl-[4px] pr-[4px]" style={{ minWidth: "90px" }}>
                     <svg className="w-5 h-5 text-[#d291df]" viewBox="0 0 84 90" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -410,7 +434,7 @@ const GroupPage = () => {
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">Total PU</p>
                       <p className="text-xl font-black text-foreground">
-                        {stats.totalPushups.toLocaleString()}
+                        {displayedStats.totalPushups.toLocaleString()}
                         <span className="text-sm font-medium text-muted-foreground ml-1">​</span>
                       </p>
                     </div>
@@ -420,7 +444,7 @@ const GroupPage = () => {
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">Avg. PU/day</p>
                       <p className="text-xl font-black text-foreground">
-                        {stats.avgPuPerDay.toLocaleString()}
+                        {displayedStats.avgPuPerDay.toLocaleString()}
                         <span className="text-sm font-medium text-muted-foreground ml-1">​</span>
                       </p>
                     </div>
@@ -430,7 +454,7 @@ const GroupPage = () => {
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">Avg. prog.</p>
                       <p className="text-xl font-black text-foreground">
-                        {Math.round(stats.avgProgress)}
+                        {Math.round(displayedStats.avgProgress)}
                         <span className="text-sm font-medium text-muted-foreground ml-1">%</span>
                       </p>
                     </div>
@@ -440,14 +464,15 @@ const GroupPage = () => {
                     <div>
                       <p className="text-xs text-muted-foreground font-medium">On track</p>
                       <p className="text-xl font-black text-foreground">
-                        {stats.onTrackCount}
-                        <span className="text-sm font-medium text-muted-foreground ml-1">/ {stats.totalMembers}</span>
+                        {displayedStats.onTrackCount}
+                        <span className="text-sm font-medium text-muted-foreground ml-1">/ {displayedStats.totalMembers}</span>
                       </p>
                     </div>
                   </div>
                 </div>
               </div>
 
+              }
               {/* Group Stats Cards - Horizontal Scrollable Strip */}
               <div data-horizontal-scroll className="hidden flex gap-3 overflow-x-auto mt-6 mb-6 -mx-2 px-2 scrollbar-hide animate-slide-up" style={{ scrollbarWidth: "none", msOverflowStyle: "none", animationDelay: "0.1s" }}>
                 <div className="flex-shrink-0 bg-card/40 rounded-2xl p-5" style={{ minWidth: "140px" }}>
@@ -456,7 +481,7 @@ const GroupPage = () => {
                     <p className="text-sm text-muted-foreground font-medium">Most PU</p>
                   </div>
                   <p className="text-[1.625rem] font-black text-foreground">
-                    {stats.totalPushups.toLocaleString()}
+                    {displayedStats.totalPushups.toLocaleString()}
                     <span className="text-base font-medium text-muted-foreground ml-1">​</span>
                   </p>
                 </div>
@@ -467,7 +492,7 @@ const GroupPage = () => {
                     <p className="text-sm text-muted-foreground font-medium">Avg. /d</p>
                   </div>
                   <p className="text-[1.625rem] font-black text-foreground">
-                    {stats.avgPuPerDay.toLocaleString()}
+                    {displayedStats.avgPuPerDay.toLocaleString()}
                     <span className="text-base font-medium text-muted-foreground ml-1">​</span>
                   </p>
                 </div>
@@ -478,7 +503,7 @@ const GroupPage = () => {
                     <p className="text-sm text-muted-foreground font-medium">Avg. Prog. (yr)</p>
                   </div>
                   <p className="text-[1.625rem] font-black text-foreground">
-                    {Math.round(stats.avgProgress)}
+                    {Math.round(displayedStats.avgProgress)}
                     <span className="text-base font-medium text-muted-foreground ml-1">%</span>
                   </p>
                 </div>
@@ -489,8 +514,8 @@ const GroupPage = () => {
                     <p className="text-sm text-muted-foreground font-medium">On track</p>
                   </div>
                   <p className="text-[1.625rem] font-black text-foreground">
-                    {stats.onTrackCount}
-                    <span className="text-base font-medium text-muted-foreground ml-1">/ {stats.totalMembers}</span>
+                    {displayedStats.onTrackCount}
+                    <span className="text-base font-medium text-muted-foreground ml-1">/ {displayedStats.totalMembers}</span>
                   </p>
                 </div>
               </div>
@@ -498,6 +523,7 @@ const GroupPage = () => {
               {/* Daily Group Overview */}
               <div className="mb-3 mt-3 animate-slide-up">
                 <DailyGroupOverview
+                  training={mode === "pushups" ? undefined : training}
                   selectedDate={groupSelectedDate}
                   onSelectedDateChange={setGroupSelectedDate}
                 />
@@ -510,6 +536,7 @@ const GroupPage = () => {
               animationDelay: "0.1s"
             }}>
                 <WeeklyGroupOverview
+                  training={mode === "pushups" ? undefined : training}
                   selectedDate={groupSelectedDate}
                   onSelectedDateChange={setGroupSelectedDate}
                 />
@@ -517,13 +544,16 @@ const GroupPage = () => {
 
               {/* Goal Card */}
               <GroupMountainGoalCard
-                totalPushUps={stats.totalPushups}
-                groupGoal={activeUserCount * 82 * 365}
-                progressPercent={stats.avgProgress}
-                allEntries={allEntries}
+                totalPushUps={displayedStats.totalPushups}
+                groupGoal={mode === "pushups" ? activeUserCount * 82 * 365 : training.yearlyTarget}
+                progressPercent={displayedStats.avgProgress}
+                allEntries={mode === "pushups" ? allEntries : training.entries}
                 year={year}
-                memberCount={activeUserCount}
+                memberCount={mode === "pushups" ? activeUserCount : training.memberCount}
+                unit={mode === "kettlebell" ? "min" : "PU"}
+                compact={mode !== "pushups"}
               />
+              </>}
             </div>
 
             {/* Call to Action */}
