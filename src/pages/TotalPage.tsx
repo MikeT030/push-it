@@ -209,7 +209,7 @@ const TotalPage = () => {
         {/* Date + Mini Games */}
         <header className="animate-fade-in">
           <div className="relative flex items-center justify-center">
-            <h2 className="text-foreground text-xl font-medium text-center">
+            <h2 className="text-foreground text-2xl font-bold text-center">
               {format(new Date(), "EEEE, d. MMMM")}
             </h2>
             <button
