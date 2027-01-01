@@ -246,13 +246,13 @@ const TotalPage = () => {
 
         {/* Date + Mini Games */}
         <header className="animate-fade-in">
-          <div className="flex items-center justify-between">
-            <h2 className="text-foreground text-xl font-medium">
+          <div className="relative flex items-center justify-center">
+            <h2 className="text-foreground text-xl font-medium text-center">
               {format(new Date(), "EEEE, d. MMMM")}
             </h2>
             <button
               onClick={() => setActiveGame("select")}
-              className="p-1.5 rounded-full hover:bg-muted/50 transition-colors"
+              className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-muted/50 transition-colors"
               aria-label="Open mini game"
             >
               <img src={controllerIcon} alt="Game" className="icon-on-surface w-6 h-6" />
