@@ -128,6 +128,22 @@ export type Database = {
         }
         Relationships: []
       }
+      demo_network_claims: {
+        Row: {
+          claimed_at: string
+          network_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          network_hash: string
+        }
+        Update: {
+          claimed_at?: string
+          network_hash?: string
+        }
+        Relationships: []
+      }
       feature_flags: {
         Row: {
           key: string
@@ -442,6 +458,7 @@ export type Database = {
         Returns: undefined
       }
       can_use_kettlebell: { Args: Record<PropertyKey, never>; Returns: boolean }
+      claim_demo_network: { Args: { _network_hash: string }; Returns: boolean }
       complete_goal_and_set_next: {
         Args: { _next_goal: number; _reached_goal: number }
         Returns: undefined

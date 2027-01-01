@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { requestDemoAccount } from "@/lib/demoAccount";
 import { z } from "zod";
 
 const emailSchema = z.string().email("Invalid email address");
@@ -152,18 +152,16 @@ const AuthPage = () => {
   const handleTryDemo = async () => {
     setIsSubmitting(true);
     try {
-      const { data, error } = await supabase.functions.invoke("create-demo-account", { body: {} });
-      if (error || !data?.email || !data?.password) {
-        toast.error(data?.error ?? "Could not start demo. Please try again.");
-        return;
-      }
-      const { error: signInErr } = await signIn(data.email, data.password);
+      const demo = await requestDemoAccount();
+      const { error: signInErr } = await signIn(demo.email, demo.password);
       if (signInErr) {
         toast.error(signInErr.message);
         return;
       }
       toast.success("Demo account ready — expires in 5 days.");
       navigate("/");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not start demo. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
