@@ -541,7 +541,7 @@
 
 
 
-/* Round discipline switcher — scoped to We Push only. */
+/* Round discipline switchers — shared by We Push and You Push. */
 .wepush-discipline-button {
   color: hsl(var(--muted-foreground));
 }
@@ -553,12 +553,12 @@
 .wepush-discipline-label {
   transition: color 200ms ease-out;
 }
-.wepush-discipline-button[aria-pressed="true"] .wepush-discipline-circle {
+.wepush-discipline-button:is([aria-pressed="true"], [aria-selected="true"]) .wepush-discipline-circle {
   background-color: #0ABAB5;
   border-color: #0ABAB5;
   color: #062E2C;
 }
-.wepush-discipline-button[aria-pressed="true"] .wepush-discipline-label {
+.wepush-discipline-button:is([aria-pressed="true"], [aria-selected="true"]) .wepush-discipline-label {
   color: var(--wepush-discipline-active-label, #5ED3CF);
   font-weight: 500;
 }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isTabSwipe } from "@/lib/kettlebellFlag";
+import { MuscleIcon } from "@/components/BottomNav";
+import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 import type { Discipline } from "@/lib/kettlebell";
 
 /** True when the touch began in something that scrolls sideways itself (week chips, calendar strip) or an input. */
@@ -14,22 +16,28 @@ const startsInScroller = (target: HTMLElement, zone: Element) => {
   return false;
 };
 
-/** The Push-ups | Kettlebell switch on its own, also used by the "What's new" teaser preview. */
+const DISCIPLINES: { id: Discipline; label: string }[] = [
+  { id: "pushups", label: "Push-ups" },
+  { id: "kettlebell", label: "Kettlebell" },
+];
+
+/** The round Push-ups | Kettlebell switch, also used by the "What's new" teaser preview. */
 export const DisciplineTabBar = ({ active, onSelect }: { active: Discipline; onSelect: (d: Discipline) => void }) => (
-  <div role="tablist" aria-label="Discipline" className="relative grid grid-cols-2 rounded-xl border border-[#3B404F] p-1 animate-fade-in">
-      <div
-        className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg border border-[#0ABAB5] bg-[#0ABAB5]/15 transition-transform duration-300"
-        style={{ transform: `translateX(${active === "pushups" ? 0 : 100}%)` }}
-      />
-      {(["pushups", "kettlebell"] as Discipline[]).map((d) => (
-        <button
-          key={d} role="tab" aria-selected={active === d} onClick={() => onSelect(d)}
-          className={`relative z-10 py-2 text-sm font-semibold transition-colors ${active === d ? "text-[#0ABAB5]" : "text-muted-foreground"}`}
-        >
-          {d === "pushups" ? "Push-ups" : "Kettlebell"}
-        </button>
-      ))}
-    </div>
+  <div role="tablist" aria-label="Discipline" className="wepush-discipline-switcher flex justify-center gap-[14px] animate-fade-in">
+    {DISCIPLINES.map(({ id, label }) => (
+      <button
+        key={id} type="button" role="tab" aria-label={label} aria-selected={active === id} onClick={() => onSelect(id)}
+        className="wepush-discipline-button flex flex-col items-center gap-1.5 min-w-[58px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <span aria-hidden="true" className="wepush-discipline-circle flex h-11 w-11 items-center justify-center rounded-full border">
+          {id === "pushups"
+            ? <MuscleIcon className="h-5 w-5" fill="currentColor" />
+            : <span className="h-5 w-5" style={{ backgroundColor: "currentColor", mask: `url(${kettleBellAsset.url}) center / contain no-repeat`, WebkitMask: `url(${kettleBellAsset.url}) center / contain no-repeat` }} />}
+        </span>
+        <span className="wepush-discipline-label text-[11px] leading-[14px] whitespace-nowrap">{label}</span>
+      </button>
+    ))}
+  </div>
 );
 
 /**
