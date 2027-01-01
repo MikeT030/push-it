@@ -52,7 +52,7 @@ const WelcomeRecalibratePage = () => {
   });
 
   return <>
-  {/* Keep the push-up choice mounted so Back retains custom and EOY inputs. */}
+  {/* Keep the push-up choice mounted so Back retains the custom daily input. */}
   <div hidden={goal !== null}>
   <WelcomeShell
     headline={
@@ -67,7 +67,6 @@ const WelcomeRecalibratePage = () => {
     successToast="Goal recalibrated. Keep pushing!"
     contentOffsetY={-12}
     showCloseButton
-    showEoyInput
     confirmLabel="Next"
     backButtonClassName="h-12"
     onGoalSelected={setGoal}
