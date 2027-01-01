@@ -180,7 +180,7 @@ const ProfilePage = () => {
         }}
       />
 
-      <div className="relative max-w-lg mx-auto px-6 space-y-6 py-[32px]">
+      <div className="relative max-w-lg mx-auto px-6 space-y-[20px] py-[32px]">
         {/* Demo Banner + Header */}
         <div className="flex flex-col gap-[10px]">
           <DemoBanner />
@@ -218,7 +218,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Section Label */}
-        <h2 className="text-foreground mb-6 text-xl font-medium animate-fade-in" style={{ animationDelay: "0.05s" }}>
+        <h2 className="text-foreground mb-[20px] text-2xl font-bold animate-fade-in" style={{ animationDelay: "0.05s" }}>
           Profile
         </h2>
 
