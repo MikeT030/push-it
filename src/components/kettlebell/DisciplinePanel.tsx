@@ -294,9 +294,15 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
         {isKb && <p className="text-xs text-muted-foreground text-center mb-1">{ctx.workouts} workouts per week = <span className="font-bold text-foreground">{fmt(kbT.yearly)} min</span> = <span className="font-bold text-foreground">{formatHours(kbT.yearly)}</span> this year</p>}
         <p className="text-sm text-muted-foreground text-center">Day {dayOfYear} of {daysInYear}</p>
         <div className="mt-4 rounded-xl ring-1 ring-white/5 p-3 mx-[10px] space-y-1 text-sm text-muted-foreground">
-          <p><span className="font-semibold text-slate-50">{fmt(Math.abs(total - expected))}</span> {unit} {below ? "below" : "above"} target</p>
-          <p>{goalDate ? <>Hitting {fmt(yearlyGoal)} on <span className="font-semibold text-foreground">{format(goalDate, "MMMM d, yyyy")}</span></> : `Start logging ${unit} to see your goal date`}</p>
-          {showCombined && <p>Combined: <span className="font-bold text-foreground">{fmt(combinedYear)} PU</span></p>}
+          {isKb ? (
+            <p>{goalDate ? <>Hitting {fmt(projectedWorkoutCount(yearlyGoal, kbT.daily))} workouts on <span className="font-semibold text-foreground">{format(goalDate, "MMMM d, yyyy")}</span></> : "Start logging workouts to see your goal date"}</p>
+          ) : (
+            <>
+              <p><span className="font-semibold text-slate-50">{fmt(Math.abs(total - expected))}</span> {unit} {below ? "below" : "above"} target</p>
+              <p>{goalDate ? <>Hitting {fmt(yearlyGoal)} on <span className="font-semibold text-foreground">{format(goalDate, "MMMM d, yyyy")}</span></> : `Start logging ${unit} to see your goal date`}</p>
+              {showCombined && <p>Combined: <span className="font-bold text-foreground">{fmt(combinedYear)} PU</span></p>}
+            </>
+          )}
         </div>
       </div>
     </div>
