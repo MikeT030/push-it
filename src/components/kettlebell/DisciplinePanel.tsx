@@ -1,9 +1,11 @@
 import WorkoutMarker from "./WorkoutMarker";
-import { countWorkouts, remainingWorkouts, workoutLabel, workoutProgress } from "@/lib/workouts";
+import { countWorkouts, projectWorkoutGoalDate, remainingWorkouts, workoutLabel, workoutPaceStatus, workoutProgress } from "@/lib/workouts";
 import { projectedWorkoutCount } from "@/lib/yearlyTrainingSetup";
 import { useState } from "react";
 import { addDays, differenceInDays, endOfWeek, format, isSameDay, startOfWeek, startOfYear, subDays } from "date-fns";
 import { Minus, TrendingUp, ChevronDown, ChevronRight } from "lucide-react";
+import rocketAsset from "@/assets/rocket.svg.asset.json";
+import megaphoneAsset from "@/assets/megaphone.svg.asset.json";
 import ProgressRing from "@/components/ProgressRing";
 import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
 import { DemoVerticalTierBar } from "@/components/admin/disciplines/DemoTierBar";
@@ -140,6 +142,10 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
   const goalDate = projectGoalDate(total, yearlyGoal, perDay, today);
   const expected = Math.round(spanDays * (yearlyGoal / daysInYear));
   const below = total < expected;
+  const yearWorkouts = countWorkouts(workoutEntries, `${year}-01-01`, `${year}-12-31`);
+  const yearGoalWorkouts = isKb ? projectedWorkoutCount(yearlyGoal, kbT.daily) : 0;
+  const kbGoalDate = isKb ? projectWorkoutGoalDate(yearWorkouts, yearGoalWorkouts, ctx.workouts, today) : null;
+  const kbPace = isKb ? workoutPaceStatus(yearWorkouts, yearGoalWorkouts, dayOfYear, daysInYear) : null;
 
   const combinedToday = toPU(ctx.pushups[dayKey(today)] ?? 0, ctx.kettlebell[dayKey(today)] ?? 0, ctx.factor);
   const combinedWeek = toPU(sumRange(ctx.pushups, weekStart, weekEnd), sumRange(ctx.kettlebell, weekStart, weekEnd), ctx.factor);
@@ -293,9 +299,51 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
         })()}
         {isKb && <p className="text-xs text-muted-foreground text-center mb-1">{ctx.workouts} workouts per week = <span className="font-bold text-foreground">{fmt(kbT.yearly)} min</span> = <span className="font-bold text-foreground">{formatHours(kbT.yearly)}</span> this year</p>}
         <p className="text-sm text-muted-foreground text-center">Day {dayOfYear} of {daysInYear}</p>
-        <div className="mt-4 rounded-xl ring-1 ring-white/5 p-3 mx-[10px] space-y-1 text-sm text-muted-foreground">
+        <div className={isKb ? "mt-4 rounded-xl shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] ring-1 ring-white/5 p-3 space-y-2 pt-[20px] pb-[20px] mx-[10px]" : "mt-4 rounded-xl ring-1 ring-white/5 p-3 mx-[10px] space-y-1 text-sm text-muted-foreground"}>
           {isKb ? (
-            <p>{goalDate ? <>Hitting {fmt(projectedWorkoutCount(yearlyGoal, kbT.daily))} workouts on <span className="font-semibold text-foreground">{format(goalDate, "MMMM d, yyyy")}</span></> : "Start logging workouts to see your goal date"}</p>
+            <>
+              {kbPace && (
+                <p className="text-sm font-medium text-left text-muted-foreground flex items-center gap-1.5">
+                  <span
+                    className="inline-block w-4 h-4 flex-shrink-0"
+                    style={{
+                      backgroundColor: "#00C3FF",
+                      WebkitMaskImage: `url(${kbPace.status === "behind" ? megaphoneAsset.url : rocketAsset.url})`,
+                      maskImage: `url(${kbPace.status === "behind" ? megaphoneAsset.url : rocketAsset.url})`,
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                    }}
+                  />
+                  {kbPace.status === "on" ? (
+                    <span>
+                      <span className="font-semibold text-foreground">±0</span> workouts on Target {ctx.workouts}/wk
+                    </span>
+                  ) : (
+                    <span>
+                      <span className="font-semibold text-foreground">{fmt(kbPace.diff)}</span>{" "}
+                      {kbPace.diff === 1 ? "workout" : "workouts"} {kbPace.status === "ahead" ? "above" : "below"} Target {ctx.workouts}/wk
+                    </span>
+                  )}
+                </p>
+              )}
+              <p className="text-sm text-muted-foreground text-left flex items-center gap-1.5">
+                {kbGoalDate ? (
+                  <>
+                    <MultiColorTargetIcon className="w-4 h-4 flex-shrink-0" />
+                    <span>
+                      Hitting {fmt(yearGoalWorkouts)} workouts on{" "}
+                      <span className="font-semibold text-foreground">{format(kbGoalDate, "MMMM d, yyyy")}</span>
+                    </span>
+                  </>
+                ) : (
+                  "Start logging workouts to see your goal date"
+                )}
+              </p>
+            </>
           ) : (
             <>
               <p><span className="font-semibold text-slate-50">{fmt(Math.abs(total - expected))}</span> {unit} {below ? "below" : "above"} target</p>
