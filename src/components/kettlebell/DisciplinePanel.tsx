@@ -263,7 +263,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           <h3 className="text-lg font-semibold">Yearly</h3>
           {isKb && (
             <div className="flex rounded-lg border border-[#3B404F] p-0.5 text-xs" role="group" aria-label="Period">
-              {(["day", "week", "year"] as const).map((p) => (
+              {(["week", "year"] as const).map((p) => (
                 <button key={p} onClick={() => setPeriod(p)} aria-pressed={period === p}
                   className={`px-2 py-1 rounded-md capitalize ${period === p ? "bg-[#0ABAB5]/15 text-[#0ABAB5]" : "text-muted-foreground"}`}>{p}</button>
               ))}
