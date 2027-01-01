@@ -14,9 +14,11 @@ Checked on the live data, Jan 2, 2027 (Berlin):
 
 Nothing blocks the new limits. I will run the same check again just before applying them.
 
-## One thing to know: the daily limit is already 1,000
+## Decisions at approval
 
-The database already refuses more than **1,000** push-ups per day, and the app stops at 1,000 too. I will add the 0–2000 rule you asked for **and keep the stricter 1,000 rule**, so the real limit stays 1,000. If you meant to raise it to 2,000, tell me; that would be a feature change.
+- No extra 0–2000 rule; the existing 1,000 per day limit stays the only one.
+- A rollback for the previous read rules is prepared and shown, not run.
+- Group totals are reported before and after.
 
 ## 1. Real and demo accounts separated in the database
 
@@ -32,7 +34,7 @@ One effect: in the avatar picker, demo users will no longer see avatars taken by
 
 ## 2. Data limits
 
-- Push-up count: 0–2000, next to the existing 1,000 limit.
+- Push-up count: unchanged, 0–1,000.
 - Push-up and kettlebell dates: no later than tomorrow in Berlin time.
 
 ## 3. Demo deletion
@@ -47,7 +49,7 @@ Deletion is allowed only when the profile is marked as a demo account. The marke
 ## How I will check it
 
 1. Create one temporary demo account. Signed in as it, confirm that it reads only demo rows in all four tables, both group views and the past-year standings.
-2. With it, confirm that 2,001 push-ups and a date after tomorrow are refused, and that a normal entry for today is saved.
+2. With it, confirm that 1,001 push-ups and a date after tomorrow are refused, and that a normal entry for today is saved.
 3. Confirm that an admin still sees both groups, and compare group totals before and after.
 4. Check the real-member view with a read-only simulation, without signing in as anyone.
 5. Delete the temporary account through the updated deletion. Your existing accounts are not touched.
@@ -57,7 +59,7 @@ Deletion is allowed only when the profile is marked as a demo account. The marke
 - One migration:
   - `public.same_cohort_user_ids()`: `STABLE SECURITY DEFINER`, fixed `search_path`, returns ids whose `is_test` equals the caller's. Execute is granted to `authenticated` and `service_role` only. It is a set-returning form of the suggested `same_cohort(target_user_id)`, so it runs once per query instead of once per row, and it avoids recursive RLS on `profiles`.
   - Replaces the four SELECT policies with: own row OR admin (`has_role`) OR `user_id IN (SELECT same_cohort_user_ids())`. On `kettlebell_entries` this is combined with `can_use_kettlebell()`.
-  - `CHECK (count BETWEEN 0 AND 2000)` on `push_up_entries`; `count_bounds` (0–1000) is kept.
+  - `count_bounds` (0–1000) on `push_up_entries` is unchanged.
   - One `BEFORE INSERT OR UPDATE OF date` trigger function for both entry tables. A trigger is used because a CHECK must not depend on the current time.
 - `user_progress` and `group_kettlebell_daily` are `security_invoker` views, and `past_year_group_standings` is a `SECURITY INVOKER` function, so none needs a rewrite.
 - `supabase/functions/delete-demo-account/index.ts`: remove the `user_metadata` check, then deploy.

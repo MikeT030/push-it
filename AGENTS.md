@@ -17,3 +17,5 @@
 - Keep insight cards in `src/components/insights/InsightCards.tsx` rendering a result of `computeInsights(entries, userId, range?)` from `src/lib/insights.ts`; a screen picks the date range (Insights: none, Past Challenges: the challenge period) and never copies card code, so the two layers cannot drift.
 
 - Keep live We Push projections in `src/lib/wePush.ts`, gated group minutes in `useGroupKettlebell`, and group bars in `src/components/group/`; preserve the push-ups path and admin sandbox, so live rankings never read demo state or rewrite workouts.
+- Grant shared reads of user rows in RLS only through own row OR admin OR `same_cohort_user_ids()`, never `USING (true)`, so real and demo accounts stay separated on the server.
+- Run tests with `bun run test` (Bun's built-in runner over `src`), so no extra test dependency is needed.

@@ -484,6 +484,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      same_cohort_user_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       start_year_with_goal: { Args: { _goal: number }; Returns: undefined }
       start_year_with_training: {
         Args: { _goal: number; _kb_level?: string; _kb_workouts?: number }

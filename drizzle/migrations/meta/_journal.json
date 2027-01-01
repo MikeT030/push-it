@@ -120,6 +120,13 @@
       "when": 1798845470887,
       "tag": "0016_email_exists_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798846853670,
+      "tag": "0017_isolate_cohort_reads_and_limit_entry_dates",
+      "breakpoints": true
     }
   ]
 }

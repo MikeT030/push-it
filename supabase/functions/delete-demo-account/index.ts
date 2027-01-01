@@ -50,8 +50,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Safety: only allow deleting demo accounts (profile flagged is_test,
-    // or the auth user carries the demo marker in its metadata).
+    // Safety: only accounts whose profile is flagged is_test may be deleted.
+    // Sign-in metadata is user-editable, so it never counts.
     const { data: prof, error: pErr } = await admin
       .from('profiles').select('is_test').eq('id', user_id).maybeSingle();
     if (pErr) {
@@ -61,8 +61,6 @@ Deno.serve(async (req) => {
     }
 
     const { data: authUser } = await admin.auth.admin.getUserById(user_id);
-    const meta = (authUser?.user?.user_metadata ?? {}) as Record<string, unknown>;
-    const metaIsDemo = meta.is_test === true || meta.is_demo === true;
 
     // Already gone from auth: just clean up any leftover profile row.
     if (!authUser?.user) {
@@ -72,7 +70,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!prof?.is_test && !metaIsDemo) {
+    if (prof?.is_test !== true) {
       return new Response(JSON.stringify({ error: 'Not a demo account' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
