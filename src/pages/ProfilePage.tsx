@@ -22,6 +22,11 @@ import InsightsCard from "@/components/InsightsCard";
 import PastChallengesPanel from "@/components/PastChallengesPanel";
 import ProfileThemePicker from "@/components/ProfileThemePicker";
 import DemoBanner from "@/components/DemoBanner";
+import BrickBreakerGame from "@/components/BrickBreakerGame";
+import MiniGameSelectorLayer from "@/components/MiniGameSelectorLayer";
+import SpaceShooterGame from "@/components/SpaceShooterGame";
+import controllerIcon from "@/assets/controller.svg";
+import { createPortal } from "react-dom";
 const ProfilePage = () => {
   const {
     yearlyGoal,
@@ -43,6 +48,7 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const { isAdmin } = useIsAdmin();
   const [playerCardOpen, setPlayerCardOpen] = useState(false);
+  const [activeGame, setActiveGame] = useState<"select" | "brickbreaker" | "spaceshooter" | null>(null);
   const [shareEnabled, setShareEnabled] = useState(() => {
     try {
       const raw = localStorage.getItem("share-button-enabled");
@@ -213,6 +219,14 @@ const ProfilePage = () => {
                   </button>
                 }
               />
+              <button
+                type="button"
+                onClick={() => setActiveGame("select")}
+                className="header-action-circle w-11 h-11 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+                aria-label="Open mini game"
+              >
+                <img src={controllerIcon} alt="" className="icon-on-surface w-5 h-5" />
+              </button>
             </div>
           </div>
         </div>
@@ -375,6 +389,22 @@ const ProfilePage = () => {
           Push-it v1.0.0
         </p>
       </div>
+
+      <BrickBreakerGame isOpen={activeGame === "brickbreaker"} onClose={() => setActiveGame(null)} />
+
+      <MiniGameSelectorLayer
+        isOpen={activeGame === "select"}
+        onClose={() => setActiveGame(null)}
+        onSelectBrickBreaker={() => setActiveGame("brickbreaker")}
+        onSelectSpaceShooter={() => setActiveGame("spaceshooter")}
+      />
+
+      {activeGame === "spaceshooter" && createPortal(
+        <div className="fixed inset-0 z-[9999]">
+          <SpaceShooterGame onBack={() => setActiveGame(null)} />
+        </div>,
+        document.body
+      )}
     </div>;
 
 };
