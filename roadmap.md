@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Update only kettlebell goal option wording in Welcome, Recalibrate and Admin Demo Welcome; 96 tests pass, live options show 100/150/150, custom demo conversion and unchanged selection checked without writes in all three themes on phone and desktop.
+
 - [x] Add yearly Group and result cards with total push-ups, daily averages and final standings to both Past Challenges surfaces; 94 tests pass, live 2026 totals / eight standings verified, all three 375px themes and desktop checked, empty/error/retry states checked; read-only cohort-scoped calculation preserves workouts and archives.
 
 - [x] Fresh yearly group totals and rankings in Berlin time; all 1,478 original entries / 221,139 PU and snapshots preserved, 2026 archives cover every participant, 91 tests pass, live temporary-account first-entry / lifecycle / failure / period / player-card / archive checks and retained-page UTC-device rollover pass.

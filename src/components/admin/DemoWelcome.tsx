@@ -7,6 +7,7 @@ import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { projectedWorkoutCount } from "@/lib/yearlyTrainingSetup";
 import {
   DEMO_PUSHUP_TIERS,
   KB_MIN_PER_WEEK,
@@ -103,10 +104,10 @@ const DemoWelcome = () => {
     setKbGoal(null);
   };
 
-  const projection = (minutes: number) => (
+  const projection = (minutes: number, minutesPerWorkout = 18) => (
     <span className="text-right shrink-0">
       <span className="block text-xs text-muted-foreground whitespace-nowrap">
-        ≈ <span className="font-bold text-white">{kbMinutesByYearEnd(minutes, daysRemaining).toLocaleString()}</span> min by Dec 31
+        ≈ <span className="font-bold text-white">{projectedWorkoutCount(kbMinutesByYearEnd(minutes, daysRemaining), minutesPerWorkout).toLocaleString()}</span> workouts<br />by Dec 31
       </span>
       <span className="block text-[11px] text-muted-foreground/70 whitespace-nowrap mt-0.5">
         ≈ <span className="font-bold">{kbHoursPerYear(minutes).toLocaleString()}</span> h / year
@@ -219,18 +220,20 @@ const DemoWelcome = () => {
             daysRemaining={daysRemaining}
           />
           <div className="space-y-3">
-            {KB_WEEKLY_OPTIONS.map(({ minutes, hint }) => {
+            {KB_WEEKLY_OPTIONS.map(({ minutes }) => {
+              const minutesPerWorkout = minutes === 72 ? 24 : 18;
+              const workouts = minutes / minutesPerWorkout;
               const isActive = kbSelected === minutes;
               return (
                 <button key={minutes} type="button" onClick={() => setKbSelected(minutes)} aria-pressed={isActive} className={cardClass(isActive)}>
                   <div className="flex items-center justify-between gap-3">
                     <span>
                       <span className={cn("block text-lg whitespace-nowrap", isActive ? "text-[#0ABAB5]" : "text-white")}>
-                        <span className="font-bold">{minutes}</span> min / week
+                        <span className="font-bold">{workouts}</span> {workouts === 1 ? "workout" : "workouts"} × {minutesPerWorkout} min
                       </span>
-                      <span className="block text-xs text-muted-foreground mt-0.5">{hint}</span>
+                      <span className="block text-xs text-muted-foreground mt-0.5">{minutes} min / week</span>
                     </span>
-                    {projection(minutes)}
+                    {projection(minutes, minutesPerWorkout)}
                   </div>
                 </button>
               );

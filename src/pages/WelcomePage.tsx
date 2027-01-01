@@ -8,7 +8,7 @@ import { useGoalSetThisYear } from "@/hooks/useGoalSetThisYear";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
 import { useKettlebellFlag } from "@/hooks/useKettlebellFlag";
 import { supabase } from "@/integrations/supabase/client";
-import { trainingOptionTargets, trainingSetupArgs, YEARLY_KB_OPTIONS } from "@/lib/yearlyTrainingSetup";
+import { projectedWorkoutCount, trainingOptionTargets, trainingSetupArgs, YEARLY_KB_OPTIONS } from "@/lib/yearlyTrainingSetup";
 import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 import { toast } from "sonner";
 
@@ -62,8 +62,8 @@ const WelcomePage = () => {
         const targets = trainingOptionTargets(option);
         return <button key={option.label} type="button" disabled={save.isPending} aria-pressed={selected === index} onClick={() => setSelected(index)} className={`w-full rounded-2xl p-4 text-left border transition-colors ${selected === index ? "border-primary bg-primary/10" : "border-border bg-card/40"}`}>
           <div className="flex justify-between items-center gap-3">
-            <div><p className="text-lg text-foreground"><span className="font-bold">{targets.weekly}</span> min / week</p><p className="text-xs text-muted-foreground mt-1">{option.label}</p></div>
-            <p className="text-xs text-muted-foreground text-right"><span className="font-bold">{targets.yearly.toLocaleString()} min</span><br />yearly target</p>
+            <div><p className="text-lg text-foreground"><span className="font-bold">{option.workouts}</span> workouts × {targets.daily} min</p><p className="text-xs text-muted-foreground mt-1">{targets.weekly} min / week</p></div>
+            <p className="text-xs text-muted-foreground text-right">≈ <span className="font-bold text-foreground">{projectedWorkoutCount(targets.yearly, targets.daily).toLocaleString()}</span> workouts<br />by Dec 31</p>
           </div>
         </button>;
       })}</div> : <p className="text-sm text-muted-foreground text-center">Kettlebell training isn't available for this account yet. You can continue with push-ups.</p>}

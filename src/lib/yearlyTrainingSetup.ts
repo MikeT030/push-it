@@ -14,3 +14,7 @@ export const trainingSetupArgs = (goal: number, option: typeof YEARLY_KB_OPTIONS
 });
 
 export const trainingOptionTargets = (option: typeof YEARLY_KB_OPTIONS[number]) => kbTargets(option.level, option.workouts);
+
+/** Display only: convert an existing minute target without changing the training model. */
+export const projectedWorkoutCount = (yearlyMinutes: number, minutesPerWorkout: number) =>
+  Math.round(yearlyMinutes / minutesPerWorkout);
