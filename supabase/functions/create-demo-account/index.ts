@@ -1,9 +1,15 @@
-// Admin-only: creates a throwaway demo account and returns its credentials.
+// Creates a throwaway demo account and returns its credentials.
+// Signed-in admins create without limits. Anonymous visitors (the sign-in screen's
+// "Try the demo" link) are allowed only while fewer than MAX_ACTIVE_DEMO_ACCOUNTS
+// demo accounts are still unexpired, so the public link cannot be farmed.
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+
+const DEMO_TTL_DAYS = 5;
+const MAX_ACTIVE_DEMO_ACCOUNTS = 25;
 
 const randomSuffix = (n: number) => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -26,6 +32,25 @@ const json = (body: unknown, status: number) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
+// Demo accounts older than the TTL are already flagged "expired" in the admin card,
+// so they do not count against the public pool.
+const countActiveDemoAccounts = async (supabaseUrl: string, serviceKey: string) => {
+  const cutoff = new Date(Date.now() - DEMO_TTL_DAYS * 86_400_000).toISOString();
+  const res = await fetch(
+    `${supabaseUrl}/rest/v1/profiles?select=id&is_test=eq.true&created_at=gt.${encodeURIComponent(cutoff)}`,
+    {
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        Accept: 'application/json',
+      },
+    },
+  );
+  if (!res.ok) throw new Error(`demo count failed: ${res.status}`);
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows.length : 0;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -34,25 +59,37 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 
-    // The caller must be a signed-in admin before anything is created.
+    // A token that resolves to a real user must belong to an admin; anything else
+    // (no token, or the anon key the client sends when signed out) is treated as
+    // a public visitor and goes through the cap below.
+    let isAdmin = false;
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader?.startsWith('Bearer ')) return json({ error: 'Unauthorized' }, 401);
-    const callerRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: { apikey: serviceKey, Authorization: authHeader },
-    });
-    const caller = callerRes.ok ? await callerRes.json() : null;
-    if (!caller?.id) return json({ error: 'Unauthorized' }, 401);
+    if (authHeader?.startsWith('Bearer ')) {
+      const callerRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+        headers: { apikey: serviceKey, Authorization: authHeader },
+      });
+      const caller = callerRes.ok ? await callerRes.json() : null;
+      if (caller?.id) {
+        const roleRes = await fetch(`${supabaseUrl}/rest/v1/rpc/has_role`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ _user_id: caller.id, _role: 'admin' }),
+        });
+        if (!roleRes.ok || (await roleRes.json()) !== true) return json({ error: 'Forbidden' }, 403);
+        isAdmin = true;
+      }
+    }
 
-    const roleRes = await fetch(`${supabaseUrl}/rest/v1/rpc/has_role`, {
-      method: 'POST',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ _user_id: caller.id, _role: 'admin' }),
-    });
-    if (!roleRes.ok || (await roleRes.json()) !== true) return json({ error: 'Forbidden' }, 403);
+    if (!isAdmin) {
+      const active = await countActiveDemoAccounts(supabaseUrl, serviceKey);
+      if (active >= MAX_ACTIVE_DEMO_ACCOUNTS) {
+        return json({ error: 'The demo is fully booked right now. Please try again later.' }, 429);
+      }
+    }
 
     const suffix = randomSuffix(6).toLowerCase();
     const email = `demo+${suffix}@pushit.demo`;

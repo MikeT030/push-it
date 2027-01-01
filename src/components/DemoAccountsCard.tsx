@@ -137,7 +137,7 @@ const DemoAccountsCard = () => {
         </div>
       </div>
       <p className="text-xs text-muted-foreground mb-3">
-        Only admins can create these. Expire after {DEMO_TTL_DAYS} days — delete manually.
+        Admins and the sign-in page's demo link create these. Expire after {DEMO_TTL_DAYS} days — delete manually.
       </p>
 
       <Button variant="outline" onClick={createOne} disabled={creating} className="w-full h-10 mb-3 bg-[#0ABAB5]/10 border-[#0ABAB5] text-[#0ABAB5] hover:bg-[#0ABAB5]/20 hover:text-[#0ABAB5]">
