@@ -5,7 +5,6 @@ import { TrendingUp, Flame, Calendar, ChevronDown, ChevronRight, Wrench } from "
 
 import rocketAsset from "@/assets/rocket.svg.asset.json";
 import megaphoneAsset from "@/assets/megaphone.svg.asset.json";
-import controllerIcon from "@/assets/controller.svg";
 import { Button } from "@/components/ui/button";
 import { usePushUpData } from "@/hooks/usePushUpData";
 import ProgressRing from "@/components/ProgressRing";
@@ -202,23 +201,16 @@ const TotalPage = () => {
             <div className="flex items-center gap-3">
               <h1 className="sr-only">You Push</h1>
             </div>
-            <HeaderActionMenu userId={authUser?.id ?? null} allEntries={allEntries} />
+            <HeaderActionMenu userId={authUser?.id ?? null} allEntries={allEntries} onOpenGames={() => setActiveGame("select")} />
           </div>
         </div>
 
-        {/* Date + Mini Games */}
+        {/* Date */}
         <header className="animate-fade-in mb-[20px]">
           <div className="relative flex items-center justify-center">
             <h2 className="text-foreground text-2xl font-bold text-center">
               {format(new Date(), "EEEE, d. MMMM")}
             </h2>
-            <button
-              onClick={() => setActiveGame("select")}
-              className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-muted/50 transition-colors"
-              aria-label="Open mini game"
-            >
-              <img src={controllerIcon} alt="Game" className="icon-on-surface w-6 h-6" />
-            </button>
           </div>
         </header>
 

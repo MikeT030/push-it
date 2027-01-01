@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { BookOpen, Lightbulb, Menu } from "lucide-react";
 
 import defaultAvatarWhite from "@/assets/default-avatar-white.svg";
+import controllerIcon from "@/assets/controller.svg";
 import InsightsCard from "@/components/InsightsCard";
 import PushTheRightWayPanel from "@/components/PushTheRightWayPanel";
 import KettlebellExercisesPanel from "@/components/kettlebell/KettlebellExercisesPanel";
@@ -12,9 +13,10 @@ import type { GroupEntry } from "@/hooks/useGroupData";
 interface HeaderActionMenuProps {
   userId: string | null;
   allEntries: GroupEntry[];
+  onOpenGames?: () => void;
 }
 
-const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
+const HeaderActionMenu = ({ userId, allEntries, onOpenGames }: HeaderActionMenuProps) => {
   const navigate = useNavigate();
   const { avatar } = useUserAvatar();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,6 +59,17 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
           }
         />
       </div>
+
+      {onOpenGames && (
+        <button
+          type="button"
+          onClick={onOpenGames}
+          className="header-action-circle w-11 h-11 mr-2 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+          aria-label="Open mini game"
+        >
+          <img src={controllerIcon} alt="" className="icon-on-surface w-5 h-5" />
+        </button>
+      )}
 
       <button
         onClick={() => navigate("/profile")}
