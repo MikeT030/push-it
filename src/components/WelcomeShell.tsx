@@ -36,6 +36,8 @@ export type WelcomeShellProps = {
   onClose?: () => void;
   /** Adds an input card where the user types an end-of-year total goal. */
   showEoyInput?: boolean;
+  /** Presentation marker for the saved daily goal on recalibration only. */
+  currentDailyGoal?: number;
   /** Live onboarding can collect a goal before saving both disciplines together. */
   onGoalSelected?: (goal: number) => void;
   confirmLabel?: string;
@@ -64,6 +66,7 @@ const WelcomeShell = ({
   showCloseButton = false,
   onClose,
   showEoyInput = false,
+  currentDailyGoal,
   onGoalSelected,
   confirmLabel = "Confirm goal",
 }: WelcomeShellProps) => {
@@ -202,6 +205,11 @@ const WelcomeShell = ({
 
   const tierTotal = (tier: number) => tier * daysRemaining;
   const customTotal = selected === "custom" ? projectedTotal : 0;
+  const currentGoalBadge = (
+    <span className="absolute left-1/2 -top-px -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary bg-background px-3 py-0.5 text-xs font-normal text-primary whitespace-nowrap">
+      Current goal
+    </span>
+  );
 
   return (
     <div
@@ -283,12 +291,13 @@ const WelcomeShell = ({
                     type="button"
                     onClick={() => setSelected(tier)}
                     className={cn(
-                      "w-full rounded-2xl p-4 text-left transition-all border",
+                      "relative w-full rounded-2xl p-4 text-left transition-all border",
                       isActive
                         ? "border-[#0ABAB5] bg-[#0ABAB5]/10"
                         : "border-[#3B404F] bg-card/40 hover:border-[#0ABAB5]/50",
                     )}
                   >
+                    {currentDailyGoal === tier && currentGoalBadge}
                     <div className="flex items-baseline justify-between">
                       <span
                         className={cn(
@@ -315,12 +324,13 @@ const WelcomeShell = ({
                 type="button"
                 onClick={() => setSelected("custom")}
                 className={cn(
-                  "w-full rounded-2xl p-4 text-left transition-all border",
+                  "relative w-full rounded-2xl p-4 text-left transition-all border",
                   selected === "custom"
                     ? "border-[#0ABAB5] bg-[#0ABAB5]/10"
                     : "border-[#3B404F] bg-card/40 hover:border-[#0ABAB5]/50",
                 )}
               >
+                {currentDailyGoal !== undefined && !tiers.includes(currentDailyGoal) && currentGoalBadge}
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="flex items-center gap-2 flex-1">
                     <Input

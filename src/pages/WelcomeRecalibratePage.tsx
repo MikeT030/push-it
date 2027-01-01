@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
 import { useKettlebellFlag } from "@/hooks/useKettlebellFlag";
+import { usePushUpData } from "@/hooks/usePushUpData";
 import { supabase } from "@/integrations/supabase/client";
 import { kbTargets, type KbLevel } from "@/lib/kettlebell";
 import { recalibrationPatch } from "@/lib/recalibrateTraining";
@@ -16,6 +17,7 @@ import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 
 const WelcomeRecalibratePage = () => {
   const { user } = useAuth();
+  const { dailyTarget, isLoaded } = usePushUpData();
   const year = useCalendarYear();
   const { access } = useKettlebellFlag();
   const navigate = useNavigate();
@@ -63,6 +65,7 @@ const WelcomeRecalibratePage = () => {
       </>
     }
     tiers={[50, 60, 70, 82]}
+    currentDailyGoal={isLoaded ? dailyTarget : undefined}
     mode="additive"
     successToast="Goal recalibrated. Keep pushing!"
     contentOffsetY={-12}
