@@ -184,7 +184,7 @@ const ProfilePage = () => {
         {/* Demo Banner + Header */}
         <div className="flex flex-col gap-[10px]">
           <DemoBanner />
-          <div className="flex justify-between items-center mb-4 animate-fade-in pb-[20px]">
+          <div className="flex justify-between items-center mb-[6px] animate-fade-in pb-0">
             <h1 className="sr-only text-3xl font-black text-foreground tracking-tight">
               Profile
             </h1>
