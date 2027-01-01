@@ -1,5 +1,4 @@
-import WorkoutCount from "@/components/kettlebell/WorkoutCount";
-import { countWorkouts } from "@/lib/workouts";
+import { countWorkouts, workoutProgress } from "@/lib/workouts";
 import { GroupWeeklyBars } from "@/components/group/GroupTierBar";
 import { groupWeeklyTarget, type GroupTraining } from "@/lib/wePush";
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
@@ -181,6 +180,17 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: W
     };
   }, [selectedWeek, dailyTotals, isLoaded, memberCount, training, year]);
 
+  const isKb = training?.mode === "kettlebell";
+  const weekWorkouts = isKb
+    ? countWorkouts(
+        training.kettlebell,
+        format(weeklyData.days[0]?.date ?? challengeToday(), "yyyy-MM-dd"),
+        format(weeklyData.days[6]?.date ?? challengeToday(), "yyyy-MM-dd")
+      )
+    : 0;
+  const kbWorkoutTarget = isKb ? training.weeklyKbWorkoutsTarget : 0;
+  const kbWorkoutPct = isKb ? workoutProgress(weekWorkouts, kbWorkoutTarget) : 0;
+
   if (!isLoaded) {
     return (
       <div className="bg-card rounded-2xl p-6 animate-pulse">
@@ -274,11 +284,22 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: W
         {/* Weekly Summary */}
         <div className="flex items-center justify-between p-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsOpen((prev) => !prev)}>
           <div>
-            <p className="font-black text-foreground text-xl">{weeklyData.total.toLocaleString()}</p>
-            <p className="text-sm text-muted-foreground">{training?.mode === "kettlebell" ? <>Minutes · <WorkoutCount count={countWorkouts(training.kettlebell, format(weeklyData.days[0]?.date ?? challengeToday(), "yyyy-MM-dd"), format(weeklyData.days[6]?.date ?? challengeToday(), "yyyy-MM-dd"))} /></> : "Push-Ups"}</p>
+            <p className="font-black text-foreground text-xl">{(isKb ? weekWorkouts : weeklyData.total).toLocaleString()}</p>
+            <p className="text-sm text-muted-foreground">
+              {isKb ? <>{weekWorkouts === 1 ? "workout" : "workouts"} · {weeklyData.total.toLocaleString()} min</> : "Push-Ups"}
+            </p>
           </div>
           <div className="text-right">
-            {training?.mode === "kettlebell" && weeklyData.weeklyTarget === 0 ? <p className="text-sm text-muted-foreground">No kettlebell goals yet</p> : <><p className="font-bold text-white text-xl">{weeklyData.percentage}%</p><p className="text-sm text-muted-foreground">of {weeklyData.weeklyTarget.toLocaleString()} target</p></>}
+            {isKb && kbWorkoutTarget === 0 ? (
+              <p className="text-sm text-muted-foreground">No kettlebell goals yet</p>
+            ) : (
+              <>
+                <p className="font-bold text-foreground text-xl">{isKb ? kbWorkoutPct : weeklyData.percentage}%</p>
+                <p className="text-sm text-muted-foreground">
+                  {isKb ? `of ${kbWorkoutTarget.toLocaleString()} ${kbWorkoutTarget === 1 ? "workout" : "workouts"}` : `of ${weeklyData.weeklyTarget.toLocaleString()} target`}
+                </p>
+              </>
+            )}
           </div>
         </div>
 

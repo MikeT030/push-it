@@ -52,7 +52,7 @@ export const rankTraining = (profiles: TrainingProfile[], pu: TrainingEntry[], k
 };
 export interface GroupTraining {
   mode: GroupMode; entries: TrainingEntry[]; pushups: TrainingEntry[]; kettlebell: KettlebellEntry[];
-  dayTarget: number; weeklyKbTarget: number; puMemberCount: number; memberCount: number;
+  dayTarget: number; weeklyKbTarget: number; weeklyKbWorkoutsTarget: number; puMemberCount: number; memberCount: number;
   dayMemberTargets: Map<string, number>; total: number; yearlyTarget: number; averageProgress: number; onTrack: number;
   workouts: number; averagePerDay: number; averageMinutesPerWeek: number;
 }
@@ -77,7 +77,10 @@ export const groupTraining = (profiles: TrainingProfile[], pushups: TrainingEntr
   const expected = daysElapsed / 365 * 100;
   const percentages = profiles.filter(p => active.has(p.id)).map(p => yearlyRows.find(r => r.profile.id === p.id)?.percent ?? 0);
   return { mode, entries, pushups: pu, kettlebell: kb,
-    dayTarget: trainingTotal(puIds.size * 82, (mode === "kettlebell" ? Math.round(sumKb("week") / 7) : sumKb("day")), mode), weeklyKbTarget: sumKb("week"), puMemberCount: puIds.size, memberCount: active.size,
+    dayTarget: trainingTotal(puIds.size * 82, (mode === "kettlebell" ? Math.round(sumKb("week") / 7) : sumKb("day")), mode),
+    weeklyKbTarget: sumKb("week"),
+    weeklyKbWorkoutsTarget: kbProfiles.reduce((s, p) => s + (p.kb_level && p.kb_workouts_per_week ? p.kb_workouts_per_week : 0), 0),
+    puMemberCount: puIds.size, memberCount: active.size,
     dayMemberTargets: new Map(profiles.map(p => [p.id, trainingTotal(p.yearly_goal / 365, (mode === "kettlebell" ? kbPeriodTarget(p,"week",today) / 7 : kbPeriodTarget(p,"day",today)), mode)])),
     total, yearlyTarget: trainingTotal(puIds.size * 82 * 365, sumKb("year"), mode),
     averageProgress: percentages.length ? percentages.reduce((s,p)=>s+p,0)/percentages.length : 0,
