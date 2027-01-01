@@ -194,7 +194,7 @@ const TotalPage = () => {
       />
 
       
-      <div className="relative max-w-lg mx-auto px-6 space-y-3 py-[32px]">
+      <div className="relative max-w-lg mx-auto px-6 py-[32px]">
         {/* Demo Banner + Header */}
         <div className="flex flex-col">
           <DemoBanner />
@@ -207,7 +207,7 @@ const TotalPage = () => {
         </div>
 
         {/* Date + Mini Games */}
-        <header className="animate-fade-in">
+        <header className="animate-fade-in mb-[14px]">
           <div className="relative flex items-center justify-center">
             <h2 className="text-foreground text-2xl font-bold text-center">
               {format(new Date(), "EEEE, d. MMMM")}

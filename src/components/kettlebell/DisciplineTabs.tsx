@@ -69,9 +69,11 @@ const DisciplineTabs = ({ enabled, children, kettlebell }: { enabled: boolean; c
   const active = enabled ? tab : "pushups";
 
   return (
-    <div className="space-y-3" onTouchStart={enabled ? onTouchStart : undefined} onTouchEnd={enabled ? onTouchEnd : undefined}>
+    <div onTouchStart={enabled ? onTouchStart : undefined} onTouchEnd={enabled ? onTouchEnd : undefined}>
       {enabled && (
-        <DisciplineTabBar active={active} onSelect={setTab} />
+        <div className="mb-[14px]">
+          <DisciplineTabBar active={active} onSelect={setTab} />
+        </div>
       )}
       <div className={active === "pushups" ? "space-y-3" : "hidden"}>{children}</div>
       {enabled && <div className={active === "kettlebell" ? "animate-fade-in" : "hidden"}>{kettlebell}</div>}
