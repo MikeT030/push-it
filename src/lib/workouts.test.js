@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { countWorkouts, workoutLabel, workoutProgress } from "./workouts";
+import { countWorkouts, remainingWorkouts, workoutLabel, workoutProgress } from "./workouts";
 const entries = [
   {user_id:"a",date:"2027-01-01",minutes:6},
   {user_id:"a",date:"2027-01-01",minutes:12},
@@ -15,3 +15,5 @@ test("personal weeks and years count only their positive dates",()=>expect(count
 test("workout text handles zero, singular and plural",()=>{expect(workoutLabel(0)).toBe("0 workouts");expect(workoutLabel(1)).toBe("1 workout");expect(workoutLabel(3)).toBe("3 workouts");});
 
 test("weekly workout progress uses completed and planned workouts",()=>{expect(workoutProgress(1,2)).toBe(50);expect(workoutProgress(3,2)).toBe(150);expect(workoutProgress(1,0)).toBe(0);});
+
+test("remaining workouts subtract completed workouts and never go below zero",()=>{expect(remainingWorkouts(100,1)).toBe(99);expect(remainingWorkouts(2,3)).toBe(0);});

@@ -6,3 +6,7 @@ export const workoutLabel = (count: number) => `${count.toLocaleString()} ${coun
 /** Percentage of planned workouts completed; zero when no workout target exists. */
 export const workoutProgress = (workouts: number, targetWorkouts: number) =>
   targetWorkouts > 0 ? Math.round((workouts / targetWorkouts) * 100) : 0;
+
+/** Workouts still to complete, never below zero when the goal is exceeded. */
+export const remainingWorkouts = (goalWorkouts: number, completedWorkouts: number) =>
+  Math.max(0, goalWorkouts - completedWorkouts);

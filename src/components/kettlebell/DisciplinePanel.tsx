@@ -1,5 +1,6 @@
 import WorkoutMarker from "./WorkoutMarker";
-import { countWorkouts, workoutLabel, workoutProgress } from "@/lib/workouts";
+import { countWorkouts, remainingWorkouts, workoutLabel, workoutProgress } from "@/lib/workouts";
+import { projectedWorkoutCount } from "@/lib/yearlyTrainingSetup";
 import { useState } from "react";
 import { addDays, differenceInDays, endOfWeek, format, isSameDay, startOfWeek, startOfYear, subDays } from "date-fns";
 import { Minus, TrendingUp, ChevronDown, ChevronRight } from "lucide-react";
@@ -275,12 +276,15 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           const pGoal = !isKb || period === "year" ? yearlyGoal : period === "week" ? kbT.weekly : kbT.daily;
           const pRem = Math.max(0, pGoal - pDone);
           const pWorkouts = countWorkouts(workoutEntries, period === "year" ? `${year}-01-01` : period === "week" ? dayKey(thisWeekStart) : dayKey(today), period === "year" ? `${year}-12-31` : period === "week" ? dayKey(addDays(thisWeekStart, 6)) : dayKey(today));
+          const pGoalWorkouts = isKb ? projectedWorkoutCount(pGoal, kbT.daily) : 0;
+          const pRemainingWorkouts = remainingWorkouts(pGoalWorkouts, pWorkouts);
           const v = (n: number) => isKb ? <>{fmt(n)} <span className="text-xs font-normal text-muted-foreground">min</span></> : fmt(n);
+          const w = (n: number) => <>{fmt(n)} <span className="text-xs font-normal text-muted-foreground">{n === 1 ? "workout" : "workouts"}</span></>;
           return (<>
             <div className={isKb ? "grid grid-cols-3 gap-3 mx-[10px] mb-4" : "flex gap-6 mx-[10px] mb-4"}>
-              <div><p className="text-sm text-muted-foreground">Completed</p><p className={`font-black text-[#0ab8b2] text-xl ${isKb ? "whitespace-nowrap" : ""}`}>{v(pDone)}</p>{isKb && <p className="text-xs text-muted-foreground whitespace-nowrap">{workoutLabel(pWorkouts)}</p>}</div>
-              <div><p className="text-sm text-muted-foreground">Remaining</p><p className={`text-xl font-bold ${isKb ? "whitespace-nowrap" : ""}`}>{v(pRem)}</p></div>
-              <div><p className="text-sm text-muted-foreground">Goal</p><p className={`text-xl font-bold ${isKb ? "whitespace-nowrap" : ""}`}>{v(pGoal)}</p></div>
+              <div><p className="text-sm text-muted-foreground">Completed</p><p className={`font-black text-[#0ab8b2] text-xl ${isKb ? "whitespace-nowrap" : ""}`}>{isKb ? w(pWorkouts) : v(pDone)}</p>{isKb && <p className="text-xs text-muted-foreground whitespace-nowrap">{fmt(pDone)} min</p>}</div>
+              <div><p className="text-sm text-muted-foreground">Remaining</p><p className={`text-xl font-bold ${isKb ? "whitespace-nowrap" : ""}`}>{isKb ? w(pRemainingWorkouts) : v(pRem)}</p></div>
+              <div><p className="text-sm text-muted-foreground">Goal</p><p className={`text-xl font-bold ${isKb ? "whitespace-nowrap" : ""}`}>{isKb ? w(pGoalWorkouts) : v(pGoal)}</p></div>
             </div>
             <div className="mb-2 h-3 rounded-full overflow-hidden bg-[#3b404f] mx-[10px]">
               <div className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full" style={{ width: `${Math.min(100, pGoal ? (pDone / pGoal) * 100 : 0)}%` }} />
