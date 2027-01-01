@@ -313,7 +313,7 @@ const GroupPage = () => {
         {/* Demo Banner + Header */}
         <div className="relative z-10 flex flex-col">
           <DemoBanner />
-          <div className="flex justify-between items-center mb-4 animate-fade-in pb-[20px]">
+          <div className="flex justify-between items-center mb-4 animate-fade-in pb-[10px]">
             <div className="flex items-center gap-3">
               
               <h1 className="sr-only">We Push</h1>

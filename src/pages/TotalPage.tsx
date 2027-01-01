@@ -198,7 +198,7 @@ const TotalPage = () => {
         {/* Demo Banner + Header */}
         <div className="flex flex-col">
           <DemoBanner />
-          <div className="flex justify-between items-center mb-4 animate-fade-in pb-2">
+          <div className="flex justify-between items-center mb-4 animate-fade-in pb-[10px]">
             <div className="flex items-center gap-3">
               <h1 className="sr-only">You Push</h1>
             </div>
