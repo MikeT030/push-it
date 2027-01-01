@@ -184,13 +184,13 @@ const DailyPage = () => {
             <img src={smallCircleIcon} alt="" className="w-7 h-7" />
             <h1 className="text-4xl font-black text-foreground tracking-tight pt-0">You Push</h1>
           </div>
-          <div className="flex items-center justify-between mt-1">
-            <h3 className="text-xl text-muted-foreground">
+          <div className="relative mt-1 flex items-center justify-center">
+            <h3 className="text-xl text-muted-foreground text-center">
               {format(selectedDate, "EEEE, dd.MM.yyyy")}
             </h3>
             <button
               onClick={() => setActiveGame("select")}
-              className="p-1.5 rounded-full hover:bg-muted/50 transition-colors"
+              className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-muted/50 transition-colors"
               aria-label="Open mini game"
             >
               <img src={controllerIcon} alt="Game" className="icon-on-surface w-6 h-6" />
