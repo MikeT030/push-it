@@ -525,14 +525,16 @@ const GroupPage = () => {
                 </div>
               </div>
 
-              {/* Daily Group Overview */}
-              <div className="mb-3 mt-3 animate-slide-up">
-                <DailyGroupOverview
-                  training={mode === "pushups" ? undefined : training}
-                  selectedDate={groupSelectedDate}
-                  onSelectedDateChange={setGroupSelectedDate}
-                />
-              </div>
+              {/* Daily Group Overview — kettlebell plans are workout-based, so the daily target card is hidden there */}
+              {mode !== "kettlebell" && (
+                <div className="mb-3 mt-3 animate-slide-up">
+                  <DailyGroupOverview
+                    training={mode === "pushups" ? undefined : training}
+                    selectedDate={groupSelectedDate}
+                    onSelectedDateChange={setGroupSelectedDate}
+                  />
+                </div>
+              )}
 
 
 
