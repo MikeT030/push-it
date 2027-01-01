@@ -324,7 +324,7 @@ const GroupPage = () => {
 
 
         {/* Section Label */}
-        <h2 className={`text-foreground text-center ${hasDisciplines ? "mb-[10px]" : "mb-6"} text-2xl font-bold animate-fade-in`} style={{ animationDelay: "0.05s" }}>Leaderboard & Stats</h2>
+        <h2 className={`text-foreground text-center ${hasDisciplines ? "mb-[20px]" : "mb-6"} text-2xl font-bold animate-fade-in`} style={{ animationDelay: "0.05s" }}>Leaderboard & Stats</h2>
 
         <div className="animate-slide-up" style={{ animationDelay: "0.1s" }}>
           <div>
