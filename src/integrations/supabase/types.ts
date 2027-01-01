@@ -463,6 +463,7 @@ export type Database = {
         Args: { _next_goal: number; _reached_goal: number }
         Returns: undefined
       }
+      email_exists: { Args: { _email: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -21,18 +21,19 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
 
-    const url = `${supabaseUrl}/auth/v1/admin/users?email=${encodeURIComponent(email)}`
-    const resp = await fetch(url, {
+    // Exact lookup in the database; listing accounts only returns the first page.
+    const resp = await fetch(`${supabaseUrl}/rest/v1/rpc/email_exists`, {
+      method: 'POST',
       headers: {
         apikey: serviceKey,
         Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': 'application/json',
       },
+      body: JSON.stringify({ _email: email }),
     })
-    const json = await resp.json()
-    const users = Array.isArray(json?.users) ? json.users : []
-    const exists = users.some(
-      (u: any) => (u.email ?? '').toLowerCase() === email.toLowerCase()
-    )
+    const exists = await resp.json()
+    // A failed lookup must not look like "no account yet".
+    if (!resp.ok || typeof exists !== 'boolean') throw new Error('Email lookup failed')
 
     return new Response(JSON.stringify({ exists }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
