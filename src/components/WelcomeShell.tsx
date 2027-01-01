@@ -206,7 +206,7 @@ const WelcomeShell = ({
   const tierTotal = (tier: number) => tier * daysRemaining;
   const customTotal = selected === "custom" ? projectedTotal : 0;
   const currentGoalBadge = (
-    <span className="absolute left-1/2 -top-px -translate-x-1/2 scale-[0.8] origin-top rounded-full border border-primary bg-background px-3 py-0.5 text-xs font-normal text-primary whitespace-nowrap">
+    <span className="absolute left-1/2 top-1 -translate-x-1/2 scale-[0.8] origin-top rounded-full border border-primary bg-background px-3 py-0.5 text-xs font-normal text-primary whitespace-nowrap">
       Current goal
     </span>
   );
