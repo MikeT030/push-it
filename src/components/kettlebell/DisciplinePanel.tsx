@@ -1,6 +1,5 @@
-import WorkoutCount from "./WorkoutCount";
 import WorkoutMarker from "./WorkoutMarker";
-import { countWorkouts, workoutLabel } from "@/lib/workouts";
+import { countWorkouts, workoutLabel, workoutProgress } from "@/lib/workouts";
 import { useState } from "react";
 import { addDays, differenceInDays, endOfWeek, format, isSameDay, startOfWeek, startOfYear, subDays } from "date-fns";
 import { Minus, TrendingUp, ChevronDown, ChevronRight } from "lucide-react";
@@ -125,6 +124,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
   const weekTotal = sumRange(entries, weekStart, weekEnd);
   const weekTarget = isKb ? kbT.weekly : ctx.puTarget * 7;
   const weekPct = weekTarget > 0 ? Math.round((weekTotal / weekTarget) * 100) : 0;
+  const weekWorkoutPct = workoutProgress(weekWorkouts, ctx.workouts);
   const maxBar = Math.max(dailyTarget, ...weekDays.map((x) => entries[dayKey(x)] ?? 0));
 
   const year = today.getFullYear();
@@ -229,8 +229,8 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           ))}
         </div>
         <div className="flex justify-between px-[10px] py-[10px]">
-          <div><p className="font-black text-xl">{fmt(weekTotal)}</p><p className="text-sm text-muted-foreground">{isKb ? <>min · <WorkoutCount count={weekWorkouts} /></> : <>{unit} logged</>}</p></div>
-          <div className="text-right"><p className="font-bold text-xl">{weekPct}%</p><p className="text-sm text-muted-foreground">of {fmt(weekTarget)} target</p></div>
+          <div><p className="font-black text-xl">{fmt(isKb ? weekWorkouts : weekTotal)}</p><p className="text-sm text-muted-foreground">{isKb ? <>{weekWorkouts === 1 ? "workout" : "workouts"} · {fmt(weekTotal)} min</> : <>{unit} logged</>}</p></div>
+          <div className="text-right"><p className="font-bold text-xl">{isKb ? weekWorkoutPct : weekPct}%</p><p className="text-sm text-muted-foreground">{isKb ? `of ${ctx.workouts} ${ctx.workouts === 1 ? "workout" : "workouts"}` : `of ${fmt(weekTarget)} target`}</p></div>
         </div>
         <div className="flex items-end justify-between gap-1 h-28 mx-[10px] my-3">
           {weekDays.map((day) => {
@@ -246,7 +246,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           })}
         </div>
 {showCombined && (
-        <p className="text-xs text-muted-foreground px-[10px] pb-2">Total this week: <span className="font-bold text-foreground">{fmt(combinedWeek)} PU</span></p>
+        <p className="text-xs text-muted-foreground px-[10px] pb-2">Total this week: <span className="font-bold text-foreground">{isKb ? workoutLabel(weekWorkouts) : `${fmt(combinedWeek)} PU`}</span></p>
         )}
         {open && weekDays.map((day) => (
           <div key={dayKey(day)} className="flex justify-between py-2 px-3 border-t border-[#575F78] first:border-t-0">
