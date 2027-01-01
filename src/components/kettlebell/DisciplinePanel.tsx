@@ -145,7 +145,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
   const yearWorkouts = countWorkouts(workoutEntries, `${year}-01-01`, `${year}-12-31`);
   const yearGoalWorkouts = isKb ? projectedWorkoutCount(yearlyGoal, kbT.daily) : 0;
   const kbGoalDate = isKb ? projectWorkoutGoalDate(yearWorkouts, yearGoalWorkouts, ctx.workouts, today) : null;
-  const kbPace = isKb ? workoutPaceStatus(yearWorkouts, yearGoalWorkouts, dayOfYear, daysInYear) : null;
+  const kbPace = isKb ? workoutPaceStatus(yearWorkouts, yearGoalWorkouts, ctx.workouts, dayOfYear) : null;
 
   const combinedToday = toPU(ctx.pushups[dayKey(today)] ?? 0, ctx.kettlebell[dayKey(today)] ?? 0, ctx.factor);
   const combinedWeek = toPU(sumRange(ctx.pushups, weekStart, weekEnd), sumRange(ctx.kettlebell, weekStart, weekEnd), ctx.factor);

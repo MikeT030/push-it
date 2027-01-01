@@ -27,8 +27,12 @@ test("planned weekly pace projects remaining workouts from today",()=>{
   expect(projectWorkoutGoalDate(100, 100, 2, new Date(2027, 10, 5))?.getDate()).toBe(5);
 });
 
-test("workout pace status compares completed workouts to year-to-date expectation",()=>{
-  expect(workoutPaceStatus(1, 100, 1, 365)).toEqual({ status: "ahead", diff: 1, expected: 0 });
-  expect(workoutPaceStatus(2, 100, 7, 365)).toEqual({ status: "on", diff: 0, expected: 2 });
-  expect(workoutPaceStatus(1, 100, 7, 365)).toEqual({ status: "behind", diff: 1, expected: 2 });
+test("workout pace status measures full weeks elapsed and hides during the first week",()=>{
+  expect(workoutPaceStatus(1, 100, 2, 1)).toBeNull();
+  expect(workoutPaceStatus(2, 100, 2, 6)).toBeNull();
+  expect(workoutPaceStatus(2, 100, 2, 7)).toEqual({ status: "on", diff: 0, expected: 2 });
+  expect(workoutPaceStatus(3, 100, 2, 7)).toEqual({ status: "ahead", diff: 1, expected: 2 });
+  expect(workoutPaceStatus(1, 100, 2, 7)).toEqual({ status: "behind", diff: 1, expected: 2 });
+  expect(workoutPaceStatus(6, 150, 3, 14)).toEqual({ status: "on", diff: 0, expected: 6 });
+  expect(workoutPaceStatus(100, 100, 2, 365)).toEqual({ status: "on", diff: 0, expected: 100 });
 });

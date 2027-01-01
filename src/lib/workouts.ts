@@ -20,9 +20,11 @@ export const projectWorkoutGoalDate = (completedWorkouts: number, goalWorkouts: 
   return addDays(today, Math.ceil(((goalWorkouts - completedWorkouts) * 7) / workoutsPerWeek));
 };
 
-/** Compare completed workouts to the year-to-date expected workout count. */
-export const workoutPaceStatus = (completedWorkouts: number, goalWorkouts: number, dayOfYear: number, daysInYear: number) => {
-  const expected = daysInYear > 0 ? Math.min(goalWorkouts, Math.round((dayOfYear / daysInYear) * goalWorkouts)) : 0;
+/** Compare completed workouts to full weeks elapsed × planned weekly workouts; hidden during week 1. */
+export const workoutPaceStatus = (completedWorkouts: number, goalWorkouts: number, workoutsPerWeek: number, dayOfYear: number) => {
+  const fullWeeks = Math.floor(dayOfYear / 7);
+  if (fullWeeks < 1 || workoutsPerWeek <= 0 || goalWorkouts <= 0) return null;
+  const expected = Math.min(goalWorkouts, fullWeeks * workoutsPerWeek);
   const status: "on" | "ahead" | "behind" = completedWorkouts === expected ? "on" : completedWorkouts > expected ? "ahead" : "behind";
   return { status, diff: Math.abs(completedWorkouts - expected), expected };
 };
