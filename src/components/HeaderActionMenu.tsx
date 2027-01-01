@@ -30,7 +30,7 @@ const HeaderActionMenu = ({ userId, allEntries, onOpenGames }: HeaderActionMenuP
         aria-hidden={!menuOpen}
         className={`flex w-max items-center gap-2 overflow-hidden transition-all duration-300 motion-reduce:transition-none ${
           menuOpen
-            ? "visible mr-2 max-w-40 translate-x-0 opacity-100"
+            ? `visible mr-2 ${onOpenGames ? "max-w-52" : "max-w-40"} translate-x-0 opacity-100`
             : "invisible pointer-events-none mr-0 max-w-0 translate-x-4 opacity-0"
         }`}
       >
@@ -58,18 +58,17 @@ const HeaderActionMenu = ({ userId, allEntries, onOpenGames }: HeaderActionMenuP
             </button>
           }
         />
+        {onOpenGames && (
+          <button
+            type="button"
+            onClick={onOpenGames}
+            className="header-action-circle w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+            aria-label="Open mini game"
+          >
+            <img src={controllerIcon} alt="" className="icon-on-surface w-5 h-5" />
+          </button>
+        )}
       </div>
-
-      {onOpenGames && (
-        <button
-          type="button"
-          onClick={onOpenGames}
-          className="header-action-circle w-11 h-11 mr-2 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
-          aria-label="Open mini game"
-        >
-          <img src={controllerIcon} alt="" className="icon-on-surface w-5 h-5" />
-        </button>
-      )}
 
       <button
         onClick={() => navigate("/profile")}
