@@ -1,3 +1,5 @@
+import WorkoutMarker from "@/components/kettlebell/WorkoutMarker";
+import { countWorkouts } from "@/lib/workouts";
 import { format } from "date-fns";
 import { DEFAULT_MINUTE_FACTOR } from "@/lib/kettlebell";
 import { useEffect, useState, type ReactNode } from "react";
@@ -109,6 +111,7 @@ export const GroupWeeklyBars = ({ days, dailyTarget, training }: {
         <GroupVerticalTierBar segments={segments} pct={dailyTarget > 0 ? day.count/dailyTarget*100 : 0}
           heightPct={day.count ? Math.max(8,day.count/max*100) : 0} label={day.count ? day.count.toLocaleString() : undefined}
           tooltip={training.mode === "combined" && day.count ? segmentTooltip(segments, DEFAULT_MINUTE_FACTOR) : day.count ? `${day.count.toLocaleString()} min` : undefined}/>
+        {training.mode === "kettlebell" && <WorkoutMarker count={countWorkouts(training.kettlebell, key, key)} cycle={days.map(d => format(d.date, "yyyy-MM-dd")).join(",")} />}
         <span className={`text-[10px] mt-1 ${day.isToday ? "text-primary font-bold" : "text-muted-foreground"}`}>{format(day.date, "EEE").charAt(0)}</span>
       </div>;
     })}

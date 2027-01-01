@@ -1,3 +1,4 @@
+import { workoutLabel } from "@/lib/workouts";
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { eachWeekOfInterval, endOfWeek, min, format, differenceInDays } from "date-fns";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -5,6 +6,7 @@ import { challengeToday, yearStartDate } from "@/lib/challengeYear";
 
 interface GroupMountainGoalCardProps {
   unit?: "PU" | "min";
+  workouts?: number;
   compact?: boolean;
   totalPushUps: number;
   groupGoal: number;
@@ -25,6 +27,7 @@ const GroupMountainGoalCard = ({
   embedded,
   unit = "PU",
   compact = false,
+  workouts,
 }: GroupMountainGoalCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [displayCount, setDisplayCount] = useState(0);
@@ -505,20 +508,21 @@ const GroupMountainGoalCard = ({
         <div className={compact ? "flex-1 grid grid-cols-3 gap-3 min-w-0" : "flex-1 flex items-start gap-8"}>
           <div>
             <p className="text-sm text-muted-foreground">Completed</p>
-            <p className="font-black text-[#0ab8b2] text-xl">
+            <p className={`font-black text-[#0ab8b2] text-xl ${unit === "min" ? "whitespace-nowrap" : ""}`}>
               {totalPushUps.toLocaleString()}{unit === "min" && <span className="ml-1 text-xs font-normal text-muted-foreground">min</span>}
             </p>
+            {unit === "min" && workouts !== undefined && <p className="text-xs text-muted-foreground whitespace-nowrap">{workoutLabel(workouts)}</p>}
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Remaining</p>
-            <p className="text-xl font-bold text-foreground">
+            <p className={`text-xl font-bold text-foreground ${unit === "min" ? "whitespace-nowrap" : ""}`}>
               {remaining.toLocaleString()}{unit === "min" && <span className="ml-1 text-xs font-normal text-muted-foreground">min</span>}
             </p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Goal</p>
-            <p className="text-xl font-bold text-foreground">
-              {groupGoal.toLocaleString()}{unit === "min" && <span className="ml-1 text-xs font-normal text-muted-foreground">min</span>}
+            <p className={`text-xl font-bold text-foreground ${unit === "min" ? "whitespace-nowrap" : ""}`}>
+              {unit === "min" && groupGoal === 0 ? "—" : groupGoal.toLocaleString()}{unit === "min" && groupGoal > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">min</span>}
             </p>
           </div>
         </div>
@@ -552,7 +556,7 @@ const GroupMountainGoalCard = ({
       </div>
       <div className="flex items-center justify-center gap-2 mt-2">
         <span className="w-2 h-2 rounded-full bg-[#7036FF]" />
-        <p className="text-sm text-muted-foreground">Average progress {avgProgress.toFixed(1)}%</p>
+        <p className="text-sm text-muted-foreground">{unit === "min" && groupGoal === 0 ? "No kettlebell goals yet" : <>Average progress {avgProgress.toFixed(1)}%</>}</p>
       </div>
 
 

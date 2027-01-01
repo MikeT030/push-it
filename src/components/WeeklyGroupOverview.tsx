@@ -1,3 +1,5 @@
+import WorkoutCount from "@/components/kettlebell/WorkoutCount";
+import { countWorkouts } from "@/lib/workouts";
 import { GroupWeeklyBars } from "@/components/group/GroupTierBar";
 import { groupWeeklyTarget, type GroupTraining } from "@/lib/wePush";
 import { useMemo, useState, useEffect, useRef, useCallback } from "react";
@@ -273,13 +275,10 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: W
         <div className="flex items-center justify-between p-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => setIsOpen((prev) => !prev)}>
           <div>
             <p className="font-black text-foreground text-xl">{weeklyData.total.toLocaleString()}</p>
-            <p className="text-sm text-muted-foreground">{training?.mode === "kettlebell" ? "Minutes" : "Push-Ups"}</p>
+            <p className="text-sm text-muted-foreground">{training?.mode === "kettlebell" ? <>Minutes · <WorkoutCount count={countWorkouts(training.kettlebell, format(weeklyData.days[0]?.date ?? challengeToday(), "yyyy-MM-dd"), format(weeklyData.days[6]?.date ?? challengeToday(), "yyyy-MM-dd"))} /></> : "Push-Ups"}</p>
           </div>
           <div className="text-right">
-            <p className="font-bold text-white text-xl">
-              {weeklyData.percentage}%
-            </p>
-            <p className="text-sm text-muted-foreground">of {weeklyData.weeklyTarget.toLocaleString()} target</p>
+            {training?.mode === "kettlebell" && weeklyData.weeklyTarget === 0 ? <p className="text-sm text-muted-foreground">No kettlebell goals yet</p> : <><p className="font-bold text-white text-xl">{weeklyData.percentage}%</p><p className="text-sm text-muted-foreground">of {weeklyData.weeklyTarget.toLocaleString()} target</p></>}
           </div>
         </div>
 
@@ -332,7 +331,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: W
 
           {/* Member count note */}
           <p className="text-xs text-muted-foreground text-center">
-            Based on {training?.memberCount ?? memberCount} active {(training?.memberCount ?? memberCount) === 1 ? "member" : "members"} (last 30 days)
+            {training?.mode === "kettlebell" ? "Based on saved kettlebell plans" : <>Based on {training?.memberCount ?? memberCount} active {(training?.memberCount ?? memberCount) === 1 ? "member" : "members"} (last 30 days)</>}
           </p>
         </CollapsibleContent>
       </div>

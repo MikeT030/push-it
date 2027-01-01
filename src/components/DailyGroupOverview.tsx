@@ -1,3 +1,5 @@
+import WorkoutCount from "@/components/kettlebell/WorkoutCount";
+import { countWorkouts } from "@/lib/workouts";
 import { GroupHorizontalTierBar } from "@/components/group/GroupTierBar";
 import { buildSegments, segmentTooltip } from "@/lib/demoDisciplineConfig";
 import { DEFAULT_MINUTE_FACTOR } from "@/lib/kettlebell";
@@ -583,13 +585,10 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: Da
         <div className="flex items-center justify-between p-3 mb-4 cursor-pointer hover:opacity-80 transition-opacity pl-[10px] pt-[10px] pr-[10px] pb-[10px]" onClick={() => setIsOpen((prev) => !prev)}>
           <div>
             <p className="font-black text-foreground text-xl">{dayTotal.toLocaleString()}</p>
-            <p className="text-sm text-muted-foreground">{training?.mode === "kettlebell" ? "Minutes" : "Push-Ups"}</p>
+            <p className="text-sm text-muted-foreground">{training?.mode === "kettlebell" ? <>Minutes · <WorkoutCount count={countWorkouts(training.kettlebell, selectedDateStr, selectedDateStr)} /></> : "Push-Ups"}</p>
           </div>
           <div className="text-right">
-          <p className="font-bold text-white text-xl">
-            {percentage}%
-          </p>
-            <p className="text-sm text-muted-foreground">of {dailyTarget.toLocaleString()} target</p>
+          {training?.mode === "kettlebell" && dailyTarget === 0 ? <p className="text-sm text-muted-foreground">No kettlebell goals yet</p> : <><p className="font-bold text-white text-xl">{percentage}%</p><p className="text-sm text-muted-foreground">of {dailyTarget.toLocaleString()} target</p></>}
           </div>
         </div>
 
@@ -646,7 +645,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: Da
 
           {/* Member count note */}
           <p className="text-xs text-muted-foreground text-center">
-            Based on {training?.memberCount ?? memberCount} active {(training?.memberCount ?? memberCount) === 1 ? "member" : "members"} (last 30 days)
+            {training?.mode === "kettlebell" ? "Based on saved kettlebell plans" : <>Based on {training?.memberCount ?? memberCount} active {(training?.memberCount ?? memberCount) === 1 ? "member" : "members"} (last 30 days)</>}
           </p>
         </CollapsibleContent>
       </div>

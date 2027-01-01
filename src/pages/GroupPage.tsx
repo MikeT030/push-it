@@ -557,6 +557,7 @@ const GroupPage = () => {
                 memberCount={mode === "pushups" ? activeUserCount : training.memberCount}
                 unit={mode === "kettlebell" ? "min" : "PU"}
                 compact={mode !== "pushups"}
+                workouts={mode === "kettlebell" ? training.workouts : undefined}
               />
               </>}
             </div>

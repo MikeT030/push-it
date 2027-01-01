@@ -64,7 +64,7 @@ export const groupTraining = (profiles: TrainingProfile[], pushups: TrainingEntr
   const puIds = new Set(pu.filter(e => e.date >= cutoff && e.date <= todayKey && e.count > 0).map(e => e.user_id));
   const kbIds = new Set(kb.filter(e => e.date >= cutoff && e.date <= todayKey && e.minutes > 0).map(e => e.user_id));
   const active = mode === "pushups" ? puIds : mode === "kettlebell" ? kbIds : new Set([...puIds, ...kbIds]);
-  const kbProfiles = profiles.filter(p => kbIds.has(p.id));
+  const kbProfiles = mode === "kettlebell" ? profiles : profiles.filter(p => kbIds.has(p.id));
   const sumKb = (period: "day" | "week" | "year") => kbProfiles.reduce((s,p) => s + kbPeriodTarget(p, period, today), 0);
   const merged = new Map<string, TrainingEntry>();
   const add = (e: TrainingEntry) => { const key = `${e.user_id}|${e.date}`; const old = merged.get(key); merged.set(key, { ...e, count: (old?.count ?? 0) + e.count }); };
@@ -77,8 +77,8 @@ export const groupTraining = (profiles: TrainingProfile[], pushups: TrainingEntr
   const expected = daysElapsed / 365 * 100;
   const percentages = profiles.filter(p => active.has(p.id)).map(p => yearlyRows.find(r => r.profile.id === p.id)?.percent ?? 0);
   return { mode, entries, pushups: pu, kettlebell: kb,
-    dayTarget: trainingTotal(puIds.size * 82, sumKb("day"), mode), weeklyKbTarget: sumKb("week"), puMemberCount: puIds.size, memberCount: active.size,
-    dayMemberTargets: new Map(profiles.map(p => [p.id, trainingTotal(p.yearly_goal / 365, kbPeriodTarget(p,"day",today), mode)])),
+    dayTarget: trainingTotal(puIds.size * 82, (mode === "kettlebell" ? Math.round(sumKb("week") / 7) : sumKb("day")), mode), weeklyKbTarget: sumKb("week"), puMemberCount: puIds.size, memberCount: active.size,
+    dayMemberTargets: new Map(profiles.map(p => [p.id, trainingTotal(p.yearly_goal / 365, (mode === "kettlebell" ? kbPeriodTarget(p,"week",today) / 7 : kbPeriodTarget(p,"day",today)), mode)])),
     total, yearlyTarget: trainingTotal(puIds.size * 82 * 365, sumKb("year"), mode),
     averageProgress: percentages.length ? percentages.reduce((s,p)=>s+p,0)/percentages.length : 0,
     onTrack: percentages.filter(p=>p>=expected).length,

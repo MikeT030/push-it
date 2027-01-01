@@ -1,3 +1,6 @@
+import WorkoutCount from "./WorkoutCount";
+import WorkoutMarker from "./WorkoutMarker";
+import { countWorkouts, workoutLabel } from "@/lib/workouts";
 import { useState } from "react";
 import { addDays, differenceInDays, endOfWeek, format, isSameDay, startOfWeek, startOfYear, subDays } from "date-fns";
 import { Minus, TrendingUp, ChevronDown, ChevronRight } from "lucide-react";
@@ -117,6 +120,8 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
   const weekStart = weeks[weekIdx];
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const workoutEntries = Object.entries(entries).map(([date, minutes]) => ({ date, minutes }));
+  const weekWorkouts = countWorkouts(workoutEntries, dayKey(weekStart), dayKey(weekEnd));
   const weekTotal = sumRange(entries, weekStart, weekEnd);
   const weekTarget = isKb ? kbT.weekly : ctx.puTarget * 7;
   const weekPct = weekTarget > 0 ? Math.round((weekTotal / weekTarget) * 100) : 0;
@@ -224,7 +229,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           ))}
         </div>
         <div className="flex justify-between px-[10px] py-[10px]">
-          <div><p className="font-black text-xl">{fmt(weekTotal)}</p><p className="text-sm text-muted-foreground">{unit} logged</p></div>
+          <div><p className="font-black text-xl">{fmt(weekTotal)}</p><p className="text-sm text-muted-foreground">{isKb ? <>min · <WorkoutCount count={weekWorkouts} /></> : <>{unit} logged</>}</p></div>
           <div className="text-right"><p className="font-bold text-xl">{weekPct}%</p><p className="text-sm text-muted-foreground">of {fmt(weekTarget)} target</p></div>
         </div>
         <div className="flex items-end justify-between gap-1 h-28 mx-[10px] my-3">
@@ -234,6 +239,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
             return (
               <div key={dayKey(day)} className="flex flex-col items-center flex-1 h-full">
                 <DemoVerticalTierBar segments={buildSegments({ [d]: c }, ctx.factor)} pct={pct} heightPct={c ? Math.max(8, (c / maxBar) * 100) : 0} />
+                {isKb && <WorkoutMarker count={c > 0 ? 1 : 0} cycle={dayKey(weekStart)} />}
                 <span className={`text-[10px] mt-1 ${isSameDay(day, today) ? "text-primary font-bold" : "text-muted-foreground"}`}>{format(day, "EEE").charAt(0)}</span>
               </div>
             );
@@ -268,12 +274,13 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           const pDone = !isKb || period === "year" ? total : period === "week" ? sumRange(entries, thisWeekStart, addDays(thisWeekStart, 6)) : todayCount;
           const pGoal = !isKb || period === "year" ? yearlyGoal : period === "week" ? kbT.weekly : kbT.daily;
           const pRem = Math.max(0, pGoal - pDone);
-          const v = (n: number) => isKb ? <>{fmt(n)} <span className="text-xs font-normal text-muted-foreground">min · {formatHours(n)}</span></> : fmt(n);
+          const pWorkouts = countWorkouts(workoutEntries, period === "year" ? `${year}-01-01` : period === "week" ? dayKey(thisWeekStart) : dayKey(today), period === "year" ? `${year}-12-31` : period === "week" ? dayKey(addDays(thisWeekStart, 6)) : dayKey(today));
+          const v = (n: number) => isKb ? <>{fmt(n)} <span className="text-xs font-normal text-muted-foreground">min</span></> : fmt(n);
           return (<>
-            <div className="flex gap-6 mx-[10px] mb-4">
-              <div><p className="text-sm text-muted-foreground">Completed</p><p className="font-black text-[#0ab8b2] text-xl">{v(pDone)}</p></div>
-              <div><p className="text-sm text-muted-foreground">Remaining</p><p className="text-xl font-bold">{v(pRem)}</p></div>
-              <div><p className="text-sm text-muted-foreground">Goal</p><p className="text-xl font-bold">{v(pGoal)}</p></div>
+            <div className={isKb ? "grid grid-cols-3 gap-3 mx-[10px] mb-4" : "flex gap-6 mx-[10px] mb-4"}>
+              <div><p className="text-sm text-muted-foreground">Completed</p><p className={`font-black text-[#0ab8b2] text-xl ${isKb ? "whitespace-nowrap" : ""}`}>{v(pDone)}</p>{isKb && <p className="text-xs text-muted-foreground whitespace-nowrap">{workoutLabel(pWorkouts)}</p>}</div>
+              <div><p className="text-sm text-muted-foreground">Remaining</p><p className={`text-xl font-bold ${isKb ? "whitespace-nowrap" : ""}`}>{v(pRem)}</p></div>
+              <div><p className="text-sm text-muted-foreground">Goal</p><p className={`text-xl font-bold ${isKb ? "whitespace-nowrap" : ""}`}>{v(pGoal)}</p></div>
             </div>
             <div className="mb-2 h-3 rounded-full overflow-hidden bg-[#3b404f] mx-[10px]">
               <div className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full" style={{ width: `${Math.min(100, pGoal ? (pDone / pGoal) * 100 : 0)}%` }} />

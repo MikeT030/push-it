@@ -1,5 +1,7 @@
 # Task roadmap
 
+- [x] Add kettlebell workout labels and weekly dots; Kettlebell-only group targets sum all saved plans, daily rounded weekly/7; 115 tests pass and temporary-account simulated checks cover three themes at 375px/desktop, periods, no goals/workouts, fade/reduced motion and unchanged Push-ups/Combined with no writes.
+
 - [x] Restyle only the We Push discipline switcher as round icons; temporary-account browser checks with read-only simulated data pass in three themes at 375px/desktop, including taps, keyboard, swipe, pressed/reduced-motion states, feature visibility and unchanged period markup.
 
 - [x] Update only kettlebell goal option wording in Welcome, Recalibrate and Admin Demo Welcome; 96 tests pass, live options show 100/150/150, custom demo conversion and unchanged selection checked without writes in all three themes on phone and desktop.
