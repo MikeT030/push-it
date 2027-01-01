@@ -188,7 +188,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: W
         format(weeklyData.days[6]?.date ?? challengeToday(), "yyyy-MM-dd")
       )
     : 0;
-  const kbWorkoutTarget = isKb ? training.weeklyKbWorkoutsTarget : 0;
+  const kbWorkoutTarget = isKb ? (training.weeklyKbWorkoutsTarget ?? 0) : 0;
   const kbWorkoutPct = isKb ? workoutProgress(weekWorkouts, kbWorkoutTarget) : 0;
 
   if (!isLoaded) {
