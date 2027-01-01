@@ -35,7 +35,7 @@ export default function KettlebellExercisesPanel() {
 
   return <Sheet open={open} onOpenChange={setOpen}>
     <SheetTrigger asChild>
-      <button className="header-action-circle w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80" aria-label="Open Kettlebell exercises">
+      <button className="w-8 h-8 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity" aria-label="Open Kettlebell exercises">
         <KettlebellIcon className="w-5 h-5 text-white" />
       </button>
     </SheetTrigger>
