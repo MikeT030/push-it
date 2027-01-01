@@ -218,7 +218,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Section Label */}
-        <h2 className="text-foreground mb-[20px] text-2xl font-bold animate-fade-in" style={{ animationDelay: "0.05s" }}>
+        <h2 className="text-foreground mb-[20px] text-2xl font-bold animate-fade-in text-center" style={{ animationDelay: "0.05s" }}>
           Profile
         </h2>
 
