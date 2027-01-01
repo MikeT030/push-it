@@ -36,7 +36,7 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
         <PushTheRightWayPanel
           trigger={
             <button
-              className="header-action-circle w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+              className="header-action-circle w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
               aria-label="Open Push the Right Way"
             >
               <BookOpen className="w-5 h-5 text-white" />
@@ -49,7 +49,7 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
           colorVariant="sky"
           trigger={
             <button
-              className="header-action-circle w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+              className="header-action-circle w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
               aria-label="Get your insights"
             >
               <Lightbulb className="w-5 h-5 text-white" />
@@ -60,7 +60,7 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
 
       <button
         onClick={() => navigate("/profile")}
-        className="w-8 h-8 mr-2 shrink-0 rounded-full overflow-hidden flex items-center justify-center hover:opacity-80 transition-opacity"
+        className="w-11 h-11 mr-2 shrink-0 rounded-full overflow-hidden flex items-center justify-center hover:opacity-80 transition-opacity"
         style={{
           background: avatar ? "linear-gradient(135deg, #BEE7FD, #ECF5FF)" : "transparent",
           border: avatar ? "none" : "1px solid white",
@@ -77,7 +77,7 @@ const HeaderActionMenu = ({ userId, allEntries }: HeaderActionMenuProps) => {
       <button
         type="button"
         onClick={() => setMenuOpen((open) => !open)}
-        className="header-action-circle w-8 h-8 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+        className="header-action-circle w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
         aria-label="Menu"
         aria-expanded={menuOpen}
         aria-controls={menuId}
