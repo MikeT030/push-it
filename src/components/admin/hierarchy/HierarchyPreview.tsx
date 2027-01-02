@@ -3,7 +3,7 @@ import { AnimatedValue, PreviewTrack as Track } from "./PreviewMotion";
 import { createPortal } from "react-dom";
 import { useMemo, useState, type ReactNode } from "react";
 import { addDays, differenceInCalendarDays, eachDayOfInterval, endOfWeek, format, startOfWeek, subDays } from "date-fns";
-import { Layers, Users, ChevronRight, Minus, Flame } from "lucide-react";
+import { Layers, Users, ChevronRight, Minus, Flame, TrendingUp } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
@@ -22,6 +22,7 @@ import HeaderActionMenu from "@/components/HeaderActionMenu";
 import LeaderboardPodium, { type UserProgress } from "@/components/LeaderboardPodium";
 import LeaderboardListView from "@/components/LeaderboardListView";
 import ProgressRing from "@/components/ProgressRing";
+import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
 import CalendarSection from "@/components/CalendarSection";
 import WeeklyBarChart from "@/components/WeeklyBarChart";
 import { GroupWeeklyBars, GroupHorizontalTierBar } from "@/components/group/GroupTierBar";
@@ -32,12 +33,25 @@ import MiniGameSelectorLayer from "@/components/MiniGameSelectorLayer";
 import BrickBreakerGame from "@/components/BrickBreakerGame";
 import SpaceShooterGame from "@/components/SpaceShooterGame";
 import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
+import megaphoneAsset from "@/assets/megaphone.svg.asset.json";
+import rocketAsset from "@/assets/rocket.svg.asset.json";
 import { readOnlyAction, todayMembers } from "./previewRules";
 
 const fmt = (n: number) => n.toLocaleString();
+const formatTargetDiff = (diff: number) => {
+  if (diff === 0) return "±0";
+  const sign = diff > 0 ? "+" : "−", abs = Math.abs(diff);
+  if (abs < 1000) return `${sign}${Math.min(abs, 999)}`;
+  const k = abs / 1000;
+  if (k >= 100) return `${sign}${Math.round(k)}k`;
+  if (k >= 10) return `${sign}${k.toFixed(1).replace(/\.0$/, "")}k`;
+  return `${sign}${k.toFixed(2).replace(/\.00$/, "")}k`;
+};
 const Heading = ({ children }: { children: ReactNode }) => <h3 className="hierarchy-heading hierarchy-card-heading text-xl text-foreground">{children}</h3>;
 const Card = ({ children, label }: { children: ReactNode; label: string }) => <section aria-label={label} className="hierarchy-card card-glass animate-slide-up space-y-4">{children}</section>;
 const Total = ({ value, target, unit }: { value: number; target: number; unit?: string }) => <span data-testid="preview-total" data-total={value} data-target={target} className="hierarchy-number text-right text-muted-foreground text-sm"><strong className="text-foreground text-xl"><AnimatedValue value={value} /></strong> / {fmt(Math.round(target))}{unit && ` ${unit}`}</span>;
+const TargetDiffIcon = ({ diff }: { diff: number }) => <span aria-hidden="true" className="w-5 h-5 shrink-0" style={{ backgroundColor: "#00C3FF", mask: `url(${diff >= 0 ? rocketAsset.url : megaphoneAsset.url}) center / contain no-repeat`, WebkitMask: `url(${diff >= 0 ? rocketAsset.url : megaphoneAsset.url}) center / contain no-repeat` }} />;
+const Kpi = ({ label, value, unit, icon, title }: { label: string; value: ReactNode; unit?: string; icon: ReactNode; title?: string }) => <div title={title} className="hierarchy-kpi flex-shrink-0 min-w-[104px] rounded-2xl border border-[var(--surface-border)] bg-card/40 p-3"><div className="flex items-center gap-2 mb-2">{icon}<p className="text-xs text-muted-foreground whitespace-nowrap">{label}</p></div><p className="text-xl font-black text-foreground">{value}{unit && <span className="text-sm font-medium text-muted-foreground ml-1">{unit}</span>}</p></div>;
 const DisciplineIcon = ({ mode }: { mode: GroupMode }) => mode === "pushups" ? <MuscleIcon className="h-5 w-5" fill="currentColor" /> : mode === "combined" ? <Layers className="h-5 w-5" /> : <span className="h-5 w-5" style={{ backgroundColor: "currentColor", mask: `url(${kettleBellAsset.url}) center / contain no-repeat`, WebkitMask: `url(${kettleBellAsset.url}) center / contain no-repeat` }} />;
 const Disciplines = ({ mode, modes, onChange }: { mode: GroupMode; modes: GroupMode[]; onChange: (mode: GroupMode) => void }) => <div role="group" aria-label="Preview discipline" className="hierarchy-disciplines flex flex-wrap items-center justify-start gap-2 py-1">{modes.map(m => <button key={m} type="button" aria-pressed={mode === m} aria-label={groupModeLabel(m)} onClick={() => onChange(m)} className={`h-11 shrink-0 flex items-center justify-center gap-2 rounded-full border px-3 ${mode === m ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}><DisciplineIcon mode={m} /><span className="text-[11px] leading-[14px] whitespace-nowrap">{groupModeLabel(m)}</span></button>)}</div>;
 
@@ -111,6 +125,19 @@ function Preview({ kind }: { kind: "you" | "we" }) {
   const personalKbDate = projectWorkoutGoalDate(completedWorkouts, goalWorkouts, personalKb.settings.workouts, today);
   const ownAverage = dayOfYear ? total / dayOfYear : 0;
   const personalCompletion = personal.getGoalCompletionDate();
+  const personalTotal = personal.getTotalPushUps(), personalGoal = personal.yearlyGoal;
+  const personalAverage = dayOfYear ? personalTotal / dayOfYear : 0, avgDaily = Math.round(personalAverage);
+  const avgProgress = personal.dailyTarget > 0 ? Math.round(avgDaily / personal.dailyTarget * 100) : 0;
+  const personalEntryDates = personal.getDaysWithEntries();
+  const firstEntryTime = personalEntryDates.length ? Math.min(...personalEntryDates.map(d => new Date(d).getTime())) : today.getTime();
+  const activeDays = Math.max(1, differenceInCalendarDays(today, new Date(firstEntryTime)) + 1);
+  const activeAverage = personalTotal / activeDays, remaining = Math.max(0, personalGoal - personalTotal);
+  const projectedDate = activeAverage > 0 ? new Date(today.getTime() + remaining / activeAverage * 24 * 60 * 60 * 1000) : null;
+  const projectedDays = projectedDate ? Math.max(0, differenceInCalendarDays(projectedDate, today)) : 0;
+  const projectedDateLabel = projectedDate && projectedDays <= 3650 ? format(projectedDate, projectedDate.getFullYear() === year ? "d. MMM" : "d. MMM yy") : "—";
+  const targetDiff = personalTotal - Math.round(activeDays * personal.dailyTarget);
+  const targetLabel = targetDiff === 0 ? "On Tgt" : targetDiff > 0 ? "Above Tgt" : "Below Tgt";
+  const exactTargetDiff = `${targetDiff >= 0 ? "+" : "−"}${Math.abs(targetDiff).toLocaleString()}`;
   const paceLine = kind === "we" ? `${groupPace} · average progress ${Math.round(training.averageProgress)}%` : isKb ? `${personalKbPace ? `${personalKbPace.status === "on" ? "On pace" : personalKbPace.status === "ahead" ? "Ahead of pace" : "Behind pace"} · ` : ""}${personalKbDate ? `Workout goal on ${format(personalKbDate, "MMM d")}` : "Start training to see your workout goal date"}` : total >= goal && personalCompletion ? `Goal reached ${format(personalCompletion, "MMM d")}` : ownAverage > 0 ? `Average ${fmt(Math.round(ownAverage))} PU / day · goal on ${format(addDays(today, Math.max(0, (goal - total) / ownAverage)), "MMM d")}` : "Start logging to see your projected completion date";
   const loading = flag.isLoading || profilesQuery.isLoading || entriesQuery.isLoading || progressQuery.isLoading || (full && kbQuery.isLoading) || (kind === "you" && (!personal.isLoaded || personalKb.isLoading));
   const error = flag.isError || profilesQuery.isError || entriesQuery.isError || progressQuery.isError || (full && kbQuery.isError) || (kind === "you" && (personal.isError || personalKb.isError));
@@ -143,7 +170,14 @@ function Preview({ kind }: { kind: "you" | "we" }) {
             <div className="text-center hierarchy-number"><strong className="text-6xl">{fmt(selfToday)}</strong><span className="text-2xl text-muted-foreground"> / {fmt(selfTarget)}{isKb ? " min" : ""}</span></div>
             <div className="flex items-center justify-center gap-3"><button type="button" disabled onClick={readOnlyAction} aria-label="Read-only decrease" className="w-11 h-11 rounded-full border border-border text-muted-foreground flex items-center justify-center"><Minus className="w-5 h-5" /></button><div aria-label="Read-only workout control" className="pointer-events-none"><ProgressRing progress={selfTarget ? selfToday / selfTarget * 100 : 0} size={155} enableAnimation enableGlow label="Push it" /></div></div>
             <p className="text-center text-xs text-muted-foreground">Read-only preview · log workouts in Profile</p>
-            {!isKb && <div className="flex justify-center flex-wrap gap-2 text-xs"><span className="bg-[var(--surface-chip)] rounded-full px-2 py-1 flex gap-1"><Flame className="w-3 h-3 text-primary" /><strong>{personal.getCurrentStreak()}d</strong> streak</span><span className="bg-[var(--surface-chip)] rounded-full px-2 py-1">Ø <strong>{Math.round(ownAverage)}</strong> / day</span><span className="bg-[var(--surface-chip)] rounded-full px-2 py-1">Best <strong>{personal.getMaxSingleDay()}</strong></span></div>}
+            {!isKb && <div data-horizontal-scroll role="group" aria-label="Today key figures" className="hierarchy-kpis scrollbar-hide flex gap-3 overflow-x-auto pb-1">
+              <Kpi label="Most PU" value={personal.getMaxSingleDay()} icon={<MuscleIcon className="w-5 h-5 text-[#d291df]" fill="currentColor" />} />
+              <Kpi label="Avg. daily" value={avgDaily} icon={<span aria-hidden="true" className="text-xl font-bold text-primary">Ø</span>} />
+              <Kpi label={`${Math.round(personalGoal / 1000)}k on`} value={projectedDateLabel} icon={<MultiColorTargetIcon className="w-5 h-5 shrink-0" />} />
+              <Kpi label={targetLabel} value={formatTargetDiff(targetDiff)} title={exactTargetDiff} icon={<TargetDiffIcon diff={targetDiff} />} />
+              <Kpi label="Streak" value={personal.getCurrentStreak()} icon={<Flame className="w-5 h-5 text-[#FF2C2C]" fill="currentColor" />} />
+              <Kpi label="Avg. prog." value={avgProgress} unit="%" icon={<TrendingUp className="w-5 h-5 text-[#5C33FF]" />} />
+            </div>}
           </Card>
           <div className="space-y-2"><div className="flex items-center gap-2"><div className="flex -space-x-2">{profiles.filter(p => pushed.has(p.id)).slice(0, 3).map(p => { const avatar = getAvatarById(p.avatar_url); return <span key={p.id} className="w-7 h-7 rounded-full bg-secondary border border-border overflow-hidden flex items-center justify-center text-xs">{avatar ? <img src={avatar.src} alt={p.display_name ?? "Member"} /> : (p.display_name ?? "M").charAt(0)}</span>; })}</div><p className="text-xs text-muted-foreground"><strong className="text-foreground">{pushed.size} of {profiles.length}</strong> already pushed today</p></div><Track value={pushed.size} target={profiles.length} /></div>
         </>}
