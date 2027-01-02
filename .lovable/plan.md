@@ -1,67 +1,71 @@
-# Security and robustness fixes
+# Admin hierarchy redesign previews
 
-No screen, calculation or feature changes, and no stored data is deleted or altered.
+## Scope
 
-## Report: existing rows against the new limits
+Create **Demo – Hierarchy redesign** in Admin with **You Push** and **We Push** preview tabs. Neither this section nor the referenced You Push hierarchy preview exists in the current Admin page, so both will be added together.
 
-Checked on the live data, Jan 2, 2027 (Berlin):
+The previews use read-only real data for the signed-in admin and their existing cohort. They do not replace the live pages, change calculations, save workouts, change goals or themes, or modify the existing fictional Demo – We Push sandbox.
 
-| Check | Rows | Violations |
-| --- | --- | --- |
-| Push-up count outside 0–2000 | 1,480 | 0 (lowest 1, highest 1,000) |
-| Push-up date later than tomorrow | 1,480 | 0 (latest Jan 1, 2027) |
-| Kettlebell date later than tomorrow | 0 | 0 |
+The two attached images guide layout and visual hierarchy only. Existing app components, icons, theme colors, backgrounds, noise, glass, animations and interaction behavior take priority. Archivo condensed headings will be added only within these previews; ordinary app typography remains unchanged.
 
-Nothing blocks the new limits. I will run the same check again just before applying them.
+## 1. Shared preview frame
 
-## Decisions at approval
+- Mount the new section behind the existing Admin permission guard; load its preview content only when opened.
+- Provide You Push and We Push tabs, showing one preview at a time at phone width and keeping them next to each other in the tab control.
+- Share the group identity line and existing collapsible header action pill between previews. Use the real group identity when available; do not invent a group name or membership.
+- Keep profile/menu icons visible and additional actions collapsed initially. Opening the menu must fit at 375px without losing icons or covering headings.
+- Preserve the app’s theme-dependent page background, moving gradients, noise and glass effects inside the preview frame.
+- Provide loading, empty and failure states. Never substitute fabricated numbers for unavailable data.
 
-- No extra 0–2000 rule; the existing 1,000 per day limit stays the only one.
-- A rollback for the previous read rules is prepared and shown, not run.
-- Group totals are reported before and after.
+## 2. You Push preview
 
-## 1. Real and demo accounts separated in the database
+Follow the personal reference from top to bottom:
 
-There are 12 real and 3 demo accounts. Today every signed-in account can read both groups directly from the database; only the app filters them.
+1. Group/header row, muted date, and large condensed **DAY [n] / [year length]** heading using the challenge calendar.
+2. Existing Push-ups and Kettlebell icons, with the selected discipline emphasized. Keep the existing kettlebell visibility gate.
+3. TODAY card: completed count and existing daily target, yesterday/last-workout information as applicable, existing progress ring and stat chips. The pictured workout controls remain visibly read-only: taps cannot log or change data, including through keyboard input or press-and-hold.
+4. Group participation strip with actual avatars, participation count and progress.
+5. THIS WEEK card using the existing chart and its animations, colors and tooltips.
+6. Compact CALENDAR strip opening a read-only calendar view.
+7. Current-year total/goal card with the existing progress and pace information.
 
-- Real accounts can read only real accounts, and demo accounts only demo accounts, for profiles, push-ups, counter workouts and kettlebell entries.
-- Everyone can still read their own rows. Both admins can still read everything.
-- Kettlebell entries also stay hidden from anyone who has no kettlebell access yet.
-- Adding, editing and deleting your own rows works as before. The filter in the app stays as it is.
-- Group kettlebell totals, yearly progress and past-year standings already read with the viewer's own permissions, so they inherit the new rules. I will confirm this with real requests.
+Use existing personal data readers and calculations. Kettlebell remains workout-first wherever the live app is workout-first; do not convert its plan into a new daily goal to match the picture.
 
-One effect: in the avatar picker, demo users will no longer see avatars taken by real users as "taken", and the other way round. This follows directly from the separation.
+## 3. We Push preview
 
-## 2. Data limits
+1. Shared group/header row, muted condensed **[members] MEMBERS · [n] PUSHED TODAY**, and **LEADERBOARD** heading.
+2. Existing round Push-ups, Combined and Kettlebell icons. The selected icon expands into a labeled pill; Combined defaults when the existing gate permits it, otherwise use Push-ups only.
+3. **TOP 3** on the left and a compact **Week | Month | Year** control on the right, defaulting to Week.
+4. Compact existing podium: real avatar, name, total and one small split/workout line. Combined shows push-ups and minutes; Kettlebell shows workouts. Hide streak, average and goal badge only in this preview variant; preserve the existing rank colors and animation.
+5. **Full ranking · streaks & averages** opens the existing detailed list within a preview layer. Preserve existing discipline-specific details and player-card behavior, without navigating away to a redesigned live screen.
+6. TODAY card: total/target, group progress bar, four members sorted by value, existing animated member bars and combined split bars, plus **All [n] ›** to reveal the remaining members. Preserve the existing rule that the Daily group card is hidden for Kettlebell.
+7. THIS WEEK card: total/target and existing group chart with animations, tooltips and workout markers.
+8. **GROUP GOAL [current year]** card: large teal completed number, muted goal, thin progress bar and one existing pace line. The year follows the challenge year rather than being permanently fixed to 2027.
 
-- Push-up count: unchanged, 0–1,000.
-- Push-up and kettlebell dates: no later than tomorrow in Berlin time.
+All displayed values, targets, conversion and ranking rules come from the existing live We Push path. No new group target or forecast formula is introduced.
 
-## 3. Demo deletion
+## 4. Reuse and isolation
 
-Deletion is allowed only when the profile is marked as a demo account. The marker in the account's sign-in metadata no longer counts. No current account relies on that marker alone, so all 3 demo accounts stay deletable.
-
-## 4. Tests
-
-- Add a `test` script that runs all existing test files (20 files, 129 tests, all passing now).
-- Add tests for the demo deletion rule: demo profile is deleted, real profile is refused, real profile with only a demo marker is refused, non-admin is refused.
-
-## How I will check it
-
-1. Create one temporary demo account. Signed in as it, confirm that it reads only demo rows in all four tables, both group views and the past-year standings.
-2. With it, confirm that 1,001 push-ups and a date after tomorrow are refused, and that a normal entry for today is saved.
-3. Confirm that an admin still sees both groups, and compare group totals before and after.
-4. Check the real-member view with a read-only simulation, without signing in as anyone.
-5. Delete the temporary account through the updated deletion. Your existing accounts are not touched.
+- Extend shared components only with optional presentation/read-only variants whose defaults preserve current behavior.
+- Reuse the existing podium, detailed ranking, progress ring, charts, bars, calendar, header actions and discipline icons. Extract the detailed ranking from its page-local definition if necessary rather than duplicating it.
+- Keep preview composition and preview-only styling under the admin hierarchy module. Reuse existing data hooks and calculation helpers; do not import the fictional sandbox’s data.
+- Avoid mounting write-enabled personal cards unchanged. Read-only protection must exist at the callback level, not just by hiding a button.
+- No database migration, policy change or new stored preference is needed.
 
 ## Technical details
 
-- One migration:
-  - `public.same_cohort_user_ids()`: `STABLE SECURITY DEFINER`, fixed `search_path`, returns ids whose `is_test` equals the caller's. Execute is granted to `authenticated` and `service_role` only. It is a set-returning form of the suggested `same_cohort(target_user_id)`, so it runs once per query instead of once per row, and it avoids recursive RLS on `profiles`.
-  - Replaces the four SELECT policies with: own row OR admin (`has_role`) OR `user_id IN (SELECT same_cohort_user_ids())`. On `kettlebell_entries` this is combined with `can_use_kettlebell()`.
-  - `count_bounds` (0–1000) on `push_up_entries` is unchanged.
-  - One `BEFORE INSERT OR UPDATE OF date` trigger function for both entry tables. A trigger is used because a CHECK must not depend on the current time.
-- `user_progress` and `group_kettlebell_daily` are `security_invoker` views, and `past_year_group_standings` is a `SECURITY INVOKER` function, so none needs a rewrite.
-- `supabase/functions/delete-demo-account/index.ts`: remove the `user_metadata` check, then deploy.
-- `package.json`: `"test": "bun test src"`. New file: `src/lib/deleteDemoAccount.test.js`.
-- The database rules and the deletion go live immediately, without publishing.
+- New admin preview module under `src/components/admin/hierarchy/`, mounted from `AdminPage` through the existing accordion and permission guard.
+- Existing readers: `usePushUpData`, group hooks in `useGroupData`, and the gated personal kettlebell reader.
+- Existing group projection helpers: `groupTraining`, `rankTraining`, shared tier bars and workout helpers. Use `challengeYear` / `useCalendarYear` for date bounds and labels.
+- Add narrowly scoped presentation options to shared components where needed. Their live defaults must remain unchanged.
+- Add an Archivo condensed font and preview-scoped heading class using the existing Tailwind/CSS setup and semantic tokens. Keep nonnumeric labels normal weight elsewhere; the condensed heading treatment is limited to this requested preview.
+
+## Verification
+
+- Check both previews at 375px, 393px and desktop size in Classic, Midnight and Frost, without saving a theme preference.
+- Confirm no horizontal overflow, overlapping menu actions, clipped labels or cut-off totals. Check long member names and empty data explicitly.
+- Exercise preview switching, menu opening/closing, disciplines, leaderboard periods, full ranking, all-member list, chart tooltips and calendar opening.
+- Confirm non-admin access remains blocked and that preview interactions send no workout, goal or theme writes.
+- Compare preview totals and targets with the corresponding live readers for the same discipline, date and period.
+- Add small tests for any new read-only callback guard or preview data-selection rule, then run the existing `bun run test` suite and check the fresh build result.
+- Recheck the live You Push and We Push screens plus the existing Demo – We Push sandbox to ensure their layouts and behavior remain unchanged.
