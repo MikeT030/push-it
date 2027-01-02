@@ -138,7 +138,7 @@ export default function ProductionCalendar({ selectedDate, onSelectedDateChange,
         <h2 className={`text-lg text-foreground font-semibold ${headingClassName ?? ""}`}>Calendar</h2>
         {isCalendarOpen ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}
       </div>
-      <div className="h-px mx-[10px] bg-[#3b404f] mb-[16px]" />
+      <div aria-hidden="true" className="h-px mb-[16px]" />
       <p className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2 pl-[10px] pr-[10px]">{format(visibleMonth, "MMMM yyyy")}</p>
       <div ref={miniScrollRef} onClick={(e) => e.stopPropagation()} className="flex gap-2 overflow-x-auto scrollbar-hide snap-x snap-mandatory pt-[4px] pb-[4px] ml-[8px] mr-[12px] px-[6px]">
         {miniDays.map((day) => {
