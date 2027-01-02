@@ -114,7 +114,8 @@ Deno.serve(async (req) => {
     if (!isAdmin) {
       const active = await countActiveDemoAccounts(supabaseUrl, serviceKey);
       if (active >= MAX_ACTIVE_DEMO_ACCOUNTS) {
-        return json({ error: 'The demo is fully booked right now. Please try again later.' }, 429);
+        // Expected availability outcomes must not be reported as runtime failures.
+        return json({ available: false, code: 'DEMO_FULL', error: 'The demo is fully booked right now. Please try again later.' }, 200);
       }
 
       const serviceHeaders = {
@@ -131,8 +132,8 @@ Deno.serve(async (req) => {
       if (!claimRes.ok) throw new Error(`demo network claim failed: ${claimRes.status}`);
       if ((await claimRes.json()) !== true) {
         return json(
-          { error: 'A demo was already started from your network today. Please try again tomorrow.' },
-          429,
+          { available: false, code: 'DEMO_NETWORK_LIMIT', error: 'A demo was already started from your network today. Please try again tomorrow.' },
+          200,
         );
       }
       // A visitor whose demo could not be created must be able to try again.

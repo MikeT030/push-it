@@ -65,6 +65,10 @@ const DemoAccountsCard = () => {
     setCreating(true);
     try {
       const { data, error } = await supabase.functions.invoke("create-demo-account", { body: {} });
+      if (!error && data?.available === false) {
+        toast.message(data.error || "The demo is unavailable right now. Please try again later.");
+        return;
+      }
       if (error || !data?.email || !data?.password) {
         toast.error("Could not create a demo account. Please try again.");
         return;

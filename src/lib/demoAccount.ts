@@ -14,6 +14,7 @@ export const readDemoAccountResponse = async (res: Response): Promise<DemoAccoun
   const message = typeof data?.error === "string" && data.error ? data.error : fallback;
   // A daily limit or full pool is an expected refusal, not an application failure.
   if (res.status === 429) return { available: false, message };
+  if (res.ok && data?.available === false) return { available: false, message };
   if (!res.ok || typeof data?.email !== "string" || !data.email ||
       typeof data?.password !== "string" || !data.password) throw new Error(message);
   return { available: true, credentials: { email: data.email, password: data.password } };
