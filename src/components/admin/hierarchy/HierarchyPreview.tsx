@@ -35,7 +35,7 @@ import kettleBellAsset from "@/assets/kettle_bell_2.svg.asset.json";
 import { readOnlyAction, todayMembers } from "./previewRules";
 
 const fmt = (n: number) => n.toLocaleString();
-const Heading = ({ children }: { children: ReactNode }) => <h3 className="hierarchy-heading text-xl text-foreground">{children}</h3>;
+const Heading = ({ children }: { children: ReactNode }) => <h3 className="hierarchy-heading hierarchy-card-heading text-xl text-foreground">{children}</h3>;
 const Card = ({ children, label }: { children: ReactNode; label: string }) => <section aria-label={label} className="hierarchy-card card-glass animate-slide-up space-y-4">{children}</section>;
 const Total = ({ value, target, unit }: { value: number; target: number; unit?: string }) => <span data-testid="preview-total" data-total={value} data-target={target} className="hierarchy-number text-right text-muted-foreground text-sm"><strong className="text-foreground text-xl"><AnimatedValue value={value} /></strong> / {fmt(Math.round(target))}{unit && ` ${unit}`}</span>;
 const DisciplineIcon = ({ mode }: { mode: GroupMode }) => mode === "pushups" ? <MuscleIcon className="w-5 h-5" /> : mode === "combined" ? <Layers className="w-5 h-5" /> : <img src={kettleBellAsset.url} alt="" className="w-5 h-5 brightness-0 invert" />;
