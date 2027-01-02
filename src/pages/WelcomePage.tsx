@@ -43,6 +43,7 @@ const WelcomePage = () => {
     subheadline="First, set your personal push-up goal."
     tiers={[50, 60, 70, 82]}
     mode="absolute"
+    showEoyInput
     showBackButton={false}
     contentOffsetY={-12}
     infoText={null}

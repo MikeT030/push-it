@@ -1,6 +1,9 @@
 // Pure helpers for the admin-only "Demo Welcome" sandbox. No backend access here.
 export const DEMO_PUSHUP_TIERS = [50, 60, 70, 82];
 export const KB_MIN_PER_WEEK = 18;
+/** Daily estimate for a demo end-of-year goal; demo workouts start at zero. */
+export const demoEoyDaily = (goal: number, daysRemaining: number) =>
+  Math.ceil(Math.max(0, Math.floor(goal)) / Math.max(1, daysRemaining));
 export const KB_WEEKLY_OPTIONS = [
   { minutes: 18, hint: "1 workout" },
   { minutes: 36, hint: "2 workouts" },

@@ -1,8 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { isValidKbGoal, kbHoursPerYear, kbMinutesByYearEnd, secondaryLabel, summaryLine } from "./demoWelcome";
+import { demoEoyDaily, isValidKbGoal, kbHoursPerYear, kbMinutesByYearEnd, secondaryLabel, summaryLine } from "./demoWelcome";
 
 describe("Demo Welcome kettlebell goal", () => {
+  test("end-of-year goal shows the daily estimate rounded up over remaining days", () => {
+    expect(demoEoyDaily(18250, 365)).toBe(50);
+    expect(demoEoyDaily(18250, 364)).toBe(51);
+    expect(demoEoyDaily(0, 364)).toBe(0);
+  });
   test("Admin Welcome opens local demo state, never the real goal-saving screen", () => {
     const admin = readFileSync(new URL("../pages/AdminPage.tsx", import.meta.url), "utf8");
     const demo = readFileSync(new URL("../components/admin/DemoWelcome.tsx", import.meta.url), "utf8");

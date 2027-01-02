@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { projectedWorkoutCount } from "@/lib/yearlyTrainingSetup";
 import {
   DEMO_PUSHUP_TIERS,
+  demoEoyDaily,
   KB_MIN_PER_WEEK,
   KB_WEEKLY_OPTIONS,
   isValidKbGoal,
@@ -63,8 +64,9 @@ const Footer = () => (
 
 const DemoWelcome = () => {
   const [step, setStep] = useState<Step>("pushups");
-  const [selected, setSelected] = useState<number | "custom" | null>(null);
+  const [selected, setSelected] = useState<number | "custom" | "eoy" | null>(null);
   const [customValue, setCustomValue] = useState("");
+  const [eoyValue, setEoyValue] = useState("");
   const [pushupGoal, setPushupGoal] = useState<number | null>(null);
   const [kbSelected, setKbSelected] = useState<number | "custom" | null>(null);
   const [kbCustom, setKbCustom] = useState("");
@@ -86,9 +88,10 @@ const DemoWelcome = () => {
     return Math.max(1, differenceInCalendarDays(endOfYear(today), today) + 1);
   }, []);
 
+  const eoyDaily = demoEoyDaily(Number(eoyValue) || 0, daysRemaining);
   const dailyValue =
-    selected === "custom" ? Math.max(0, Math.floor(Number(customValue) || 0)) : typeof selected === "number" ? selected : 0;
-  const hasPushupChoice = dailyValue > 0;
+    selected === "eoy" ? eoyDaily : selected === "custom" ? Math.max(0, Math.floor(Number(customValue) || 0)) : typeof selected === "number" ? selected : 0;
+  const hasPushupChoice = dailyValue > 0 && (selected !== "eoy" || eoyDaily <= 1000);
 
   const kbCustomMinutes = Math.max(0, Math.floor(Number(kbCustom) || 0));
   const kbValue = kbSelected === "custom" ? kbCustomMinutes : typeof kbSelected === "number" ? kbSelected : 0;
@@ -98,6 +101,7 @@ const DemoWelcome = () => {
     setStep("pushups");
     setSelected(null);
     setCustomValue("");
+    setEoyValue("");
     setPushupGoal(null);
     setKbSelected(null);
     setKbCustom("");
@@ -172,6 +176,35 @@ const DemoWelcome = () => {
                   by Dec 31
                 </span>
               </div>
+            </div>
+            <div role="button" tabIndex={-1} onClick={() => setSelected("eoy")} className={cn(cardClass(selected === "eoy"), "cursor-pointer")}>
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="flex items-center gap-2 flex-1">
+                  <Input
+                    type="number"
+                    min={1}
+                    max={999999}
+                    inputMode="numeric"
+                    aria-label="Your end-of-year push-up goal"
+                    value={eoyValue}
+                    onChange={(e) => {
+                      setEoyValue(e.target.value);
+                      setSelected("eoy");
+                    }}
+                    onFocus={() => setSelected("eoy")}
+                    placeholder="Your goal"
+                    className={cn(
+                      "h-9 w-28 bg-transparent border-0 border-b text-foreground placeholder:text-muted-foreground px-0 font-bold",
+                      selected === "eoy" ? "border-[#0ABAB5]" : "border-[#EEEEEE]",
+                    )}
+                  />
+                  <span className={cn("text-sm", selected === "eoy" ? "text-[#0ABAB5]" : "text-white")}>PU / EOY</span>
+                </div>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                  ≈ <span className="font-bold text-white">{(selected === "eoy" ? eoyDaily : 0).toLocaleString()}</span> PU / day
+                </span>
+              </div>
+              {selected === "eoy" && eoyDaily > 1000 && <p className="text-xs text-destructive mt-2">That would need more than 1,000 PU a day — pick a lower goal.</p>}
             </div>
           </div>
 

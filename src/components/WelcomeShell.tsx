@@ -397,6 +397,7 @@ const WelcomeShell = ({
                         }}
                         onFocus={() => setSelected("eoy")}
                         placeholder="Your goal"
+                        aria-label="Your end-of-year push-up goal"
                         className={cn(
                           "h-9 w-28 bg-transparent border-0 border-b text-foreground placeholder:text-muted-foreground px-0 font-bold",
                           selected === "eoy"

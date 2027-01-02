@@ -67,6 +67,7 @@ const WelcomeRecalibratePage = () => {
     tiers={[50, 60, 70, 82]}
     currentDailyGoal={isLoaded ? dailyTarget : undefined}
     mode="additive"
+    showEoyInput
     successToast="Goal recalibrated. Keep pushing!"
     contentOffsetY={-12}
     showCloseButton
