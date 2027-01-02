@@ -1,0 +1,2 @@
+CREATE POLICY "Admins read frozen design snapshots" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'admin-design-snapshots' AND (SELECT public.has_role((SELECT auth.uid()), 'admin')));
+CREATE POLICY "Admins create frozen design snapshots" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'admin-design-snapshots' AND (SELECT public.has_role((SELECT auth.uid()), 'admin')));

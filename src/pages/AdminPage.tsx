@@ -1,4 +1,5 @@
 import HierarchyPreview from "@/components/admin/hierarchy/HierarchyPreview";
+import FrozenProductionPages from "@/components/admin/hierarchy/FrozenProductionPages";
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, Shield, Download, Users, Target } from "lucide-react";
@@ -431,6 +432,10 @@ const AdminPage = () => {
 
         <DemoAccordion value="demo-hierarchy" title="Demo – Hierarchy redesign" description="Read-only real-data previews. Your workouts and goals cannot change here.">
           {(open) => open ? <HierarchyPreview /> : null}
+        </DemoAccordion>
+
+        <DemoAccordion value="saved-production" title="Saved – Production pages" description="Frozen You Push and We Push designs from 2 January 2027. Visual references only.">
+          {(open) => open ? <FrozenProductionPages /> : null}
         </DemoAccordion>
 
         {/* Demo – Disciplines */}

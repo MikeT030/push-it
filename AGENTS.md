@@ -20,3 +20,5 @@
 - Grant shared reads of user rows in RLS only through own row OR admin OR `same_cohort_user_ids()`, never `USING (true)`, so real and demo accounts stay separated on the server.
 - Run tests with `bun run test` (Bun's built-in runner over `src`), so no extra test dependency is needed.
 - Keep hierarchy redesign previews in `src/components/admin/hierarchy/` read-only and admin-mounted; reuse live readers and optional presentation variants, leaving live screens and the fictional sandbox unchanged.
+
+- Keep frozen production references in the private admin-design-snapshots bucket as immutable images, rendered only in Admin; never mount live pages or controls there, so redesigns and workout writes cannot alter the archive.

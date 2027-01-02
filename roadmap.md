@@ -1,4 +1,5 @@
 # Roadmap
 
-- [x] Add both read-only hierarchy previews in Admin using shared components and real cohort data.
-- [x] Verify mobile layout, themes, preview interactions, no writes and unchanged live screens; run tests.
+- [x] Capture frozen production You Push and We Push visual references.
+- [x] Save references privately and add them below the Admin hierarchy redesign.
+- [x] Verify references, privacy and mobile layout.
