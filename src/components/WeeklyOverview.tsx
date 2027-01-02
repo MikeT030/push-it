@@ -101,7 +101,7 @@ const WeeklyOverview = ({ hierarchy = false }: { hierarchy?: boolean } = {}) => 
         </div>
       </div>;
   }
-  if (hierarchy) return <Collapsible open={isOpen} onOpenChange={setIsOpen}><section aria-label="This week" className="hierarchy-card card-glass space-y-4">
+  if (hierarchy) return <Collapsible open={isOpen} onOpenChange={setIsOpen} className="col-span-2"><section aria-label="This week" className="hierarchy-card card-glass space-y-4">
     <CollapsibleTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 text-left"><h2 className="hierarchy-card-heading">This week</h2><span className="flex items-center gap-2"><span className="text-sm text-muted-foreground"><strong className="text-xl text-foreground">{weeklyData.total.toLocaleString()}</strong> / {weeklyData.weeklyTarget.toLocaleString()}</span>{isOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}</span></button></CollapsibleTrigger>
     <WeeklyBarChart days={weeklyData.days} dailyTarget={DAILY_TARGET} />
     <CollapsibleContent><WeekDetails days={weeklyData.days} /></CollapsibleContent>
