@@ -244,7 +244,13 @@ const NewGroupPage = () => {
         <h1 className="hierarchy-title">Leaderboard</h1>
       </header>
       {hasDisciplines && <div role="group" aria-label="We Push discipline" className="hierarchy-disciplines flex justify-start gap-2">
-        {(["pushups", "kettlebell"] as const).map(m => <button type="button" key={m} aria-label={groupModeLabel(m)} aria-pressed={mode===m} onClick={()=>setMode(m)} className={`h-11 rounded-full border px-3 flex items-center gap-2 ${mode===m ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>
+        {(["pushups", "kettlebell"] as const).map(m => <button type="button" key={m} aria-label={groupModeLabel(m)} aria-pressed={mode===m} tabIndex={mode===m ? 0 : -1} onClick={()=>setMode(m)} onKeyDown={e=>{
+          if (!["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+          e.preventDefault();
+          const modes=["pushups","kettlebell"] as const;
+          const index=e.key==="Home" ? 0 : e.key==="End" ? 1 : (modes.indexOf(m)+1)%2;
+          setMode(modes[index]);e.currentTarget.parentElement?.querySelectorAll<HTMLElement>("button")[index]?.focus();
+        }} className={`h-11 rounded-full border px-3 flex items-center gap-2 ${mode===m ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>
           {m === "pushups" ? <MuscleIcon className="h-5 w-5" fill="currentColor" /> : <span className="h-5 w-5" style={{ backgroundColor:"currentColor",mask:`url(${kettleBellAsset.url}) center / contain no-repeat`,WebkitMask:`url(${kettleBellAsset.url}) center / contain no-repeat` }} />}
           <span className="text-[11px]">{groupModeLabel(m)}</span>
         </button>)}
