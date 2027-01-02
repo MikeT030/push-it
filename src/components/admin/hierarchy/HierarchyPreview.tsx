@@ -216,7 +216,7 @@ function Preview({ kind }: { kind: "you" | "we" }) {
               </button>
             </div>
             <p className="text-center text-xs text-muted-foreground">Read-only preview · log workouts in Profile</p>
-            {!isKb && <div data-horizontal-scroll role="group" aria-label="Today key figures" className="hierarchy-kpis scrollbar-hide flex gap-4 pt-4 mt-2 border-t border-b border-[var(--surface-border)] mb-2 overflow-x-auto pb-[20px] mx-[10px]">
+            {!isKb && <div data-horizontal-scroll role="group" aria-label="Today key figures" className="hierarchy-kpis scrollbar-hide flex gap-4 pt-4 mt-2 border-t border-[var(--surface-border)] mb-2 overflow-x-auto pb-[20px] mx-[10px]">
               <Kpi label="Most PU" value={personal.getMaxSingleDay()} icon={<MuscleIcon className="w-5 h-5 text-[#d291df]" fill="currentColor" />} />
               <Kpi label="Avg. daily" value={avgDaily} icon={<span aria-hidden="true" className="text-xl font-bold text-primary">Ø</span>} />
               <Kpi label={`${Math.round(personalGoal / 1000)}k on`} value={projectedDateLabel} icon={<MultiColorTargetIcon className="w-5 h-5 shrink-0" />} />
