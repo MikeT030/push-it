@@ -922,5 +922,7 @@ html[data-theme-color-fade="true"] body * {
   .hierarchy-preview .hierarchy-podium span.font-bold { font-weight: 700; }
   .hierarchy-preview .hierarchy-podium .text-sm.font-bold { font-size: 20px; }
   .hierarchy-preview .hierarchy-podium .pt-\[4px\] { border: none; padding: 0; }
+  .hierarchy-preview .hierarchy-disciplines button { transition: background-color 200ms, color 200ms, border-color 200ms; }
+  .hierarchy-preview .hierarchy-disciplines button:active { transform: scale(.96); }
   @media (prefers-reduced-motion: reduce) { .hierarchy-preview *, .hierarchy-preview *::before, .hierarchy-preview *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 }
