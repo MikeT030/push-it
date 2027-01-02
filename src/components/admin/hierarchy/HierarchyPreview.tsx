@@ -182,7 +182,39 @@ function Preview({ kind }: { kind: "you" | "we" }) {
         </> : <>
           <Card label="Personal today"><div className="flex items-center justify-between gap-2"><Heading>Today</Heading><p className="text-xs text-muted-foreground bg-[var(--surface-chip)] rounded-full px-3 py-1">{isKb ? `Last workout ${lastWorkout.value} min · ${lastWorkout.dateLabel}` : <>Yesterday <strong className="text-foreground">{fmt(personal.getEntryForDate(subDays(selectedDate, 1)))}</strong></>}</p></div>
             <div className="text-center hierarchy-number"><strong className="text-6xl">{fmt(selfSelected)}</strong><span className="text-2xl text-muted-foreground"> / {fmt(selfTarget)}{isKb ? " min" : ""}</span></div>
-            <div className="relative flex items-center justify-center"><button type="button" disabled onClick={readOnlyAction} aria-label="Read-only decrease" className="absolute left-1/2 -translate-x-[calc(78px+1rem+22px)] w-11 h-11 rounded-full border border-border text-muted-foreground flex items-center justify-center"><Minus className="w-5 h-5" /></button><div aria-label="Read-only workout control" className="pointer-events-none"><ProgressRing progress={selfTarget ? selfSelected / selfTarget * 100 : 0} size={155} enableAnimation enableGlow label="Push it" /></div></div>
+            <div className="relative flex items-center justify-center mt-[20px]" data-testid="preview-workout-controls">
+              <button
+                type="button" onClick={readOnlyAction}
+                disabled
+                aria-label="Read-only decrease"
+                className="absolute left-1/2 -translate-x-[calc(69px+1rem+22px+30px)] w-11 h-11 rounded-full flex items-center justify-center text-foreground transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed overflow-hidden"
+                style={{
+                  background:
+                    'var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))',
+                  backdropFilter: 'blur(6px) saturate(1.2)',
+                  WebkitBackdropFilter: 'blur(6px) saturate(1.2)',
+                  boxShadow: [
+                    'var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55))',
+                    'inset 0 -1px 2px rgba(255,255,255,0.07)',
+                    'var(--glass-btn-border, inset 0 0 0 1px rgba(255,255,255,0.06))',
+                    'var(--glass-btn-shadow-1, 0 2px 6px rgba(0,0,0,0.3))',
+                    'var(--glass-btn-shadow-2, 0 6px 14px rgba(0,0,0,0.25))',
+                  ].join(', '),
+                }}
+              >
+                <span
+                  className="pointer-events-none absolute inset-x-[18%] top-[10%] h-[8%] rounded-full opacity-30"
+                  style={{
+                    background: 'linear-gradient(to bottom, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 100%)',
+                    filter: 'blur(3px)',
+                  }}
+                />
+                <Minus className="lucide lucide-minus w-5 h-5 relative text-slate-100" />
+              </button>
+              <button type="button" onClick={readOnlyAction} aria-label="Read-only workout control" aria-disabled="true" className="pointer-events-none">
+                <ProgressRing progress={selfTarget ? selfSelected / selfTarget * 100 : 0} size={138} strokeWidth={7} enableGame={false} enableAnimation={false} enableOuterGlow topBadge={isKb ? undefined : selfSelected} label="Push it" />
+              </button>
+            </div>
             <p className="text-center text-xs text-muted-foreground">Read-only preview · log workouts in Profile</p>
             {!isKb && <div data-horizontal-scroll role="group" aria-label="Today key figures" className="hierarchy-kpis scrollbar-hide flex gap-4 pt-4 mt-2 border-t border-b border-[var(--surface-border)] mb-2 overflow-x-auto pb-[20px] mx-[10px]">
               <Kpi label="Most PU" value={personal.getMaxSingleDay()} icon={<MuscleIcon className="w-5 h-5 text-[#d291df]" fill="currentColor" />} />
