@@ -3,7 +3,7 @@ import { AnimatedValue, PreviewTrack as Track } from "./PreviewMotion";
 import { createPortal } from "react-dom";
 import { useMemo, useState, type ReactNode } from "react";
 import { addDays, differenceInCalendarDays, eachDayOfInterval, endOfWeek, format, startOfWeek, subDays } from "date-fns";
-import { Layers, Users, ChevronRight, Minus, Flame, TrendingUp } from "lucide-react";
+import { Layers, Users, Minus, Flame, TrendingUp } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { useCalendarYear } from "@/hooks/useCalendarYear";
@@ -23,7 +23,7 @@ import LeaderboardPodium, { type UserProgress } from "@/components/LeaderboardPo
 import LeaderboardListView from "@/components/LeaderboardListView";
 import ProgressRing from "@/components/ProgressRing";
 import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
-import CalendarSection from "@/components/CalendarSection";
+import ProductionCalendar from "./ProductionCalendar";
 import WeeklyBarChart from "@/components/WeeklyBarChart";
 import { GroupWeeklyBars, GroupHorizontalTierBar } from "@/components/group/GroupTierBar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -78,8 +78,10 @@ function Preview({ kind }: { kind: "you" | "we" }) {
   const [chosenMode, setMode] = useState<GroupMode>(kind === "we" ? "combined" : "pushups");
   const mode = full || (kind === "you" && access === "teaser") ? chosenMode : "pushups";
   const [period, setPeriod] = useState<GroupPeriod>("weekly");
-  const [layer, setLayer] = useState<"ranking" | "members" | "calendar" | null>(null);
+  const [layer, setLayer] = useState<"ranking" | "members" | null>(null);
   const [activeGame, setActiveGame] = useState<"select" | "brickbreaker" | "spaceshooter" | null>(null);
+  const [selectedDate, setSelectedDate] = useState(today);
+  const selectedKey = format(selectedDate, "yyyy-MM-dd");
   const [weekOffset, setWeekOffset] = useState(0);
   const training = useMemo(() => groupTraining(profiles, entries, kbEntries, mode, today, year), [profiles, entries, kbEntries, mode, key, year]);
   const ranks = rankTraining(profiles, entries, kbEntries, mode, period, today, year);
@@ -111,7 +113,7 @@ function Preview({ kind }: { kind: "you" | "we" }) {
   const weeklyTarget = kind === "we" ? groupWeeklyTarget(training, weekCount) : isKb ? kbPlan.weekly : weekCount * 82;
   const weekWorkouts = countWorkouts(kind === "we" ? kbEntries : selfKbEntries, format(weekStart, "yyyy-MM-dd") < yearStartIso(year) ? yearStartIso(year) : format(weekStart, "yyyy-MM-dd"), format(weekEnd, "yyyy-MM-dd") > yearEndIso(year) ? yearEndIso(year) : format(weekEnd, "yyyy-MM-dd"));
   const workoutTarget = kind === "we" ? training.weeklyKbWorkoutsTarget : personalKb.settings.workouts;
-  const selfToday = isKb ? personalKb.entries[key] ?? 0 : personal.getEntryForDate(today);
+  const selfSelected = isKb ? personalKb.entries[selectedKey] ?? 0 : personal.getEntryForDate(selectedDate);
   const selfTarget = isKb ? kbPlan.daily : personal.dailyTarget;
   const total = kind === "we" ? training.total : isKb ? selfKbEntries.filter(e => e.date >= yearStartIso(year) && e.date <= yearEndIso(year)).reduce((s, e) => s + e.minutes, 0) : personal.getTotalPushUps();
   const goal = kind === "we" ? training.yearlyTarget : isKb ? kbPlan.yearly : own?.yearly_goal ?? personal.yearlyGoal;
@@ -166,9 +168,9 @@ function Preview({ kind }: { kind: "you" | "we" }) {
           <Button variant="outline" className="rounded-full w-full text-xs" onClick={() => setLayer("ranking")}>Full ranking · streaks &amp; averages</Button>
           {!isKb && <Card label="Group today"><div className="flex items-center justify-between gap-2"><Heading>Today</Heading><Total value={dayTotal} target={training.dayTarget} /></div><Track value={dayTotal} target={training.dayTarget} />{memberRows(false)}<div className="flex justify-end"><button className="text-xs text-primary" onClick={() => setLayer("members")}>All {profiles.length} ›</button></div></Card>}
         </> : <>
-          <Card label="Personal today"><div className="flex items-center justify-between gap-2"><Heading>Today</Heading><p className="text-xs text-muted-foreground bg-[var(--surface-chip)] rounded-full px-3 py-1">{isKb ? `Last workout ${lastWorkout.value} min · ${lastWorkout.dateLabel}` : <>Yesterday <strong className="text-foreground">{fmt(personal.getEntryForDate(subDays(today, 1)))}</strong></>}</p></div>
-            <div className="text-center hierarchy-number"><strong className="text-6xl">{fmt(selfToday)}</strong><span className="text-2xl text-muted-foreground"> / {fmt(selfTarget)}{isKb ? " min" : ""}</span></div>
-            <div className="flex items-center justify-center gap-3"><button type="button" disabled onClick={readOnlyAction} aria-label="Read-only decrease" className="w-11 h-11 rounded-full border border-border text-muted-foreground flex items-center justify-center"><Minus className="w-5 h-5" /></button><div aria-label="Read-only workout control" className="pointer-events-none"><ProgressRing progress={selfTarget ? selfToday / selfTarget * 100 : 0} size={155} enableAnimation enableGlow label="Push it" /></div></div>
+          <Card label="Personal today"><div className="flex items-center justify-between gap-2"><Heading>Today</Heading><p className="text-xs text-muted-foreground bg-[var(--surface-chip)] rounded-full px-3 py-1">{isKb ? `Last workout ${lastWorkout.value} min · ${lastWorkout.dateLabel}` : <>Yesterday <strong className="text-foreground">{fmt(personal.getEntryForDate(subDays(selectedDate, 1)))}</strong></>}</p></div>
+            <div className="text-center hierarchy-number"><strong className="text-6xl">{fmt(selfSelected)}</strong><span className="text-2xl text-muted-foreground"> / {fmt(selfTarget)}{isKb ? " min" : ""}</span></div>
+            <div className="flex items-center justify-center gap-3"><button type="button" disabled onClick={readOnlyAction} aria-label="Read-only decrease" className="w-11 h-11 rounded-full border border-border text-muted-foreground flex items-center justify-center"><Minus className="w-5 h-5" /></button><div aria-label="Read-only workout control" className="pointer-events-none"><ProgressRing progress={selfTarget ? selfSelected / selfTarget * 100 : 0} size={155} enableAnimation enableGlow label="Push it" /></div></div>
             <p className="text-center text-xs text-muted-foreground">Read-only preview · log workouts in Profile</p>
             {!isKb && <div data-horizontal-scroll role="group" aria-label="Today key figures" className="hierarchy-kpis scrollbar-hide flex gap-3 overflow-x-auto pb-1">
               <Kpi label="Most PU" value={personal.getMaxSingleDay()} icon={<MuscleIcon className="w-5 h-5 text-[#d291df]" fill="currentColor" />} />
@@ -179,15 +181,24 @@ function Preview({ kind }: { kind: "you" | "we" }) {
               <Kpi label="Avg. prog." value={avgProgress} unit="%" icon={<TrendingUp className="w-5 h-5 text-[#5C33FF]" />} />
             </div>}
           </Card>
+          <div className="hierarchy-calendar" data-testid="preview-calendar">
+            <ProductionCalendar
+              selectedDate={selectedDate}
+              onSelectedDateChange={setSelectedDate}
+              isLoaded={isKb ? !personalKb.isLoading : personal.isLoaded}
+              getEntryForDate={date => isKb ? personalKb.entries[format(date, "yyyy-MM-dd")] ?? 0 : personal.getEntryForDate(date)}
+              getDailyProgress={date => isKb ? kbPlan.daily ? (personalKb.entries[format(date, "yyyy-MM-dd")] ?? 0) / kbPlan.daily * 100 : 0 : personal.getDailyProgress(date)}
+              headingClassName="hierarchy-heading hierarchy-card-heading"
+            />
+          </div>
           <div className="space-y-2"><div className="flex items-center gap-2"><div className="flex -space-x-2">{profiles.filter(p => pushed.has(p.id)).slice(0, 3).map(p => { const avatar = getAvatarById(p.avatar_url); return <span key={p.id} className="w-7 h-7 rounded-full bg-secondary border border-border overflow-hidden flex items-center justify-center text-xs">{avatar ? <img src={avatar.src} alt={p.display_name ?? "Member"} /> : (p.display_name ?? "M").charAt(0)}</span>; })}</div><p className="text-xs text-muted-foreground"><strong className="text-foreground">{pushed.size} of {profiles.length}</strong> already pushed today</p></div><Track value={pushed.size} target={profiles.length} /></div>
         </>}
         <Card label="This week"><div className="flex items-center justify-between gap-2"><Heading>This week</Heading><Total value={isKb ? weekWorkouts : weekTotal} target={isKb ? workoutTarget : weeklyTarget} /></div>{isKb && <p className="text-xs text-muted-foreground">{workoutLabel(weekWorkouts)} · {fmt(weekTotal)} min</p>}{(kind === "we" && mode !== "pushups") || (kind === "you" && isKb) ? <GroupWeeklyBars days={weekDays} dailyTarget={kind === "we" ? training.dayTarget : kbPlan.daily} training={kind === "we" ? training : groupTraining(own ? [own] : [], [], selfKbEntries.map(e => ({ ...e, user_id: user?.id ?? "self" })), "kettlebell", today, year)} /> : <WeeklyBarChart days={weekDays} dailyTarget={kind === "we" ? training.dayTarget || 82 : isKb ? kbPlan.daily : 82} />}<div className="flex items-center justify-between text-xs text-muted-foreground"><button aria-label="Previous preview week" disabled={weekStart <= yearStartDate(year)} onClick={() => setWeekOffset(n => n - 1)}>‹ Previous</button><span>{format(weekStart, "MMM d")} – {format(weekEnd, "MMM d")}</span><button aria-label="Next preview week" disabled={weekOffset === 0} onClick={() => setWeekOffset(n => n + 1)}>Next ›</button></div></Card>
-        {kind === "you" && <Card label="Calendar"><button className="flex w-full justify-between items-center gap-2" onClick={() => setLayer("calendar")}><div className="text-left"><Heading>Calendar</Heading><p className="text-xs text-muted-foreground mt-1">{format(today, "MMMM yyyy")}</p></div><div className="flex gap-1">{[2, 1, 0].map(offset => <span key={offset} className={`w-9 h-11 flex flex-col items-center justify-center rounded-full text-xs border ${offset === 0 ? "border-primary text-primary" : "border-border text-muted-foreground"}`}><span>{format(subDays(today, offset), "EEE")}</span><strong>{format(subDays(today, offset), "d")}</strong></span>)}</div><ChevronRight className="w-4 h-4 shrink-0" /></button></Card>}
         <Card label="Year goal"><Heading>{kind === "we" ? "Group goal " : ""}{year}</Heading><div className="hierarchy-number"><strong data-testid="preview-year-total" data-total={total} data-goal={goal} className="text-4xl text-primary"><AnimatedValue value={isKb && kind === "you" ? completedWorkouts : total} /></strong><span className="text-xl text-muted-foreground"> / {fmt(isKb && kind === "you" ? goalWorkouts : goal)}</span></div>{isKb && kind === "you" && <p className="text-xs text-muted-foreground">{workoutLabel(completedWorkouts)} · {fmt(total)} min</p>}<Track value={isKb && kind === "you" ? completedWorkouts : total} target={isKb && kind === "you" ? goalWorkouts : goal} /><p className="text-xs text-muted-foreground">{goal > 0 ? paceLine : isKb ? "No kettlebell goals yet" : "No active group target yet"}</p></Card>
       </>}
       </>}
     </div>
-    <Dialog open={!!layer} onOpenChange={open => { if (!open) setLayer(null); }}><DialogContent className="max-w-lg w-[calc(100%-24px)] max-h-[85vh] overflow-y-auto rounded-3xl"><DialogTitle>{layer === "ranking" ? "Full ranking · streaks & averages" : layer === "members" ? `All ${profiles.length} members` : "Calendar"}</DialogTitle><DialogDescription>Read-only real data. Workouts and goals stay unchanged.</DialogDescription>{layer === "ranking" ? <>{users.length ? <LeaderboardListView users={users} /> : <p>No activity in this period yet.</p>}{isKb && <p className="text-xs text-muted-foreground">Not active this period: {profiles.filter(p => !users.some(u => u.user_id === p.id)).map(p => p.display_name || "Member").join(", ") || "None"}</p>}</> : layer === "members" ? memberRows(true) : <CalendarSection defaultExpanded previewData={isKb ? { isLoaded: !personalKb.isLoading, getEntryForDate: date => personalKb.entries[format(date, "yyyy-MM-dd")] ?? 0, getDailyProgress: date => kbPlan.daily ? (personalKb.entries[format(date, "yyyy-MM-dd")] ?? 0) / kbPlan.daily * 100 : 0 } : undefined} />}</DialogContent></Dialog>
+    <Dialog open={!!layer} onOpenChange={open => { if (!open) setLayer(null); }}><DialogContent className="max-w-lg w-[calc(100%-24px)] max-h-[85vh] overflow-y-auto rounded-3xl"><DialogTitle>{layer === "ranking" ? "Full ranking · streaks & averages" : `All ${profiles.length} members`}</DialogTitle><DialogDescription>Read-only real data. Workouts and goals stay unchanged.</DialogDescription>{layer === "ranking" ? <>{users.length ? <LeaderboardListView users={users} /> : <p>No activity in this period yet.</p>}{isKb && <p className="text-xs text-muted-foreground">Not active this period: {profiles.filter(p => !users.some(u => u.user_id === p.id)).map(p => p.display_name || "Member").join(", ") || "None"}</p>}</> : memberRows(true)}</DialogContent></Dialog>
     {activeGame === "select" && <MiniGameSelectorLayer isOpen onClose={() => setActiveGame(null)} onSelectBrickBreaker={() => setActiveGame("brickbreaker")} onSelectSpaceShooter={() => setActiveGame("spaceshooter")} />}{activeGame === "brickbreaker" && <BrickBreakerGame isOpen onClose={() => setActiveGame(null)} />}{activeGame === "spaceshooter" && createPortal(<div className="fixed inset-0 z-[9999]"><SpaceShooterGame onBack={() => setActiveGame(null)} /></div>, document.body)}
   </div>;
 }
