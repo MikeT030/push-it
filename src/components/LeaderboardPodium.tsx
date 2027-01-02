@@ -84,8 +84,10 @@ const PodiumAvatar = ({ user, rank, onClick, compact = false }: {user: UserProgr
       {!compact && !user.hide_pushup_stats && <><p className="font-medium text-foreground text-xs flex items-center gap-0.5 justify-center">
         <Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak
       </p>
-      <p className="font-medium text-foreground flex items-center gap-0.5 justify-center text-xs whitespace-nowrap">
-        <span className="text-sm font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> {user.average_label ?? "Avg. PU"}
+      <p className="font-medium text-foreground flex flex-col items-center justify-center text-xs leading-tight">
+        <span className="text-sm font-bold text-primary">Ø</span>
+        <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span>
+        <span>Avg.</span>
       </p>
 
       </>}
