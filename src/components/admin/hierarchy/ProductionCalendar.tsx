@@ -37,7 +37,7 @@ const MonthButton = ({ label, onClick, children }: { label: string; onClick: () 
 /** The production DailySection calendar, presented as a standalone read-only card. */
 export default function ProductionCalendar({ selectedDate, onSelectedDateChange, getEntryForDate, getDailyProgress, isLoaded, headingClassName }: ProductionCalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [isCalendarOpen, setIsCalendarOpen] = useState(true);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState<Date>(new Date());
   const miniScrollRef = useRef<HTMLDivElement>(null);
   const { hasCounterActivity } = useCounterActivities();
