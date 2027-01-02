@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Geist:wght@300;400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -870,4 +870,38 @@ html[data-theme-color-fade="true"] body * {
 }
 .whatsnew-kb-still [class*="transition-"] {
   transition: none;
+}
+@layer components {
+  .hierarchy-preview {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--page-base);
+    background-image: var(--page-noise), var(--page-gradient);
+    border-radius: 24px;
+    border: 1px solid var(--surface-border);
+  }
+  .hierarchy-preview .hierarchy-heading {
+    font-family: 'Archivo Narrow', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .035em;
+    line-height: 1.05;
+  }
+  .hierarchy-preview .hierarchy-title { font-size: clamp(32px, 9vw, 44px); letter-spacing: -.025em; }
+  .hierarchy-preview .hierarchy-card { border-radius: 24px; padding: 18px 14px; }
+  .hierarchy-preview [data-testid="header-action-menu"] { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+  .hierarchy-preview [data-testid="header-menu-actions"][aria-hidden="false"] { order: 3; margin: 8px 0 0; max-width: 100%; flex-wrap: wrap; gap: 6px; }
+  .hierarchy-preview .hierarchy-number { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hierarchy-preview .hierarchy-podium { width: 100%; min-width: 0; }
+  .hierarchy-preview .hierarchy-podium p { max-width: 86px; }
+  .hierarchy-preview .hierarchy-podium p > span.truncate { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .hierarchy-preview .hierarchy-podium .whitespace-nowrap { white-space: normal; }
+  .hierarchy-preview .hierarchy-podium .gap-4 { gap: 10px; }
+  .hierarchy-preview .hierarchy-podium .font-bold { font-weight: 400; }
+  .hierarchy-preview .hierarchy-podium span.font-bold { font-weight: 700; }
+  .hierarchy-preview .hierarchy-podium .text-sm.font-bold { font-size: 20px; }
+  .hierarchy-preview .hierarchy-podium .pt-\[4px\] { border: none; padding: 0; }
+  .hierarchy-preview .hierarchy-disciplines button { transition: background-color 200ms, color 200ms, width 200ms; }
+  .hierarchy-preview .hierarchy-disciplines button:active { transform: scale(.96); }
+  @media (prefers-reduced-motion: reduce) { .hierarchy-preview *, .hierarchy-preview *::before, .hierarchy-preview *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 }

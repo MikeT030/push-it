@@ -17,6 +17,7 @@ interface Profile {
 }
 
 interface UserData {
+  readError?: boolean;
   profile: Profile | null;
   entries: PushUpEntry[];
 }
@@ -114,7 +115,7 @@ export const usePushUpData = () => {
   const queryClient = useQueryClient();
   const userId = user?.id ?? null;
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["push-up-data", userId],
     enabled: !!userId,
     staleTime: STALE_MS,
@@ -124,6 +125,7 @@ export const usePushUpData = () => {
         supabase.from("push_up_entries").select("date, count").eq("user_id", userId!),
       ]);
       return {
+        readError: !!profileRes.error || !!entriesRes.error,
         profile: profileRes.data ?? null,
         entries: (entriesRes.data ?? []).map(e => ({ date: e.date, count: e.count })),
       };
@@ -332,6 +334,7 @@ export const usePushUpData = () => {
     yearlyGoal,
     dailyTarget,
     isLoaded,
+    isError: isError || !!data?.readError,
     getCurrentStreak,
     getDaysBehindSchedule,
     getWeeklyAverage,

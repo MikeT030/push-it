@@ -34,6 +34,7 @@ export interface UserProgress {
 
 interface LeaderboardPodiumProps {
   users: UserProgress[];
+  compact?: boolean;
 }
 
 const rankColors = [
@@ -52,7 +53,7 @@ const rankBadgeColors = [
 "bg-amber-700 text-white"];
 
 
-const PodiumAvatar = ({ user, rank, onClick }: {user: UserProgress;rank: number;onClick: () => void;}) => {
+const PodiumAvatar = ({ user, rank, onClick, compact = false }: {user: UserProgress;rank: number;onClick: () => void;compact?: boolean;}) => {
   const avatar = getAvatarById(user.avatar_url ?? null);
   const sizes = [
   "w-20 h-20",
@@ -80,7 +81,7 @@ const PodiumAvatar = ({ user, rank, onClick }: {user: UserProgress;rank: number;
         <span className="truncate">{user.display_name || `Member`}</span>
         {user.has_kettlebell && <img src={kettleBellAsset.url} alt="Kettlebell" className="w-3 h-3 shrink-0 brightness-0 invert" />}
       </p>
-      {!user.hide_pushup_stats && <><p className="font-medium text-foreground text-xs flex items-center gap-0.5 justify-center">
+      {!compact && !user.hide_pushup_stats && <><p className="font-medium text-foreground text-xs flex items-center gap-0.5 justify-center">
         <Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak
       </p>
       <p className="font-medium text-foreground flex items-center gap-0.5 justify-center text-xs whitespace-nowrap">
@@ -90,9 +91,9 @@ const PodiumAvatar = ({ user, rank, onClick }: {user: UserProgress;rank: number;
       </>}
       {/* Goal + Score badges (matched widths) */}
       <div className="inline-flex flex-col items-stretch gap-1">
-        <div className={`flex items-center justify-center gap-1 rounded-full px-2.5 py-[2px] border ${rank === 0 ? "border-yellow-500" : rank === 1 ? "border-gray-300" : "border-amber-600"}`}>
+        {!compact && <div className={`flex items-center justify-center gap-1 rounded-full px-2.5 py-[2px] border ${rank === 0 ? "border-yellow-500" : rank === 1 ? "border-gray-300" : "border-amber-600"}`}>
           <span className={`text-[10px] font-bold ${rankTextColors[rank]}`}>{user.goal_badge ?? `${Math.round(user.yearly_goal / 1000)}K`}</span>
-        </div>
+        </div>}
 
         <div className="flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 pt-[4px] border border-[#575F78]">
           <span className="text-sm font-bold text-foreground">{user.total_pushups.toLocaleString()}{user.unit && ` ${user.unit}`}</span>
@@ -104,9 +105,9 @@ const PodiumAvatar = ({ user, rank, onClick }: {user: UserProgress;rank: number;
     </div>);
 };
 
-const LeaderboardPodium = ({ users }: LeaderboardPodiumProps) => {
+const LeaderboardPodium = ({ users, compact = false }: LeaderboardPodiumProps) => {
   const top3 = users.slice(0, 3);
-  const rest = users.slice(3);
+  const rest = compact ? [] : users.slice(3);
   const [selectedUser, setSelectedUser] = useState<UserProgress | null>(null);
   const { user: authUser } = useAuth();
   const navigate = useNavigate();
@@ -119,9 +120,9 @@ const LeaderboardPodium = ({ users }: LeaderboardPodiumProps) => {
       {top3.length >= 1 &&
       <div className="mb-3">
           <div className="flex items-end justify-center gap-4 mb-2 pt-[10px]">
-            {top3.length >= 2 && <PodiumAvatar user={top3[1]} rank={1} onClick={() => setSelectedUser(top3[1])} />}
-            <PodiumAvatar user={top3[0]} rank={0} onClick={() => setSelectedUser(top3[0])} />
-            {top3.length >= 3 && <PodiumAvatar user={top3[2]} rank={2} onClick={() => setSelectedUser(top3[2])} />}
+            {top3.length >= 2 && <PodiumAvatar compact={compact} user={top3[1]} rank={1} onClick={() => setSelectedUser(top3[1])} />}
+            <PodiumAvatar compact={compact} user={top3[0]} rank={0} onClick={() => setSelectedUser(top3[0])} />
+            {top3.length >= 3 && <PodiumAvatar compact={compact} user={top3[2]} rank={2} onClick={() => setSelectedUser(top3[2])} />}
           </div>
 
           <div className="flex items-end justify-center gap-1 mx-auto max-w-[280px] pt-[8px]">
@@ -169,7 +170,7 @@ const LeaderboardPodium = ({ users }: LeaderboardPodiumProps) => {
                     <span className="truncate">{user.display_name || `Member ${index + 4}`}</span>
                     {user.has_kettlebell && <img src={kettleBellAsset.url} alt="Kettlebell" className="w-3 h-3 shrink-0 brightness-0 invert" />}
                   </p>
-                  {!user.hide_pushup_stats && <><p className="text-xs text-foreground flex items-center gap-0.5"><Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak</p>
+                  {!compact && !user.hide_pushup_stats && <><p className="text-xs text-foreground flex items-center gap-0.5"><Flame className="w-3 h-3 text-[#FF2C2C]" fill="#FF2C2C" /> <span className="font-bold">{user.streak ?? 0}d</span> streak</p>
                   <p className="text-xs text-foreground flex items-center gap-0.5"><span className="text-xs font-bold text-primary">Ø</span> <span className="font-bold">{Math.round(user.avg_pushups ?? 0)}</span> {user.average_label ?? "Avg. PU"}</p>
                   </>}
                 </div>

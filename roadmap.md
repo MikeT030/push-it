@@ -1,5 +1,4 @@
 # Roadmap
 
-- [x] Bring back the demo sign-in link on the sign-in screen
-- [x] Cap public demo creation at 25 active demo accounts (5-day expiry)
-- [x] Allow one public demo per network per day
+- [x] Add both read-only hierarchy previews in Admin using shared components and real cohort data.
+- [x] Verify mobile layout, themes, preview interactions, no writes and unchanged live screens; run tests.

@@ -1,3 +1,4 @@
+import HierarchyPreview from "@/components/admin/hierarchy/HierarchyPreview";
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, Shield, Download, Users, Target } from "lucide-react";
@@ -426,6 +427,10 @@ const AdminPage = () => {
           keepMounted
         >
           <DemoWhatsNew />
+        </DemoAccordion>
+
+        <DemoAccordion value="demo-hierarchy" title="Demo – Hierarchy redesign" description="Read-only real-data previews. Your workouts and goals cannot change here.">
+          {(open) => open ? <HierarchyPreview /> : null}
         </DemoAccordion>
 
         {/* Demo – Disciplines */}

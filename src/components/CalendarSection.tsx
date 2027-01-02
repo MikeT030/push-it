@@ -3,18 +3,21 @@ import { format, addMonths, subMonths, subDays, startOfMonth, endOfMonth, eachDa
 import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
 import { usePushUpData } from "@/hooks/usePushUpData";
 
-const CalendarSection = () => {
+interface CalendarSectionProps {
+  /** Read-only discipline data; omitted on the live push-up page. */
+  previewData?: { getEntryForDate: (date: Date) => number; getDailyProgress: (date: Date) => number; isLoaded: boolean };
+  defaultExpanded?: boolean;
+}
+
+const CalendarSection = ({ previewData, defaultExpanded = false }: CalendarSectionProps = {}) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(defaultExpanded);
   const [visibleMonth, setVisibleMonth] = useState<Date>(new Date());
   const miniScrollRef = useRef<HTMLDivElement>(null);
 
-  const {
-    getEntryForDate,
-    getDailyProgress,
-    isLoaded,
-  } = usePushUpData();
+  const personalData = usePushUpData();
+  const { getEntryForDate, getDailyProgress, isLoaded } = previewData ?? personalData;
 
   const miniDays = useMemo(() => {
     const today = new Date();
