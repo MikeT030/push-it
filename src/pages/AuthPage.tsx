@@ -152,7 +152,12 @@ const AuthPage = () => {
   const handleTryDemo = async () => {
     setIsSubmitting(true);
     try {
-      const demo = await requestDemoAccount();
+      const result = await requestDemoAccount();
+      if (result.available === false) {
+        toast.message(result.message);
+        return;
+      }
+      const demo = result.credentials;
       const { error: signInErr } = await signIn(demo.email, demo.password);
       if (signInErr) {
         toast.error(signInErr.message);

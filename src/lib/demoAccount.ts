@@ -3,13 +3,28 @@ export interface DemoCredentials {
   password: string;
 }
 
+type DemoAccountResult =
+  | { available: true; credentials: DemoCredentials }
+  | { available: false; message: string };
+
+const fallback = "Could not start demo. Please try again.";
+
+export const readDemoAccountResponse = async (res: Response): Promise<DemoAccountResult> => {
+  const data = await res.json().catch(() => null);
+  const message = typeof data?.error === "string" && data.error ? data.error : fallback;
+  // A daily limit or full pool is an expected refusal, not an application failure.
+  if (res.status === 429) return { available: false, message };
+  if (!res.ok || typeof data?.email !== "string" || !data.email ||
+      typeof data?.password !== "string" || !data.password) throw new Error(message);
+  return { available: true, credentials: { email: data.email, password: data.password } };
+};
+
 /**
  * Starts a public demo. Calls the function's direct address on purpose: the default
  * backend URL goes through a proxy that replaces every visitor's network address with
  * its own, which would turn "one demo per network per day" into one demo for everybody.
  */
-export const requestDemoAccount = async (): Promise<DemoCredentials> => {
-  const fallback = "Could not start demo. Please try again.";
+export const requestDemoAccount = async (): Promise<DemoAccountResult> => {
   let res: Response;
   try {
     res = await fetch(
@@ -26,7 +41,5 @@ export const requestDemoAccount = async (): Promise<DemoCredentials> => {
   } catch {
     throw new Error(fallback);
   }
-  const data = await res.json().catch(() => null);
-  if (!res.ok || !data?.email || !data?.password) throw new Error(data?.error ?? fallback);
-  return { email: data.email, password: data.password };
+  return readDemoAccountResponse(res);
 };
