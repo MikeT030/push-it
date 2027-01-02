@@ -73,6 +73,11 @@ export default function HierarchyPreview() {
   </Tabs>;
 }
 
+const nextPreviewMode = (mode: GroupMode, dx: number, dy: number): GroupMode => {
+  const next = nextGroupMode(mode, dx, dy);
+  return next === "combined" ? (dx < 0 ? "kettlebell" : "pushups") : next;
+};
+
 function Preview({ kind }: { kind: "you" | "we" }) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -81,8 +86,9 @@ function Preview({ kind }: { kind: "you" | "we" }) {
   const profilesQuery = useGroupProfiles(), entriesQuery = useGroupEntries(), kbQuery = useGroupKettlebell(full), progressQuery = useGroupUserProgress();
   const personal = usePushUpData(), personalKb = useKettlebellData(full && kind === "you");
   const profiles = profilesQuery.data ?? [], entries = entriesQuery.data ?? [], kbEntries = kbQuery.data ?? [];
-  const [chosenMode, setMode] = useState<GroupMode>(kind === "we" ? "combined" : "pushups");
-  const mode = full || (kind === "you" && access === "teaser") ? chosenMode : "pushups";
+  const [chosenMode, setMode] = useState<GroupMode>("pushups");
+  const selectedMode = full || (kind === "you" && access === "teaser") ? chosenMode : "pushups";
+  const mode = kind === "we" && selectedMode === "combined" ? "pushups" : selectedMode;
   const [period, setPeriod] = useState<GroupPeriod>("weekly");
   const [activeGame, setActiveGame] = useState<"select" | "brickbreaker" | "spaceshooter" | null>(null);
   const [selectedDate, setSelectedDate] = useState(today);
@@ -167,11 +173,11 @@ function Preview({ kind }: { kind: "you" | "we" }) {
         <h2 className="hierarchy-heading hierarchy-title">{kind === "we" ? "Leaderboard" : <>Day {dayOfYear}<span className="text-muted-foreground"> / {yearLength}</span></>}</h2>
       </header>
       {loading ? <p role="status">Loading real data…</p> : error ? <div role="alert" className="space-y-3"><p>Could not load real data. No totals are shown.</p><Button variant="outline" onClick={() => { profilesQuery.refetch(); entriesQuery.refetch(); kbQuery.refetch(); progressQuery.refetch(); queryClient.refetchQueries({ queryKey: ["push-up-data"] }); queryClient.refetchQueries({ queryKey: ["kettlebell-data"] }); }}>Try again</Button></div> : <>
-        <Disciplines mode={mode} modes={full || (kind === "you" && access === "teaser") ? kind === "we" ? ["pushups", "combined", "kettlebell"] : ["pushups", "kettlebell"] : ["pushups"]} onChange={setMode} />
+        <Disciplines mode={mode} modes={full || (kind === "you" && access === "teaser") ? ["pushups", "kettlebell"] : ["pushups"]} onChange={setMode} />
         {kind === "you" && mode === "kettlebell" && !full ? <Card label="Kettlebell teaser"><Heading>Kettlebell</Heading><p className="text-muted-foreground text-sm">Kettlebell training starts January 1.</p></Card> : <>
         {kind === "we" ? <>
           <div className="flex justify-center"><div role="group" aria-label="Leaderboard period" className="flex rounded-full bg-[var(--surface-chip)] p-1">{([["weekly", "Week"], ["monthly", "Month"], ["alltime", "Year"]] as const).map(([p, label]) => <button key={p} aria-pressed={period === p} onClick={() => setPeriod(p)} className={`rounded-full px-2 py-1 text-xs ${period === p ? "bg-primary/15 text-primary" : "text-muted-foreground"}`}>{label}</button>)}</div></div>
-          <div data-testid="preview-leaderboard" className="hierarchy-leaderboard"><div data-testid="preview-podium" className="hierarchy-podium" onTouchStart={e => { e.currentTarget.dataset.x = String(e.touches[0].clientX); e.currentTarget.dataset.y = String(e.touches[0].clientY); }} onTouchEnd={e => setMode(nextGroupMode(mode, e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x), e.changedTouches[0].clientY - Number(e.currentTarget.dataset.y)))}>{users.length ? <LeaderboardPodium key={mode} users={users} /> : <p className="text-sm text-muted-foreground py-6 text-center">No activity in this period yet.</p>}</div><GroupStats training={training} /></div>
+          <div data-testid="preview-leaderboard" className="hierarchy-leaderboard"><div data-testid="preview-podium" className="hierarchy-podium" onTouchStart={e => { e.currentTarget.dataset.x = String(e.touches[0].clientX); e.currentTarget.dataset.y = String(e.touches[0].clientY); }} onTouchEnd={e => setMode(nextPreviewMode(mode, e.changedTouches[0].clientX - Number(e.currentTarget.dataset.x), e.changedTouches[0].clientY - Number(e.currentTarget.dataset.y)))}>{users.length ? <LeaderboardPodium key={mode} users={users} /> : <p className="text-sm text-muted-foreground py-6 text-center">No activity in this period yet.</p>}</div><GroupStats training={training} /></div>
           {!isKb && <Collapsible open={groupTodayOpen} onOpenChange={setGroupTodayOpen}><Card label="Group today"><CollapsibleTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 text-left"><Heading>Today</Heading><span className="flex items-center gap-2"><Total value={dayTotal} target={training.dayTarget} />{groupTodayOpen ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}</span></button></CollapsibleTrigger><Track value={dayTotal} target={training.dayTarget} />{!groupTodayOpen && memberRows(false)}<CollapsibleContent data-testid="preview-group-today-details" className="space-y-4">{memberRows(true)}<p className="text-xs text-muted-foreground text-center">Based on {training.memberCount} active {training.memberCount === 1 ? "member" : "members"} (last 30 days)</p></CollapsibleContent><div className="flex justify-end"><button type="button" className="text-xs text-primary" onClick={() => setGroupTodayOpen(open => !open)}>{groupTodayOpen ? "Show less" : `All ${profiles.length} ›`}</button></div></Card></Collapsible>}
         </> : <>
           <Card label="Personal today"><div className="flex items-center justify-between gap-2"><Heading>Today</Heading><p className="text-xs text-muted-foreground bg-[var(--surface-chip)] rounded-full px-3 py-1">{isKb ? `Last workout ${lastWorkout.value} min · ${lastWorkout.dateLabel}` : <>Yesterday <strong className="text-foreground">{fmt(personal.getEntryForDate(subDays(selectedDate, 1)))}</strong></>}</p></div>
