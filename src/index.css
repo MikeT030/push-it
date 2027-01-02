@@ -910,8 +910,6 @@ html[data-theme-color-fade="true"] body * {
     letter-spacing: 1.5px;
   }
   .hierarchy-preview .hierarchy-card { border-radius: 24px; padding: 18px 14px; }
-  .hierarchy-preview [data-testid="header-action-menu"] { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
-  .hierarchy-preview [data-testid="header-menu-actions"][aria-hidden="false"] { order: 3; margin: 8px 0 0; max-width: 100%; flex-wrap: wrap; gap: 6px; }
   .hierarchy-preview .hierarchy-number { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .hierarchy-preview .hierarchy-podium { width: 100%; min-width: 0; }
   .hierarchy-preview .hierarchy-podium p { max-width: 86px; }
