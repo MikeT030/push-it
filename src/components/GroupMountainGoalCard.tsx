@@ -1,3 +1,4 @@
+import { PreviewTrack } from "@/components/admin/hierarchy/PreviewMotion";
 import { workoutLabel } from "@/lib/workouts";
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { eachWeekOfInterval, endOfWeek, min, format, differenceInDays } from "date-fns";
@@ -5,6 +6,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { challengeToday, yearStartDate } from "@/lib/challengeYear";
 
 interface GroupMountainGoalCardProps {
+  hierarchy?: boolean;
   unit?: "PU" | "min";
   workouts?: number;
   compact?: boolean;
@@ -18,6 +20,7 @@ interface GroupMountainGoalCardProps {
 }
 
 const GroupMountainGoalCard = ({
+  hierarchy = false,
   totalPushUps,
   groupGoal,
   progressPercent,
@@ -482,18 +485,27 @@ const GroupMountainGoalCard = ({
   const avgProgress = progressPercent;
   const remaining = Math.max(groupGoal - totalPushUps, 0);
 
+  if (hierarchy) return <section ref={cardRef} aria-label="Year goal" className="hierarchy-card card-glass space-y-4">
+    <button type="button" className="w-full text-left" onClick={()=>setShowChart(v=>!v)}><h2 className="hierarchy-card-heading">Group goal {year}</h2></button>
+    <p className="hierarchy-number"><span aria-label="Completed" className="text-4xl font-black text-primary">{totalPushUps.toLocaleString()}</span><span className="text-xl text-muted-foreground"> / <span aria-label="Goal">{groupGoal.toLocaleString()}</span></span></p>
+    {unit==="min" && workouts!==undefined && <p className="text-xs text-muted-foreground">{workoutLabel(workouts)} · {totalPushUps.toLocaleString()} min</p>}
+    <PreviewTrack value={totalPushUps} target={groupGoal} />
+    <p className="text-xs text-muted-foreground">{unit==="min" && groupGoal===0 ? "No kettlebell goals yet" : `Average progress ${avgProgress.toFixed(1)}%`}</p>
+    {showChart && <div>{chartContent}</div>}
+  </section>;
+
   return (
     <div
       ref={cardRef}
-      className="bg-card/40 rounded-2xl animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F] pb-[12px]"
+      className={hierarchy ? "hierarchy-card card-glass" : "bg-card/40 rounded-2xl animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F] pb-[12px]"}
       style={{ animationDelay: "0.25s" }}
     >
       <div
         className="flex items-center justify-between cursor-pointer mb-[6px] pl-[10px] pr-[10px]"
         onClick={() => setShowChart((v) => !v)}
       >
-        <h2 className="text-lg text-foreground font-semibold">
-          We Push Goal {year}
+        <h2 className={hierarchy ? "hierarchy-card-heading" : "text-lg text-foreground font-semibold"}>
+          {hierarchy ? "Group Goal" : "We Push Goal"} {year}
         </h2>
         {showChart ? (
           <ChevronDown className="w-5 h-5 text-muted-foreground" />

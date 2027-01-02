@@ -1,3 +1,4 @@
+import WeekDetails from "@/components/layout/WeekDetails";
 import { countWorkouts, workoutProgress } from "@/lib/workouts";
 import { GroupWeeklyBars } from "@/components/group/GroupTierBar";
 import { groupWeeklyTarget, type GroupTraining } from "@/lib/wePush";
@@ -27,12 +28,13 @@ interface DailyGroupEntry {
 }
 
 interface WeeklyGroupOverviewProps {
+  hierarchy?: boolean;
   training?: GroupTraining;
   selectedDate?: Date;
   onSelectedDateChange?: (date: Date) => void;
 }
 
-const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: WeeklyGroupOverviewProps = {}) => {
+const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training, hierarchy = false }: WeeklyGroupOverviewProps = {}) => {
   const year = useCalendarYear();
   const yearStart = () => yearStartDate(year);
   const { data: pushupEntries, isLoading: entriesLoading } = useGroupEntries();
@@ -204,12 +206,19 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: W
 
   }
 
+  if (hierarchy) return <Collapsible open={isOpen} onOpenChange={setIsOpen}><section aria-label="This week" className="hierarchy-card card-glass space-y-4">
+    <CollapsibleTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 text-left"><h2 className="hierarchy-card-heading">This week</h2><span className="flex items-center gap-2"><span className="text-sm text-muted-foreground"><strong className="text-xl text-foreground">{(isKb ? weekWorkouts : weeklyData.total).toLocaleString()}</strong> / {(isKb ? kbWorkoutTarget : weeklyData.weeklyTarget).toLocaleString()}</span>{isOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}</span></button></CollapsibleTrigger>
+    {isKb && <p className="text-xs text-muted-foreground">{weekWorkouts===1 ? "1 workout" : `${weekWorkouts} workouts`} · {weeklyData.total.toLocaleString()} min</p>}
+    {training ? <GroupWeeklyBars days={weeklyData.days} dailyTarget={training.dayTarget} training={training} /> : <WeeklyBarChart days={weeklyData.days} dailyTarget={DAILY_TARGET*Math.max(memberCount,1)} />}
+    <CollapsibleContent className="space-y-4"><WeekDetails days={weeklyData.days} unit={isKb ? "min" : ""} /><p className="text-xs text-muted-foreground text-center">{isKb ? "Based on saved kettlebell plans" : `Based on ${memberCount} active members (last 30 days)`}</p></CollapsibleContent>
+    <div className="flex items-center justify-between text-xs text-muted-foreground"><button aria-label="Previous week" disabled={selectedWeekIndex<=0} onClick={()=>{const index=Math.max(0,selectedWeekIndex-1);setSelectedWeekIndex(index);onSelectedDateChange?.(weekOptions[index].startDate);}}>‹ Previous</button><span>{format(selectedWeek.startDate,"MMM d")} – {format(selectedWeek.endDate,"MMM d")}</span><button aria-label="Next week" disabled={selectedWeekIndex>=weekOptions.length-1} onClick={()=>{const index=Math.min(weekOptions.length-1,selectedWeekIndex+1);setSelectedWeekIndex(index);onSelectedDateChange?.(weekOptions[index].startDate);}}>Next ›</button></div>
+  </section></Collapsible>;
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F] pb-[12px]" style={{ animationDelay: "0.15s" }}>
+      <div className={hierarchy ? "hierarchy-card card-glass" : "bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F] pb-[12px]"} style={{ animationDelay: "0.15s" }}>
         <CollapsibleTrigger asChild>
           <button className="flex items-center justify-between w-full text-left hover:opacity-80 transition-opacity mb-[6px] px-[10px] rounded-2xl border-0 py-0 pt-0 pb-0 mt-0">
-            <h2 className="text-lg text-foreground font-semibold">Weekly We Push</h2>
+            <h2 className={hierarchy ? "hierarchy-card-heading" : "text-lg text-foreground font-semibold"}>{hierarchy ? "This week" : "Weekly We Push"}</h2>{hierarchy && <span className="ml-auto mr-2 text-sm text-muted-foreground"><strong className="text-xl text-foreground">{(isKb ? weekWorkouts : weeklyData.total).toLocaleString()}</strong> / {(isKb ? kbWorkoutTarget : weeklyData.weeklyTarget).toLocaleString()}</span>}
             {isOpen ?
             <ChevronDown className="w-5 h-5 text-muted-foreground" /> :
 
@@ -218,7 +227,7 @@ const WeeklyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: W
           </button>
         </CollapsibleTrigger>
 
-        <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
+        {!hierarchy && <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />}
 
         {/* Horizontally Scrollable Week Selector */}
         <div

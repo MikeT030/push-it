@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import ProductionCalendar from "@/components/admin/hierarchy/ProductionCalendar";
+import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { format, addMonths, subMonths, subDays, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isToday, isFuture, startOfDay, isSameMonth, isSameYear, startOfYear, differenceInDays } from "date-fns";
 import { ChevronLeft, ChevronRight, Plus, Minus, ChevronDown, TrendingUp, Flame } from "lucide-react";
 import ShareIcon from "@/components/ShareIcon";
@@ -26,12 +27,12 @@ const MuscleIcon = ({ className }: { className?: string }) => (
 
 
 
-const DailySection = () => {
+const DailySection = ({ hierarchy = false, between }: { hierarchy?: boolean; between?: ReactNode } = {}) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [inputValue, setInputValue] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(hierarchy);
   const { hasCounterActivity } = useCounterActivities();
 
   const [shareEnabled, setShareEnabled] = useState(() => {
@@ -232,12 +233,7 @@ const DailySection = () => {
     );
   }
 
-  return (
-    <>
-      <MuscleConfetti trigger={showConfetti} onComplete={() => setShowConfetti(false)} />
-
-      {/* Combined Today + Calendar Card */}
-      <div className="bg-card/40 rounded-2xl border border-[#3B404F] animate-slide-up overflow-hidden" style={{ animationDelay: "0.05s" }}>
+  const todayContent = (<>
       <div className="relative p-4 pt-[20px] px-4 pb-[2px]">
         <div className="pb-[12px] mb-[20px]">
           <div className="relative flex items-start justify-center">
@@ -270,13 +266,14 @@ const DailySection = () => {
                 <ShareIcon size={16} className="relative" />
               </button>
             )}
-            <div className="flex flex-col items-center text-center">
-              <p className="text-sm text-muted-foreground font-medium">Today</p>
+            <div className={hierarchy ? "flex flex-wrap items-baseline justify-center text-center gap-1 mt-8" : "flex flex-col items-center text-center"}>
+              <p className={hierarchy ? "hierarchy-card-heading absolute left-0 top-0" : "text-sm text-muted-foreground font-medium"}>Today</p>
               {isEditable ?
-                <input type="number" inputMode="numeric" value={inputValue} onChange={(e) => handleInputChange(e.target.value)} placeholder="0" className="text-5xl font-black text-foreground bg-transparent border-none outline-none w-[1.2ch] min-w-[1.2ch] focus:ring-0 placeholder:text-muted-foreground [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" style={{ width: `${Math.max((inputValue || "0").length, 1)}ch` }} /> :
-                <p className="font-black text-foreground text-xl">{currentCount}</p>
+                <input type="number" inputMode="numeric" aria-label="Push-ups on selected day" value={inputValue} onChange={(e) => handleInputChange(e.target.value)} placeholder="0" className={`${hierarchy ? "text-6xl" : "text-5xl"} font-black text-foreground bg-transparent border-none outline-none w-[1.2ch] min-w-[1.2ch] focus:ring-0 placeholder:text-muted-foreground [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`} style={{ width: `${Math.max((inputValue || "0").length, 1)}ch` }} /> :
+                <p className={hierarchy ? "text-6xl font-black" : "font-black text-foreground text-xl"}>{currentCount}</p>
               }
-              <span className={`font-bold text-primary mt-1 text-base ${currentCount === 0 ? "invisible" : ""}`}>{currentCount > 0 ? `${Math.round(progress)}%` : "0%"}</span>
+              {hierarchy && <span className="text-2xl text-muted-foreground">/ {dailyTarget}</span>}
+              <span className={`font-bold text-primary mt-1 text-base ${hierarchy ? "basis-full" : ""} ${currentCount === 0 ? "invisible" : ""}`}>{currentCount > 0 ? `${Math.round(progress)}%` : "0%"}</span>
             </div>
             <div className="absolute right-0 top-0 flex flex-col items-end text-right">
               <p className="text-sm text-muted-foreground font-medium">Yesterday</p>
@@ -314,7 +311,7 @@ const DailySection = () => {
                 <Minus className="lucide lucide-minus w-5 h-5 relative text-slate-100" />
               </button>
             }
-            <button onClick={() => isEditable && adjustCount(10)} disabled={!isEditable} className="disabled:opacity-50">
+            <button aria-label="PUSH IT" onClick={() => isEditable && adjustCount(10)} disabled={!isEditable} className="disabled:opacity-50">
               <ProgressRing progress={progress} size={138} strokeWidth={7} enableGame={false} enableAnimation={false} enableOuterGlow={true} topBadge={currentCount} />
             </button>
 
@@ -394,7 +391,7 @@ const DailySection = () => {
           ];
           const exactDiff = `${diff >= 0 ? "+" : "−"}${absDiff.toLocaleString()}`;
           return (
-            <div className="flex gap-4 pt-4 mt-2 border-t border-b border-[#3B404F] mb-2 overflow-x-auto pb-[20px] mx-[10px]" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+            <div data-horizontal-scroll aria-label="Today key figures" className={`flex gap-4 pt-4 mt-2 border-t ${hierarchy ? "" : "border-b"} border-[#3B404F] mb-2 overflow-x-auto pb-[20px] mx-[10px]`} style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
               <TooltipProvider delayDuration={0}>
                 {items.map((s) => {
                   const isTargetItem = s.label === "Above Tgt" || s.label === "Below Tgt" || s.label === "On Tgt";
@@ -437,6 +434,8 @@ const DailySection = () => {
         })()}
       </div>
 
+  </>);
+  const classicCalendar = (<>
       {/* Mini Calendar */}
       <button
         onClick={() => setIsCalendarOpen((v) => !v)}
@@ -621,15 +620,13 @@ const DailySection = () => {
           </div>
         </div>
       </div>
-      </div>
-
-
-
-
-
-
-    </>
-  );
+  </>);
+  return <>
+    <MuscleConfetti trigger={showConfetti} onComplete={() => setShowConfetti(false)} />
+    <div aria-label="Personal today" className={hierarchy ? "hierarchy-card card-glass overflow-hidden" : "bg-card/40 rounded-2xl border border-[#3B404F] animate-slide-up overflow-hidden"} style={{animationDelay:"0.05s"}}>
+      {todayContent}{!hierarchy && classicCalendar}
+    </div>
+    {hierarchy && <>{between}<ProductionCalendar selectedDate={selectedDate} onSelectedDateChange={setSelectedDate} getEntryForDate={getEntryForDate} getDailyProgress={getDailyProgress} isLoaded={isLoaded} headingClassName="hierarchy-card-heading" /></>}
+  </>;
 };
-
 export default DailySection;

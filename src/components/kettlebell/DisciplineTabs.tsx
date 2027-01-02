@@ -22,19 +22,19 @@ const DISCIPLINES: { id: Discipline; label: string }[] = [
 ];
 
 /** The round Push-ups | Kettlebell switch, also used by the "What's new" teaser preview. */
-export const DisciplineTabBar = ({ active, onSelect }: { active: Discipline; onSelect: (d: Discipline) => void }) => (
-  <div role="tablist" aria-label="Discipline" className="wepush-discipline-switcher flex justify-center gap-[14px] animate-fade-in">
+export const DisciplineTabBar = ({ active, onSelect, hierarchy = false }: { active: Discipline; onSelect: (d: Discipline) => void; hierarchy?: boolean }) => (
+  <div role="tablist" aria-label="Discipline" className={hierarchy ? "hierarchy-disciplines flex justify-start gap-2" : "wepush-discipline-switcher flex justify-center gap-[14px] animate-fade-in"}>
     {DISCIPLINES.map(({ id, label }) => (
       <button
         key={id} type="button" role="tab" aria-label={label} aria-selected={active === id} onClick={() => onSelect(id)}
-        className="wepush-discipline-button flex flex-col items-center gap-1.5 min-w-[58px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className={hierarchy ? `h-11 flex items-center gap-2 px-3 rounded-full border ${active===id ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}` : "wepush-discipline-button flex flex-col items-center gap-1.5 min-w-[58px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"}
       >
-        <span aria-hidden="true" className="wepush-discipline-circle flex h-11 w-11 items-center justify-center rounded-full border">
+        <span aria-hidden="true" className={hierarchy ? "flex items-center justify-center" : "wepush-discipline-circle flex h-11 w-11 items-center justify-center rounded-full border"}>
           {id === "pushups"
             ? <MuscleIcon className="h-5 w-5" fill="currentColor" />
             : <span className="h-5 w-5" style={{ backgroundColor: "currentColor", mask: `url(${kettleBellAsset.url}) center / contain no-repeat`, WebkitMask: `url(${kettleBellAsset.url}) center / contain no-repeat` }} />}
         </span>
-        <span className="wepush-discipline-label text-[11px] leading-[14px] whitespace-nowrap">{label}</span>
+        <span className={hierarchy ? "text-[11px] whitespace-nowrap" : "wepush-discipline-label text-[11px] leading-[14px] whitespace-nowrap"}>{label}</span>
       </button>
     ))}
   </div>
@@ -44,7 +44,7 @@ export const DisciplineTabBar = ({ active, onSelect }: { active: Discipline; onS
  * Push-ups | Kettlebell tabs for You Push. With `enabled` false it renders the push-up content alone,
  * exactly as before. Always starts on Push-ups; swipes only count inside a `data-swipe-zone` (the Daily card).
  */
-const DisciplineTabs = ({ enabled, children, kettlebell }: { enabled: boolean; children: ReactNode; kettlebell: ReactNode }) => {
+const DisciplineTabs = ({ enabled, children, kettlebell, hierarchy = false }: { enabled: boolean; children: ReactNode; kettlebell: ReactNode; hierarchy?: boolean }) => {
   const [tab, setTab] = useState<Discipline>("pushups");
   const touch = useRef<{ x: number; y: number } | null>(null);
 
@@ -72,7 +72,7 @@ const DisciplineTabs = ({ enabled, children, kettlebell }: { enabled: boolean; c
     <div onTouchStart={enabled ? onTouchStart : undefined} onTouchEnd={enabled ? onTouchEnd : undefined}>
       {enabled && (
         <div className="mb-[14px]">
-          <DisciplineTabBar active={active} onSelect={setTab} />
+          <DisciplineTabBar hierarchy={hierarchy} active={active} onSelect={setTab} />
         </div>
       )}
       <div className={active === "pushups" ? "space-y-3" : "hidden"}>{children}</div>

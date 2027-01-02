@@ -83,6 +83,7 @@ export default function ProductionCalendar({ selectedDate, onSelectedDateChange,
     const el = miniScrollRef.current;
     if (!el) return;
     const updateVisibleMonth = () => {
+      if (el.clientWidth <= 0) return;
       const children = Array.from(el.children) as HTMLElement[];
       if (!children.length) return;
       const centerX = el.scrollLeft + el.clientWidth / 2;
@@ -104,6 +105,18 @@ export default function ProductionCalendar({ selectedDate, onSelectedDateChange,
     el.addEventListener("scroll", updateVisibleMonth, { passive: true });
     return () => el.removeEventListener("scroll", updateVisibleMonth);
   }, [miniDays, isLoaded]);
+
+  // A production discipline can mount while hidden. Centre once it has a real width.
+  useEffect(() => {
+    const el = miniScrollRef.current;
+    if (!el || !isLoaded) return;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth <= 0) return;
+      scrollMiniToDate(selectedDate, false);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isLoaded, selectedDate]);
 
   const calendarDays = useMemo(() => {
     const monthStart = startOfMonth(currentMonth);
@@ -185,7 +198,7 @@ export default function ProductionCalendar({ selectedDate, onSelectedDateChange,
             return { bg: "", text: "text-foreground", dot: "" };
           };
           const colors = getProgressColor();
-          return <button key={day.toISOString()} onClick={() => onSelectedDateChange(day)} className={`relative aspect-square rounded-full flex flex-col items-center justify-center text-sm font-medium transition-all ${!isCurrentMonth ? "text-[#CBCCCC]" : isSelected ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30" : isFutureDate ? "text-muted-foreground/40" : hasEntry ? `${colors.bg} ${colors.text}` : "text-foreground hover:bg-muted"} ${isTodayDate && !isSelected ? "ring-2 ring-white" : ""}`}>
+          return <button key={day.toISOString()} aria-label={format(day, "EEEE, d MMMM yyyy")} aria-pressed={isSelected} onClick={() => onSelectedDateChange(day)} className={`relative aspect-square rounded-full flex flex-col items-center justify-center text-sm font-medium transition-all ${!isCurrentMonth ? "text-[#CBCCCC]" : isSelected ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30" : isFutureDate ? "text-muted-foreground/40" : hasEntry ? `${colors.bg} ${colors.text}` : "text-foreground hover:bg-muted"} ${isTodayDate && !isSelected ? "ring-2 ring-white" : ""}`}>
             <div className="flex items-center gap-0.5">{hasCounterActivity(day) && isCurrentMonth && <img src={kettleBellAsset.url} alt="" className="w-[12.5px] h-[12.5px]" style={{ filter: 'brightness(0) invert(1)' }} />}<span>{format(day, "d")}</span></div>
             {hasEntry && !isSelected && isCurrentMonth && <div className={`w-1.5 h-1.5 rounded-full mt-0.5 ${colors.dot}`} />}
           </button>;

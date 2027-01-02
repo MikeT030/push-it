@@ -1,3 +1,4 @@
+import WeekDetails from "@/components/layout/WeekDetails";
 import { useMemo, useState, useRef, useEffect, useCallback } from "react";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, addWeeks, isSameDay } from "date-fns";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -16,7 +17,7 @@ interface WeekOption {
   endDate: Date;
   label: string;
 }
-const WeeklyOverview = () => {
+const WeeklyOverview = ({ hierarchy = false }: { hierarchy?: boolean } = {}) => {
   const {
     getEntryForDate,
     isLoaded
@@ -100,18 +101,24 @@ const WeeklyOverview = () => {
         </div>
       </div>;
   }
+  if (hierarchy) return <Collapsible open={isOpen} onOpenChange={setIsOpen}><section aria-label="This week" className="hierarchy-card card-glass space-y-4">
+    <CollapsibleTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 text-left"><h2 className="hierarchy-card-heading">This week</h2><span className="flex items-center gap-2"><span className="text-sm text-muted-foreground"><strong className="text-xl text-foreground">{weeklyData.total.toLocaleString()}</strong> / {weeklyData.weeklyTarget.toLocaleString()}</span>{isOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}</span></button></CollapsibleTrigger>
+    <WeeklyBarChart days={weeklyData.days} dailyTarget={DAILY_TARGET} />
+    <CollapsibleContent><WeekDetails days={weeklyData.days} /></CollapsibleContent>
+    <div className="flex items-center justify-between text-xs text-muted-foreground"><button aria-label="Previous week" disabled={selectedWeekIndex<=0} onClick={()=>setSelectedWeekIndex(i=>Math.max(0,i-1))}>‹ Previous</button><span>{format(selectedWeek.startDate,"MMM d")} – {format(selectedWeek.endDate,"MMM d")}</span><button aria-label="Next week" disabled={selectedWeekIndex>=weekOptions.length-1} onClick={()=>setSelectedWeekIndex(i=>Math.min(weekOptions.length-1,i+1))}>Next ›</button></div>
+  </section></Collapsible>;
   return <Collapsible open={isOpen} onOpenChange={setIsOpen} className="col-span-2">
-      <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F]" style={{
+      <div className={hierarchy ? "hierarchy-card card-glass" : "bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F]"} style={{
       animationDelay: "0.25s"
     }}>
         <CollapsibleTrigger asChild>
           <button className="flex items-center justify-between w-full text-left hover:opacity-80 transition-opacity mb-[6px] px-[10px] rounded-2xl border-0 py-0 pt-0 pb-0 mt-0">
-            <h2 className="text-lg text-foreground font-semibold">Weekly</h2>
+            <h2 className={hierarchy ? "hierarchy-card-heading" : "text-lg text-foreground font-semibold"}>{hierarchy ? "This week" : "Weekly"}</h2>{hierarchy && <span className="ml-auto mr-2 text-sm text-muted-foreground"><strong className="text-xl text-foreground">{weeklyData.total.toLocaleString()}</strong> / {weeklyData.weeklyTarget.toLocaleString()}</span>}
             {isOpen ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}
           </button>
         </CollapsibleTrigger>
 
-        <div className="h-px mb-6 mx-[10px] bg-[#3b404f]" />
+        {!hierarchy && <div className="h-px mb-6 mx-[10px] bg-[#3b404f]" />}
 
         {/* Horizontally Scrollable Week Selector */}
         <div

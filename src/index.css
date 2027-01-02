@@ -887,14 +887,14 @@ html[data-theme-color-fade="true"] body * {
     border-radius: 24px;
     border: 1px solid var(--surface-border);
   }
-  .hierarchy-preview .hierarchy-heading {
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-heading {
     font-family: 'Archivo Narrow', sans-serif;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .035em;
     line-height: 1.05;
   }
-  .hierarchy-preview .hierarchy-title {
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-title {
     font-family: 'Archivo', 'Archivo Narrow', sans-serif;
     font-size: 46px;
     font-stretch: 70%;
@@ -902,31 +902,44 @@ html[data-theme-color-fade="true"] body * {
     letter-spacing: normal;
     line-height: 46px;
   }
-  .hierarchy-preview .hierarchy-card-heading {
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-card-heading {
     font-family: 'Archivo', 'Archivo Narrow', sans-serif;
     font-size: 20px;
     font-stretch: 75%;
     font-weight: 800;
     letter-spacing: 1.5px;
   }
-  .hierarchy-preview .hierarchy-card { border-radius: 24px; padding: 18px 14px; }
-  .hierarchy-preview [data-testid="header-action-menu"]:has(> button[aria-expanded="true"]) {
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-card { border-radius: 24px; padding: 18px 14px; }
+  :is(.hierarchy-preview, .new-hierarchy) [data-testid="header-action-menu"]:has(> button[aria-expanded="true"]) {
     background-color: var(--glass-card-bg);
     backdrop-filter: blur(var(--glass-card-blur));
     -webkit-backdrop-filter: blur(var(--glass-card-blur));
     border-color: var(--glass-card-border);
   }
-  .hierarchy-preview .hierarchy-number { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .hierarchy-preview .hierarchy-podium { width: 100%; min-width: 0; }
-  .hierarchy-preview .hierarchy-podium p { max-width: 86px; }
-  .hierarchy-preview .hierarchy-podium p > span.truncate { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-  .hierarchy-preview .hierarchy-podium .whitespace-nowrap { white-space: normal; }
-  .hierarchy-preview .hierarchy-podium .gap-4 { gap: 10px; }
-  .hierarchy-preview .hierarchy-podium .font-bold { font-weight: 400; }
-  .hierarchy-preview .hierarchy-podium span.font-bold { font-weight: 700; }
-  .hierarchy-preview .hierarchy-podium .text-sm.font-bold { font-size: 20px; }
-  .hierarchy-preview .hierarchy-podium .pt-\[4px\] { border: none; padding: 0; }
-  .hierarchy-preview .hierarchy-disciplines button { transition: background-color 200ms, color 200ms, border-color 200ms; }
-  .hierarchy-preview .hierarchy-disciplines button:active { transform: scale(.96); }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-number { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium { width: 100%; min-width: 0; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium p { max-width: 86px; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium p > span.truncate { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium .whitespace-nowrap { white-space: normal; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium .gap-4 { gap: 10px; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium .font-bold { font-weight: 400; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium span.font-bold { font-weight: 700; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium .text-sm.font-bold { font-size: 20px; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-podium .pt-\[4px\] { border: none; padding: 0; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-disciplines button { transition: background-color 200ms, color 200ms, border-color 200ms; }
+  :is(.hierarchy-preview, .new-hierarchy) .hierarchy-disciplines button:active { transform: scale(.96); }
   @media (prefers-reduced-motion: reduce) { .hierarchy-preview *, .hierarchy-preview *::before, .hierarchy-preview *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+}
+
+@layer components {
+  .new-hierarchy { min-width: 0; }
+  .new-hierarchy .hierarchy-title, .new-hierarchy .hierarchy-card-heading { text-transform: uppercase; }
+  .new-hierarchy .hierarchy-title { line-height: 46px; }
+  .new-hierarchy .hierarchy-card[aria-label="Personal today"] > div { padding: 0; }
+  .new-hierarchy .hierarchy-card > .relative > .pb-\[12px\] { margin-bottom: 0; }
+  .new-hierarchy .hierarchy-card[aria-label="Personal today"] .relative.flex.items-start.justify-center { margin-top: 0; }
+  .new-hierarchy .hierarchy-card[aria-label="Personal today"] input { text-align: center; }
+  .new-hierarchy .hierarchy-podium { min-width: 0; }
+  .new-hierarchy .hierarchy-leaderboard { min-width: 0; }
+  @media (prefers-reduced-motion: reduce) { .new-hierarchy *, .new-hierarchy *::before, .new-hierarchy *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 }

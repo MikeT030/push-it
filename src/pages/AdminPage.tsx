@@ -1,3 +1,4 @@
+import PageLayoutPanel from "@/components/admin/PageLayoutPanel";
 import HierarchyPreview from "@/components/admin/hierarchy/HierarchyPreview";
 import FrozenProductionPages from "@/components/admin/hierarchy/FrozenProductionPages";
 import { useMemo, useState } from "react";
@@ -185,6 +186,7 @@ const AdminPage = () => {
         </div>
 
         <ThemePanel />
+        <PageLayoutPanel />
 
         <KettlebellFeaturePanel />
 

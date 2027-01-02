@@ -1,0 +1,8 @@
+import { TrendingUp } from "lucide-react";
+import { MuscleIcon } from "@/components/BottomNav";
+import MultiColorTargetIcon from "@/components/MultiColorTargetIcon";
+import type { GroupTraining } from "@/lib/wePush";
+export function LayoutGroupStats({stats,training}: {stats:{totalPushups:number;avgPuPerDay:number;avgProgress:number;onTrackCount:number;totalMembers:number};training:GroupTraining}) {
+ const items = training.mode === "kettlebell" ? [{label:"Total min",value:training.total},{label:"Workouts",value:training.workouts},{label:"Avg. min/week",value:training.averageMinutesPerWeek}] : [{label:"Total PU",value:stats.totalPushups,icon:<MuscleIcon className="w-5 h-5 text-[#d291df]" fill="currentColor" />},{label:"Avg. PU/day",value:stats.avgPuPerDay,icon:<span className="text-xl font-bold text-primary">Ø</span>},{label:"Avg. prog.",value:Math.round(stats.avgProgress),unit:"%",icon:<TrendingUp className="w-5 h-5 text-[#7036FF]" />},{label:"On track",value:stats.onTrackCount,unit:`/ ${stats.totalMembers}`,icon:<MultiColorTargetIcon size={20} />}];
+ return <div data-testid="group-stats" className="bg-card/40 rounded-b-2xl px-4"><div data-horizontal-scroll className="flex gap-6 overflow-x-auto py-6 border-t border-[var(--surface-border)] scrollbar-hide">{items.map(item=><div key={item.label} className="shrink-0 flex gap-2 min-w-[90px]">{"icon" in item && item.icon}<div><p className="text-xs text-muted-foreground">{item.label}</p><p className="text-xl font-black">{item.value.toLocaleString()}{"unit" in item && <span className="text-sm font-normal ml-1 text-muted-foreground">{item.unit}</span>}</p></div></div>)}</div></div>;
+}

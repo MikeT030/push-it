@@ -42,8 +42,8 @@ const lazyWithRetry = <T,>(factory: () => Promise<{ default: T }>) =>
 
 
 const DailyPage = lazyWithRetry(() => import("./pages/DailyPage"));
-const TotalPage = lazyWithRetry(() => import("./pages/TotalPage"));
-const GroupPage = lazyWithRetry(() => import("./pages/GroupPage"));
+const PageLayoutRoute = lazyWithRetry(() => import("./components/layout/PageLayoutRoute"));
+
 const ProfilePage = lazyWithRetry(() => import("./pages/ProfilePage"));
 const AuthPage = lazyWithRetry(() => import("./pages/AuthPage"));
 const AuthCallbackPage = lazyWithRetry(() => import("./pages/AuthCallbackPage"));
@@ -140,7 +140,7 @@ const AppContent = () => {
           path="/"
           element={
             <ProtectedRoute>
-              <TotalPage />
+              <PageLayoutRoute kind="you" />
             </ProtectedRoute>
           }
         />
@@ -156,7 +156,7 @@ const AppContent = () => {
           path="/group"
           element={
             <ProtectedRoute>
-              <GroupPage />
+              <PageLayoutRoute kind="we" />
             </ProtectedRoute>
           }
         />

@@ -1,3 +1,6 @@
+import { PreviewTrack } from "@/components/admin/hierarchy/PreviewMotion";
+import ProductionCalendar from "@/components/admin/hierarchy/ProductionCalendar";
+import GroupActivity from "@/components/layout/GroupActivity";
 import WorkoutMarker from "./WorkoutMarker";
 import { countWorkouts, projectWorkoutGoalDate, remainingWorkouts, workoutLabel, workoutPaceStatus, workoutProgress } from "@/lib/workouts";
 import { projectedWorkoutCount } from "@/lib/yearlyTrainingSetup";
@@ -42,7 +45,7 @@ const LastWorkoutBlock = ({ indicator }: { indicator: LastWorkoutIndicator }) =>
 );
 
 /** The Daily card of one discipline: today's number, the ring button and the stat strip. Shared with the "What's new" teaser previews. */
-export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step, onAdjust, combined, stats, lastWorkout }: {
+export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step, onAdjust, combined, stats, lastWorkout, hierarchy = false, disabled = false }: {
   d: Discipline; todayCount: number; dailyTarget: number; progress: number;
   /** Kettlebell minutes one tap adds; only used for the minus button's label. */
   step: number;
@@ -51,28 +54,29 @@ export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step
   /** Leave out to draw the card without its stat strip (teaser previews). */
   stats?: DailyStat[];
   lastWorkout?: LastWorkoutIndicator;
+  hierarchy?: boolean; disabled?: boolean;
 }) => {
   const isKb = d === "kettlebell";
   const fmt = (n: number) => n.toLocaleString();
   return (
-      <div className={`${card} pt-5`} data-testid={`daily-${d}`} data-swipe-zone>
+      <div className={hierarchy ? "hierarchy-card card-glass" : `${card} pt-5`} data-testid={`daily-${d}`} data-swipe-zone>
         <div className="relative flex flex-col items-center text-center">
-          <p className="text-sm text-muted-foreground font-medium">Today</p>
-          <p className="text-5xl font-black text-foreground">{todayCount}</p>
-          {isKb && <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{todayCount} / {dailyTarget}</span> min</p>}
+          <p className={hierarchy ? "hierarchy-card-heading absolute left-0 top-0" : "text-sm text-muted-foreground font-medium"}>Today</p>
+          <p className={hierarchy ? "text-6xl font-black mt-8" : "text-5xl font-black text-foreground"}>{todayCount}{hierarchy && <span className="text-2xl font-normal text-muted-foreground"> / {dailyTarget} min</span>}</p>
+          {isKb && !hierarchy && <p className="text-sm text-muted-foreground"><span className="font-bold text-foreground">{todayCount} / {dailyTarget}</span> min</p>}
           <span className="font-bold text-primary mt-1">{Math.round(progress)}%</span>
           {lastWorkout && <LastWorkoutBlock indicator={lastWorkout} />}
         </div>
         <div className="relative flex items-center justify-center mt-5">
           <button
-            onClick={() => onAdjust(-1)} disabled={todayCount <= 0}
+            onClick={() => onAdjust(-1)} disabled={disabled || todayCount <= 0}
             aria-label={isKb ? `Remove ${step} minutes` : "Decrease"}
             className="absolute left-1/2 -translate-x-[calc(69px+1rem+22px+30px)] w-11 h-11 rounded-full flex items-center justify-center text-slate-100 disabled:opacity-40 active:scale-[0.98]"
             style={glassBtn}
           >
             <Minus className="w-5 h-5" />
           </button>
-          <button onClick={() => onAdjust(1)} aria-label="PUSH IT">
+          <button disabled={disabled} className="disabled:opacity-40" onClick={() => onAdjust(1)} aria-label="PUSH IT">
             <ProgressRing progress={progress} size={138} strokeWidth={7} enableAnimation={false} enableOuterGlow label="Push it" />
           </button>
         </div>
@@ -82,7 +86,7 @@ export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step
         </p>
         )}
         {stats && stats.length > 0 ? (
-        <div className="flex gap-4 pt-4 mt-3 border-t border-[#3B404F] mx-[10px] pb-2 overflow-x-auto scrollbar-hide">
+        <div data-horizontal-scroll aria-label="Today key figures" className="flex gap-4 pt-4 mt-3 border-t border-[#3B404F] mx-[10px] pb-2 overflow-x-auto scrollbar-hide">
           {stats.map((s, i) => (
             <div key={s.label} className="flex-shrink-0 flex items-start gap-2 min-w-[90px]">
               {i === 2 ? <MultiColorTargetIcon className="w-5 h-5" /> : <TrendingUp className={`w-5 h-5 ${i === 0 ? "text-[#d291df]" : "text-primary"}`} />}
@@ -98,7 +102,7 @@ export const DailyDisciplineCard = ({ d, todayCount, dailyTarget, progress, step
   );
 };
 
-const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCombined = true, teaser, lastWorkout }: {
+const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCombined = true, teaser, lastWorkout, hierarchy = false, selectedDate, onSelectedDateChange, canEdit = true }: {
   d: Discipline; ctx: Ctx; onAdjust: (d: Discipline, dir: 1 | -1) => void;
   weekIdx: number; setWeekIdx: (i: number) => void; weeks: Date[];
   /** Combined push-up + kettlebell lines; off wherever kettlebell values must stay hidden. */
@@ -106,6 +110,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
   /** Preview mode: muted button that only announces the start, empty cards, nothing can be logged. */
   teaser?: TeaserInfo;
   lastWorkout?: LastWorkoutIndicator;
+  hierarchy?: boolean; selectedDate?: Date; onSelectedDateChange?: (date: Date) => void; canEdit?: boolean;
 }) => {
   const [open, setOpen] = useState(false);
   const [period, setPeriod] = useState<"day" | "week" | "year">("year");
@@ -116,7 +121,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
   const kbT = kbTargets(ctx.level, ctx.workouts);
   const dailyTarget = isKb ? kbT.daily : ctx.puTarget;
   const yearlyGoal = isKb ? kbT.yearly : ctx.puTarget * 365;
-  const todayCount = entries[dayKey(today)] ?? 0;
+  const todayCount = entries[dayKey(hierarchy && selectedDate ? selectedDate : today)] ?? 0;
   const progress = dailyTarget > 0 ? (todayCount / dailyTarget) * 100 : 0;
 
   const weekStart = weeks[weekIdx];
@@ -195,13 +200,14 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
     <div className="space-y-3">
       {/* Daily */}
       <DailyDisciplineCard
-        d={d} todayCount={todayCount} dailyTarget={dailyTarget} progress={progress} step={kbStep(ctx.level, ctx.style)}
+        hierarchy={hierarchy} disabled={!canEdit} d={d} todayCount={todayCount} dailyTarget={dailyTarget} progress={progress} step={kbStep(ctx.level, ctx.style)}
         onAdjust={(dir) => onAdjust(d, dir)}
-        combined={showCombined ? { total: combinedToday, pushups: todayPu, kbMin: todayKb } : undefined}
+        combined={showCombined && !hierarchy ? { total: combinedToday, pushups: todayPu, kbMin: todayKb } : undefined}
         stats={stats}
         lastWorkout={lastWorkout}
       />
 
+      {hierarchy ? <><GroupActivity kettlebell /><ProductionCalendar selectedDate={selectedDate ?? today} onSelectedDateChange={onSelectedDateChange ?? (() => undefined)} getEntryForDate={date => entries[dayKey(date)] ?? 0} getDailyProgress={date => dailyTarget ? (entries[dayKey(date)] ?? 0)/dailyTarget*100 : 0} isLoaded headingClassName="hierarchy-card-heading" /></> : <>
       {/* Calendar strip */}
       <div className={card}>
         <h3 className="text-lg font-semibold px-[10px] mb-2">Calendar</h3>
@@ -220,12 +226,14 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
         </div>
       </div>
 
+      </>}
       {/* Weekly */}
-      <div className={card}>
+      <div className={hierarchy ? "hierarchy-card card-glass" : card}>
         <button onClick={() => setOpen(!open)} className="flex items-center justify-between w-full px-[10px] mb-[6px]">
-          <h3 className="text-lg font-semibold">Weekly</h3>
+          <h3 className={hierarchy ? "hierarchy-card-heading" : "text-lg font-semibold"}>{hierarchy ? "This week" : "Weekly"}</h3>{hierarchy && <span className="ml-auto mr-2 text-sm"><strong className="text-xl">{fmt(weekWorkouts)}</strong> / {ctx.workouts}</span>}
           {open ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}
         </button>
+        {!hierarchy && <>
         <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
         <div data-horizontal-scroll className="flex gap-2 overflow-x-auto scrollbar-hide mb-4 px-[6px] py-[2px]">
           {weeks.map((w, i) => (
@@ -239,6 +247,8 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           <div><p className="font-black text-xl">{fmt(isKb ? weekWorkouts : weekTotal)}</p><p className="text-sm text-muted-foreground">{isKb ? <>{weekWorkouts === 1 ? "workout" : "workouts"} · {fmt(weekTotal)} min</> : <>{unit} logged</>}</p></div>
           <div className="text-right"><p className="font-bold text-xl">{isKb ? weekWorkoutPct : weekPct}%</p><p className="text-sm text-muted-foreground">{isKb ? `of ${ctx.workouts} ${ctx.workouts === 1 ? "workout" : "workouts"}` : `of ${fmt(weekTarget)} target`}</p></div>
         </div>
+        </>}
+        {hierarchy && <p className="text-xs text-muted-foreground">{workoutLabel(weekWorkouts)} · {fmt(weekTotal)} min</p>}
         <div className="flex items-end justify-between gap-1 h-28 mx-[10px] my-3">
           {weekDays.map((day) => {
             const c = entries[dayKey(day)] ?? 0;
@@ -252,7 +262,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
             );
           })}
         </div>
-{showCombined && (
+{showCombined && !hierarchy && (
         <p className="text-xs text-muted-foreground px-[10px] pb-2">Total this week: <span className="font-bold text-foreground">{isKb ? workoutLabel(weekWorkouts) : `${fmt(combinedWeek)} PU`}</span></p>
         )}
         {open && weekDays.map((day) => (
@@ -261,13 +271,14 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
             <span className="font-bold">{entries[dayKey(day)] || "—"}</span>
           </div>
         ))}
+        {hierarchy && <div className="flex items-center justify-between text-xs text-muted-foreground"><button aria-label="Previous week" disabled={weekIdx<=0} onClick={()=>setWeekIdx(Math.max(0,weekIdx-1))}>‹ Previous</button><span>{format(weekStart,"MMM d")} – {format(weekEnd,"MMM d")}</span><button aria-label="Next week" disabled={weekIdx>=weeks.length-1} onClick={()=>setWeekIdx(Math.min(weeks.length-1,weekIdx+1))}>Next ›</button></div>}
       </div>
 
       {/* Yearly */}
-      <div className={card}>
+      <div className={hierarchy ? "hierarchy-card card-glass" : card}>
         <div className="flex items-center justify-between px-[10px] mb-[6px]">
-          <h3 className="text-lg font-semibold">Yearly</h3>
-          {isKb && (
+          <h3 className={hierarchy ? "hierarchy-card-heading" : "text-lg font-semibold"}>{hierarchy ? year : "Yearly"}</h3>
+          {isKb && !hierarchy && (
             <div className="flex rounded-lg border border-[#3B404F] p-0.5 text-xs" role="group" aria-label="Period">
               {(["week", "year"] as const).map((p) => (
                 <button key={p} onClick={() => setPeriod(p)} aria-pressed={period === p}
@@ -276,7 +287,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
             </div>
           )}
         </div>
-        <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />
+        {!hierarchy && <div className="h-px mb-4 mx-[10px] bg-[#3b404f]" />}
         {(() => {
           const pDone = !isKb || period === "year" ? total : period === "week" ? sumRange(entries, thisWeekStart, addDays(thisWeekStart, 6)) : todayCount;
           const pGoal = !isKb || period === "year" ? yearlyGoal : period === "week" ? kbT.weekly : kbT.daily;
@@ -286,6 +297,7 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
           const pRemainingWorkouts = remainingWorkouts(pGoalWorkouts, pWorkouts);
           const v = (n: number) => isKb ? <>{fmt(n)} <span className="text-xs font-normal text-muted-foreground">min</span></> : fmt(n);
           const w = (n: number) => <>{fmt(n)} <span className="text-xs font-normal text-muted-foreground">{n === 1 ? "workout" : "workouts"}</span></>;
+          if (hierarchy) return <div className="space-y-4"><p className="hierarchy-number"><span aria-label="Completed" className="text-4xl font-black text-primary">{fmt(pWorkouts)}</span><span className="text-xl text-muted-foreground"> / <span aria-label="Goal">{fmt(pGoalWorkouts)}</span></span></p><p className="text-xs text-muted-foreground">{workoutLabel(pWorkouts)} · {fmt(pDone)} min</p><PreviewTrack value={pWorkouts} target={pGoalWorkouts} /></div>;
           return (<>
             <div className={isKb ? "grid grid-cols-3 gap-3 mx-[10px] mb-4" : "flex gap-6 mx-[10px] mb-4"}>
               <div><p className="text-sm text-muted-foreground">Completed</p><p className={`font-black text-[#0ab8b2] text-xl ${isKb ? "whitespace-nowrap" : ""}`}>{isKb ? w(pWorkouts) : v(pDone)}</p>{isKb && <p className="text-xs text-muted-foreground whitespace-nowrap">{fmt(pDone)} min</p>}</div>
@@ -297,8 +309,8 @@ const DisciplinePanel = ({ d, ctx, onAdjust, weekIdx, setWeekIdx, weeks, showCom
             </div>
           </>);
         })()}
-        {isKb && <p className="text-xs text-muted-foreground text-center mb-1">{ctx.workouts} workouts per week = <span className="font-bold text-foreground">{fmt(kbT.yearly)} min</span> = <span className="font-bold text-foreground">{formatHours(kbT.yearly)}</span> this year</p>}
-        <p className="text-sm text-muted-foreground text-center">Day {dayOfYear} of {daysInYear}</p>
+        {isKb && !hierarchy && <p className="text-xs text-muted-foreground text-center mb-1">{ctx.workouts} workouts per week = <span className="font-bold text-foreground">{fmt(kbT.yearly)} min</span> = <span className="font-bold text-foreground">{formatHours(kbT.yearly)}</span> this year</p>}
+        {!hierarchy && <p className="text-sm text-muted-foreground text-center">Day {dayOfYear} of {daysInYear}</p>}
         <div className={isKb ? "mt-4 rounded-xl shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] ring-1 ring-white/5 p-3 space-y-2 pt-[20px] pb-[20px] mx-[10px]" : "mt-4 rounded-xl ring-1 ring-white/5 p-3 mx-[10px] space-y-1 text-sm text-muted-foreground"}>
           {isKb ? (
             <>

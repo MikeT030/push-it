@@ -212,6 +212,28 @@ export type Database = {
           },
         ]
       }
+      page_layout_settings: {
+        Row: {
+          admin_preview: boolean
+          global_layout: string
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_preview?: boolean
+          global_layout?: string
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          admin_preview?: boolean
+          global_layout?: string
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

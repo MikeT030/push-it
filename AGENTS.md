@@ -22,3 +22,5 @@
 - Keep hierarchy redesign previews in `src/components/admin/hierarchy/` read-only and admin-mounted; reuse live readers and optional presentation variants, leaving live screens and the fictional sandbox unchanged.
 
 - Keep frozen production references in the private admin-design-snapshots bucket as immutable images, rendered only in Admin; never mount live pages or controls there, so redesigns and workout writes cannot alter the archive.
+
+- Resolve production layout only through `usePageLayout` / `resolvePageLayout` and the isolated server setting; retain Classic pages and keep Admin previews read-only. Production redesigns reuse existing writers and card calculations through optional presentation variants, so rollback cannot alter stored workouts.

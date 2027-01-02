@@ -361,12 +361,13 @@ const GroupProgressBar = ({ cycleKey, percentage, dayTotal }: GroupProgressBarPr
 };
 
 interface DailyGroupOverviewProps {
+  hierarchy?: boolean;
   training?: GroupTraining;
   selectedDate?: Date;
   onSelectedDateChange?: (date: Date) => void;
 }
 
-const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: DailyGroupOverviewProps = {}) => {
+const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training, hierarchy = false }: DailyGroupOverviewProps = {}) => {
 
   const entriesQuery = useGroupEntries();
   const profilesQuery = useGroupProfiles();
@@ -505,6 +506,20 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: Da
         <div className="h-16 bg-muted rounded" />
       </div>);
 
+  }
+
+  if (hierarchy) {
+    const rows = (all: boolean) => <div className="space-y-5">{(all ? memberContributions : memberContributions.slice(0,4)).map(member => <div key={member.user_id} className="flex items-center gap-3 min-w-0">
+      <span className="w-16 text-xs break-words shrink-0">{member.display_name || "Member"}</span>
+      <div className="flex flex-1 min-w-0 pl-5"><GroupHorizontalTierBar segments={buildSegments({pushups:member.count}, DEFAULT_MINUTE_FACTOR)} pct={member.count / Math.max(1,member.goal/365)*100} label={member.count.toLocaleString()} tooltip={`${member.count.toLocaleString()} PU`} /></div>
+      <strong className="text-sm w-10 text-right shrink-0">{member.count.toLocaleString()}</strong>
+    </div>)}</div>;
+    return <Collapsible open={isOpen} onOpenChange={setIsOpen}><section aria-label="Group today" className="hierarchy-card card-glass space-y-4">
+      <CollapsibleTrigger asChild><button type="button" className="flex w-full items-center justify-between gap-2 text-left"><h2 className="hierarchy-card-heading">Today</h2><span className="flex items-center gap-2"><span className="text-sm text-muted-foreground"><strong className="text-xl text-foreground">{dayTotal.toLocaleString()}</strong> / {dailyTarget.toLocaleString()}</span>{isOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}</span></button></CollapsibleTrigger>
+      <GroupProgressBar cycleKey={`day-${selectedDayIndex}-${dayTotal}-${percentage}`} percentage={percentage} dayTotal={dayTotal} />
+      {!isOpen && rows(false)}<CollapsibleContent className="space-y-4">{rows(true)}<p className="text-xs text-muted-foreground text-center">Based on {memberCount} active members (last 30 days)</p></CollapsibleContent>
+      <div className="flex justify-end"><button className="text-xs text-primary" onClick={()=>setIsOpen(open=>!open)}>{isOpen ? "Show less" : `All ${profiles.size} ›`}</button></div>
+    </section></Collapsible>;
   }
 
   return (

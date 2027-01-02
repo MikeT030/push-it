@@ -12,10 +12,11 @@ import {
 import { teaserButtonLabel, teaserMessage } from "@/lib/kettlebellFlag";
 
 /** Live Kettlebell tab on You Push. "teaser" shows the preview only and never reads or writes kettlebell data. */
-const KettlebellTab = ({ access, liveFrom }: { access: "teaser" | "full"; liveFrom: string | null }) => {
+const KettlebellTab = ({ access, liveFrom, hierarchy = false }: { access: "teaser" | "full"; liveFrom: string | null; hierarchy?: boolean }) => {
   const full = access === "full";
   const year = useCalendarYear();
-  const { getEntryForDate, dailyTarget } = usePushUpData();
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const { getEntryForDate, dailyTarget, canEditDate } = usePushUpData();
   const { entries, settings, lastWorkout, setMinutes, updateSettings, isLoading, isError } = useKettlebellData(full);
   const indicator = lastWorkoutIndicator(lastWorkout, new Date(), !full);
   const factor = DEFAULT_MINUTE_FACTOR;
@@ -48,7 +49,7 @@ const KettlebellTab = ({ access, liveFrom }: { access: "teaser" | "full"; liveFr
 
   const onAdjust = (_d: Discipline, dir: 1 | -1) => {
     if (!full) return;
-    const k = dayKey(new Date());
+    const k = dayKey(hierarchy ? selectedDate : new Date());
     const step = kbStep(settings.level, settings.style);
     const next = adjustEntry("kettlebell", entries[k] ?? 0, dir, step);
     setMinutes(k, next);
@@ -58,7 +59,7 @@ const KettlebellTab = ({ access, liveFrom }: { access: "teaser" | "full"; liveFr
   if (!full) {
     const message = teaserMessage(liveFrom);
     return (
-      <DisciplinePanel
+      <DisciplinePanel hierarchy={hierarchy} selectedDate={selectedDate} onSelectedDateChange={setSelectedDate} canEdit={!hierarchy || canEditDate(selectedDate)}
         d="kettlebell" ctx={ctx} onAdjust={onAdjust} weekIdx={safeWeekIdx} setWeekIdx={setWeekIdx} weeks={weeks} showCombined={false}
         teaser={{ label: teaserButtonLabel(liveFrom), message, onTap: () => toast(message) }}
         lastWorkout={indicator}
@@ -84,7 +85,7 @@ const KettlebellTab = ({ access, liveFrom }: { access: "teaser" | "full"; liveFr
 
   return (
     <div className="space-y-3">
-      <DisciplinePanel d="kettlebell" ctx={ctx} onAdjust={onAdjust} weekIdx={safeWeekIdx} setWeekIdx={setWeekIdx} weeks={weeks} lastWorkout={indicator} />
+      <DisciplinePanel hierarchy={hierarchy} selectedDate={selectedDate} onSelectedDateChange={setSelectedDate} canEdit={!hierarchy || canEditDate(selectedDate)} d="kettlebell" ctx={ctx} onAdjust={onAdjust} weekIdx={safeWeekIdx} setWeekIdx={setWeekIdx} weeks={weeks} lastWorkout={indicator} />
       <div className={`${card} space-y-3`} data-testid="kettlebell-settings">
         <h3 className="text-lg font-semibold px-[10px]">Kettlebell settings</h3>
         {groups.map((g) => (
