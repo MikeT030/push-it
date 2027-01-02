@@ -93,7 +93,7 @@ const WeeklyOverview = () => {
   }, [selectedWeek, getEntryForDate, isLoaded]);
 
   if (!isLoaded) {
-    return <div className="bg-card rounded-2xl p-6 animate-pulse">
+    return <div className="bg-card rounded-2xl p-4 animate-pulse">
         <div className="h-6 bg-muted rounded w-1/2 mb-4" />
         <div className="space-y-3">
           {[1, 2, 3].map((i) => <div key={i} className="h-10 bg-muted rounded" />)}
@@ -101,7 +101,7 @@ const WeeklyOverview = () => {
       </div>;
   }
   return <Collapsible open={isOpen} onOpenChange={setIsOpen} className="col-span-2">
-      <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] mb-[10px] px-[10px] border border-[#3B404F]" style={{
+      <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F]" style={{
       animationDelay: "0.25s"
     }}>
         <CollapsibleTrigger asChild>

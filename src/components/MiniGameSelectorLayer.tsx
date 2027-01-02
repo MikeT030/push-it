@@ -42,13 +42,13 @@ const MiniGameSelectorLayer = ({
       >
         <X size={20} />
       </button>
-      <div className="flex-1 min-h-[100dvh] flex flex-col items-center justify-center px-6 py-20 -mt-20" onClick={(e) => e.stopPropagation()}>
+      <div className="flex-1 min-h-[100dvh] flex flex-col items-center justify-center page-container py-20 -mt-20" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-2xl text-foreground font-semibold text-center mb-10 -mt-10">Choose a Game</h2>
         <div className="w-full max-w-sm flex gap-4">
           <button
             onClick={onSelectBrickBreaker}
             style={{ backgroundImage: `url(${brickBreakerBg})` }}
-            className="relative flex-1 aspect-[4/5] p-6 rounded-2xl border border-white bg-cover bg-center overflow-hidden hover:brightness-110 transition-all flex flex-col items-center justify-end text-center"
+            className="relative flex-1 aspect-[4/5] p-4 rounded-2xl border border-white bg-cover bg-center overflow-hidden hover:brightness-110 transition-all flex flex-col items-center justify-end text-center"
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
             <p className="relative font-semibold text-white text-lg drop-shadow-lg">Brick Breaker</p>
@@ -56,7 +56,7 @@ const MiniGameSelectorLayer = ({
           <button
             onClick={onSelectSpaceShooter}
             style={{ backgroundImage: `url(${spaceShooterBg})` }}
-            className="relative flex-1 aspect-[4/5] p-6 rounded-2xl border border-white bg-cover bg-center overflow-hidden hover:brightness-110 transition-all flex flex-col items-center justify-end text-center"
+            className="relative flex-1 aspect-[4/5] p-4 rounded-2xl border border-white bg-cover bg-center overflow-hidden hover:brightness-110 transition-all flex flex-col items-center justify-end text-center"
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
             <p className="relative font-semibold text-white text-lg drop-shadow-lg">Space Shooter</p>

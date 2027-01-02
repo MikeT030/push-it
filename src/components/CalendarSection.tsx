@@ -126,7 +126,7 @@ const CalendarSection = ({ previewData, defaultExpanded = false }: CalendarSecti
       {/* Mini Calendar */}
       <button
         onClick={() => setIsCalendarOpen((v) => !v)}
-        className={`w-full card-glass rounded-2xl p-3 pt-6 pb-8 animate-slide-up transition-all duration-300 ease-out hover:opacity-90 px-[10px] border border-[#3B404F] ${isCalendarOpen ? "rounded-b-none mb-0 pb-4" : "mb-3"}`}
+        className={`w-full card-glass rounded-2xl p-3 pt-6 pb-8 animate-slide-up transition-all duration-300 ease-out hover:opacity-90 px-4 border border-[#3B404F] ${isCalendarOpen ? "rounded-b-none mb-0 pb-4" : "mb-3"}`}
         aria-label="Toggle calendar"
       >
         <div className="flex items-center justify-between px-1 mb-[6px] pl-[10px] pr-[10px]">
@@ -203,7 +203,7 @@ const CalendarSection = ({ previewData, defaultExpanded = false }: CalendarSecti
         aria-hidden={!isCalendarOpen}
       >
         <div className="overflow-hidden min-h-0">
-          <div className="card-glass rounded-2xl rounded-t-none border-t-0 p-5 pt-2">
+          <div className="card-glass rounded-2xl rounded-t-none border-t-0 p-4 pt-2">
             <div className="flex items-center justify-between mb-[6px] px-[10px]">
               <button
                 onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}

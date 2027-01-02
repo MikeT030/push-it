@@ -40,7 +40,7 @@ export default function KettlebellExercisesPanel() {
       </button>
     </SheetTrigger>
     <SheetContent side="bottom" hideCloseButton className="h-[100dvh] w-full max-w-none rounded-none border-none p-0 overflow-y-auto" style={{ backgroundColor: "var(--panel-base, var(--page-base))", backgroundImage: "var(--panel-image, var(--page-noise)), var(--page-gradient)" }}>
-      <div className="safe-top px-6 pt-6 pb-12 max-w-lg mx-auto">
+      <div className="safe-top page-container pt-6 pb-[calc(3rem_+_env(safe-area-inset-bottom,0px))] max-w-lg mx-auto">
         <div className="flex items-start justify-between gap-3 mb-6 mt-5">
           <div className="flex items-start gap-3 min-w-0">
             <KettlebellIcon className="w-7 h-7 text-white mt-1 shrink-0" />

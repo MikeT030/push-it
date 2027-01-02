@@ -66,7 +66,7 @@ const WhatsNewOverlay = ({ open, onClose, onFinish, activeTheme, onPickTheme, sa
           if (action) setStep((cur) => moveStep(cur, action));
         }}
       >
-        <div className="safe-top px-6 pt-6 pb-6 max-w-lg mx-auto h-full flex flex-col">
+        <div className="safe-top page-container pt-6 pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))] max-w-lg mx-auto h-full flex flex-col">
           <div className="flex items-center justify-between mb-4 mt-5">
             {step > 0 ? (
               <button onClick={() => setStep((cur) => moveStep(cur, "back"))} className={roundBtn} aria-label="Back">

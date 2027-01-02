@@ -176,7 +176,7 @@ const ProfilePage = () => {
     toast.success(`Exported your profile`);
   };
 
-  return <div className="min-h-screen bg-background pb-32 safe-top">
+  return <div className="min-h-screen bg-background pb-[calc(8rem_+_env(safe-area-inset-bottom,0px))] safe-top">
       {/* Extend above the viewport so the blurred top edge stays off-screen. */}
       <div
         className="absolute -top-32 left-0 right-0 h-[36rem] opacity-80 blur-3xl pointer-events-none animated-aurora"
@@ -186,7 +186,7 @@ const ProfilePage = () => {
         }}
       />
 
-      <div className="relative max-w-lg mx-auto px-6 space-y-[20px] py-[32px]">
+      <div className="relative max-w-lg mx-auto page-container space-y-[20px] py-[32px]">
         {/* Demo Banner + Header */}
         <div className="flex flex-col gap-[10px]">
           <DemoBanner />
@@ -237,7 +237,7 @@ const ProfilePage = () => {
         </h2>
 
         {/* Profile Card */}
-        <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]">
+        <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] pb-[10px] px-4 border border-[#3B404F]">
           {/* Avatar */}
           <div className="flex flex-col items-center mb-6">
           <div
@@ -288,7 +288,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Recalibrate Goal Card */}
-        <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>
+        <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] pb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>
           <h2 className="text-lg text-foreground font-semibold mb-[6px]">Your goal</h2>
           <p className="text-sm text-muted-foreground mb-4">
             Currently aiming for <span className="text-foreground font-semibold">{yearlyGoal.toLocaleString()}</span> push-ups this year.
@@ -303,7 +303,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Past Challenges Card */}
-        <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>
+        <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] pb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>
           <h2 className="text-lg text-foreground font-semibold mb-[6px]">Past Challenges</h2>
           <p className="text-sm text-muted-foreground mb-4">
             Every year you push gets archived here.
@@ -314,7 +314,7 @@ const ProfilePage = () => {
         <ProfileThemePicker />
 
         {/* Share Toggle Card */}
-        <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>
+        <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] pb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.02s" }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -341,7 +341,7 @@ const ProfilePage = () => {
 
         {/* Admin Card */}
         {isAdmin && (
-          <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.03s" }}>
+          <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] pb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.03s" }}>
             <h2 className="text-lg text-foreground font-semibold mb-4">Admin</h2>
             <Button
               variant="outline"
@@ -356,7 +356,7 @@ const ProfilePage = () => {
 
 
         {/* Info Card */}
-        <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] pb-[10px] px-[10px] border border-[#3B404F]" style={{
+        <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] pb-[10px] px-4 border border-[#3B404F]" style={{
         animationDelay: "0.1s"
       }}>
           <h2 className="text-lg text-foreground font-semibold mb-[6px]">
@@ -375,7 +375,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Sign Out Card */}
-        <div className="rounded-2xl p-6 animate-slide-up" style={{
+        <div className="rounded-2xl py-6 animate-slide-up" style={{
         animationDelay: "0.15s"
       }}>
           <Button variant="outline" onClick={handleSignOut} className="w-full h-12 bg-[#0ABAB5]/10 border-[#0ABAB5] text-[#0ABAB5] hover:bg-[#0ABAB5] hover:text-white active:bg-[#0ABAB5]/25 active:text-white">

@@ -485,7 +485,7 @@ const GroupMountainGoalCard = ({
   return (
     <div
       ref={cardRef}
-      className="bg-card/40 rounded-2xl animate-slide-up pt-[10px] mb-[10px] px-[10px] border border-[#3B404F] pb-[12px]"
+      className="bg-card/40 rounded-2xl animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F] pb-[12px]"
       style={{ animationDelay: "0.25s" }}
     >
       <div

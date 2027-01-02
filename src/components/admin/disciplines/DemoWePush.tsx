@@ -17,7 +17,7 @@ import {
   type DemoGroupData, type DemoRankingRow, type WePushMode, type WePushPeriod,
 } from "@/lib/demoWePush";
 
-const card = "bg-card/40 rounded-2xl border border-[#3B404F] px-[10px] pt-[10px] pb-[12px] mb-[10px]";
+const card = "bg-card/40 rounded-2xl border border-[#3B404F] px-4 pt-[10px] pb-[12px] mb-[10px]";
 const glassBtn: React.CSSProperties = {
   background: "var(--glass-btn-bg, radial-gradient(circle at 50% 55%, rgba(42,47,58,0.55) 0%, rgba(31,36,46,0.45) 60%, rgba(22,26,34,0.35) 100%))",
   backdropFilter: "blur(6px) saturate(1.2)",

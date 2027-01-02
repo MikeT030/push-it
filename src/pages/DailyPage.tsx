@@ -160,9 +160,9 @@ const DailyPage = () => {
         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
       </div>;
   }
-  return <div className="min-h-screen bg-background pb-32 safe-top">
+  return <div className="min-h-screen bg-background pb-[calc(8rem_+_env(safe-area-inset-bottom,0px))] safe-top">
       <MuscleConfetti trigger={showConfetti} onComplete={() => setShowConfetti(false)} />
-      <div className="px-6 pt-8">
+      <div className="page-container pt-8">
         {/* Add Push-ups Button & Profile */}
         <div className="flex justify-between items-center mb-4 animate-fade-in pb-[20px]">
           <Button disabled variant="outline" className="rounded-full px-5 py-2 border-2 border-transparent text-transparent bg-transparent pointer-events-none opacity-0">

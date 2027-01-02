@@ -149,8 +149,8 @@ const AdminPage = () => {
   const demoAvatar = getAvatarById("kangaroo");
 
   return (
-    <div className="min-h-screen bg-background pb-32 safe-top">
-      <div className="px-6 pt-12">
+    <div className="min-h-screen bg-background pb-[calc(8rem_+_env(safe-area-inset-bottom,0px))] safe-top">
+      <div className="page-container pt-12">
         <div className="mb-2 -ml-2 -mt-10 animate-fade-in">
           <Button
             variant="ghost"
@@ -171,7 +171,7 @@ const AdminPage = () => {
           </p>
         </header>
 
-        <div className="bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl p-6 animate-slide-up">
+        <div className="bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl p-4 animate-slide-up">
 
 
           <div className="flex items-center gap-3 mb-4">
@@ -190,7 +190,7 @@ const AdminPage = () => {
         <DemoAccountsCard />
 
         {/* Backups Card */}
-        <div className="bg-card/40 rounded-2xl p-6 mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.03s" }}>
+        <div className="bg-card/40 rounded-2xl p-4 mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.03s" }}>
           <h2 className="text-lg text-foreground font-semibold mb-4">Backups</h2>
           <div className="flex flex-col gap-3">
             <Button variant="outline" onClick={handleBackup} className="w-full h-12 bg-[#0ABAB5]/10 border-[#0ABAB5] text-[#0ABAB5] hover:bg-[#0ABAB5] hover:text-white active:bg-[#0ABAB5]/25 active:text-white">
@@ -205,7 +205,7 @@ const AdminPage = () => {
         </div>
 
         {/* Recalibrate Your Goal */}
-        <div className="bg-card/40 rounded-2xl mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.034s" }}>
+        <div className="bg-card/40 rounded-2xl mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.034s" }}>
           <Button
             variant="outline"
             onClick={() => navigate("/welcome-recalibrate")}
@@ -218,7 +218,7 @@ const AdminPage = () => {
 
         {/* Welcome */}
 
-        <div className="bg-card/40 rounded-2xl mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.035s" }}>
+        <div className="bg-card/40 rounded-2xl mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.035s" }}>
           <Button
             variant="outline"
             onClick={() => setWelcomeDemoOpen(true)}
@@ -239,7 +239,7 @@ const AdminPage = () => {
 
 
         {/* Past Challenges */}
-        <div className="bg-card/40 rounded-2xl mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-[10px] border border-[#3B404F]" style={{ animationDelay: "0.037s" }}>
+        <div className="bg-card/40 rounded-2xl mt-6 animate-slide-up pt-[10px] pb-[10px] mb-[10px] px-4 border border-[#3B404F]" style={{ animationDelay: "0.037s" }}>
           <Button
             variant="outline"
             onClick={() => navigate("/past-challenges")}

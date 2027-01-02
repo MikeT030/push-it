@@ -89,7 +89,7 @@ const InsightsCard = ({ userId, allEntries, colorVariant = "teal", demo, trigger
         className="h-[100dvh] w-full max-w-none rounded-none border-none p-0 overflow-y-auto"
         style={insightsPanelSurface}
       >
-        <div className="safe-top px-6 pt-6 pb-12 max-w-lg mx-auto">
+        <div className="safe-top page-container pt-6 pb-[calc(3rem_+_env(safe-area-inset-bottom,0px))] max-w-lg mx-auto">
           <div className="flex items-center justify-between mb-6 mt-5">
             <h2 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-2">
               <Lightbulb className="w-6 h-6 text-white" />
@@ -105,7 +105,7 @@ const InsightsCard = ({ userId, allEntries, colorVariant = "teal", demo, trigger
           </div>
 
           {!insights?.hasData ? (
-            <div className="bg-card/40 border border-[#3B404F] rounded-2xl p-8 text-center mt-5">
+            <div className="bg-card/40 border border-[#3B404F] rounded-2xl p-4 text-center mt-5">
               <p className="text-muted-foreground">
                 Log some push-ups to unlock your insights.
               </p>

@@ -58,7 +58,7 @@ const LineChartGoalCard = ({ totalPushUps, yearlyGoal, yearProgress, getEntryFor
   const gradientId = useMemo(() => `line-grad-${Math.random().toString(36).slice(2)}`, []);
 
   return (
-    <div className="col-span-2 bg-card rounded-2xl p-6 pb-4 animate-slide-up overflow-hidden" style={{ animationDelay: "0.5s" }}>
+    <div className="col-span-2 bg-card rounded-2xl p-4 pb-4 animate-slide-up overflow-hidden" style={{ animationDelay: "0.5s" }}>
       {/* Header */}
       <div className="relative z-10 flex items-start justify-between">
         <div>

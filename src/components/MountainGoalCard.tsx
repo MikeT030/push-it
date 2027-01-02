@@ -56,7 +56,7 @@ const MountainGoalCard = ({ remaining, yearProgress, daysElapsed, year }: Mounta
   const fillWidth = isVisible ? (yearProgress / 100) * 360 : 0;
 
   return (
-    <div ref={cardRef} className="col-span-2 bg-card rounded-2xl p-6 pb-4 animate-slide-up overflow-hidden" style={{ animationDelay: "0.4s" }}>
+    <div ref={cardRef} className="col-span-2 bg-card rounded-2xl p-4 pb-4 animate-slide-up overflow-hidden" style={{ animationDelay: "0.4s" }}>
       {/* Text content */}
       <div className="relative z-10">
         <h2 className="text-lg text-foreground font-semibold mb-4">

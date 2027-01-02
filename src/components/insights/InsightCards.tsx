@@ -39,7 +39,7 @@ export const InsightSection = ({
   tight?: boolean;
   children: ReactNode;
 }) => (
-  <section className="bg-card/40 border border-[#3B404F] rounded-2xl p-5 text-left">
+  <section className="bg-card/40 border border-[#3B404F] rounded-2xl p-4 text-left">
     <div className={`flex items-center justify-between gap-3 ${tight ? "mb-1" : "mb-4"}`}>
       <h3 className="text-lg text-foreground font-semibold flex items-center gap-2">
         {icon}

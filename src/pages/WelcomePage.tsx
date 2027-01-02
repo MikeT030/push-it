@@ -50,7 +50,7 @@ const WelcomePage = () => {
     onGoalSelected={setGoal}
   />;
 
-  return <div className="min-h-screen bg-background px-6 safe-top pt-12 pb-12">
+  return <div className="min-h-screen bg-background page-container safe-top pt-12 pb-[calc(3rem_+_env(safe-area-inset-bottom,0px))]">
     <div className="w-full max-w-sm mx-auto mt-10 animate-fade-in">
       <div className="text-center mb-8 flex flex-col items-center">
         <img src={kettleBellAsset.url} alt="" className="w-16 h-16 mb-4 brightness-0 invert" />

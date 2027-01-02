@@ -190,7 +190,7 @@ const AuthPage = () => {
   const passwordValid = passwordSchema.safeParse(password).success;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 safe-top">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center page-container safe-top pb-[env(safe-area-inset-bottom,0px)]">
       {showContent && (
       <div className="w-full max-w-sm animate-fade-in">
         <div className="text-center mb-8 flex flex-col items-center">
@@ -199,7 +199,7 @@ const AuthPage = () => {
           <p className="text-muted-foreground mt-2">{headerSubtitle}</p>
         </div>
 
-        <div className="bg-transparent rounded-2xl p-6">
+        <div className="bg-transparent rounded-2xl p-4">
           {step === "email" && (
             <form onSubmit={handleContinue} className="space-y-4">
               <div>

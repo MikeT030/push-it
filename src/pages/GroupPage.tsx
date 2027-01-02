@@ -233,8 +233,8 @@ const GroupPage = () => {
         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
       </div>;
   }
-  return <div className="min-h-screen bg-background pb-32 safe-top">
-      <div className="relative max-w-lg mx-auto px-6 py-8">
+  return <div className="min-h-screen bg-background pb-[calc(8rem_+_env(safe-area-inset-bottom,0px))] safe-top">
+      <div className="relative max-w-lg mx-auto page-container py-8">
         {/* Demo Banner + Header */}
         <div className="relative z-10 flex flex-col">
           <DemoBanner />
@@ -367,7 +367,7 @@ const GroupPage = () => {
               }
               {/* Group Stats Cards - Horizontal Scrollable Strip */}
               <div data-horizontal-scroll className="hidden flex gap-3 overflow-x-auto mt-6 mb-6 -mx-2 px-2 scrollbar-hide animate-slide-up" style={{ scrollbarWidth: "none", msOverflowStyle: "none", animationDelay: "0.1s" }}>
-                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-5" style={{ minWidth: "140px" }}>
+                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-4" style={{ minWidth: "140px" }}>
                   <div className="flex items-center gap-2 mb-3">
                     <Flame className="w-5 h-5 text-[#FF2C2C]" fill="#FF2C2C" />
                     <p className="text-sm text-muted-foreground font-medium">Most PU</p>
@@ -378,7 +378,7 @@ const GroupPage = () => {
                   </p>
                 </div>
 
-                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-5" style={{ minWidth: "140px" }}>
+                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-4" style={{ minWidth: "140px" }}>
                   <div className="flex items-center gap-2 mb-3">
                     <span className="text-xl font-bold text-[#7036FF]">Ø</span>
                     <p className="text-sm text-muted-foreground font-medium">Avg. /d</p>
@@ -389,7 +389,7 @@ const GroupPage = () => {
                   </p>
                 </div>
 
-                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-5" style={{ minWidth: "140px" }}>
+                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-4" style={{ minWidth: "140px" }}>
                   <div className="flex items-center gap-2 mb-3">
                     <span className="text-xl font-bold text-[#0ABAB5]">Ø</span>
                     <p className="text-sm text-muted-foreground font-medium">Avg. Prog. (yr)</p>
@@ -400,7 +400,7 @@ const GroupPage = () => {
                   </p>
                 </div>
 
-                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-5" style={{ minWidth: "140px" }}>
+                <div className="flex-shrink-0 bg-card/40 rounded-2xl p-4" style={{ minWidth: "140px" }}>
                   <div className="flex items-center gap-2 mb-3">
                     <MultiColorTargetIcon size={20} />
                     <p className="text-sm text-muted-foreground font-medium">On track</p>

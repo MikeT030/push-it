@@ -500,7 +500,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: Da
 
   if (!isLoaded) {
     return (
-      <div className="bg-card rounded-2xl p-6 animate-pulse">
+      <div className="bg-card rounded-2xl p-4 animate-pulse">
         <div className="h-6 bg-muted rounded w-1/2 mb-4" />
         <div className="h-16 bg-muted rounded" />
       </div>);
@@ -509,7 +509,7 @@ const DailyGroupOverview = ({ selectedDate, onSelectedDateChange, training }: Da
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] mb-[10px] px-[10px] border border-[#3B404F] pb-[12px]">
+      <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] mb-[10px] px-4 border border-[#3B404F] pb-[12px]">
         <CollapsibleTrigger asChild>
           <button className="flex items-center justify-between w-full text-left hover:opacity-80 transition-opacity mb-[6px] pl-[10px] rounded-2xl border-0 py-0 pt-0 pb-0 mt-0">
             <h2 className="text-lg text-foreground font-semibold">Daily We Push</h2>

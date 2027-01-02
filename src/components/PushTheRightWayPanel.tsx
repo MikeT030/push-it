@@ -55,7 +55,7 @@ const PushTheRightWayPanel = ({ trigger }: PushTheRightWayPanelProps) => {
             "var(--panel-image, url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.14 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\"), radial-gradient(ellipse at top left, #0C2544 0%, #101214 90%))",
         }}
       >
-        <div className="safe-top px-6 pt-6 pb-12 max-w-lg mx-auto">
+        <div className="safe-top page-container pt-6 pb-[calc(3rem_+_env(safe-area-inset-bottom,0px))] max-w-lg mx-auto">
           <div className="flex items-start justify-between mb-6 mt-5">
             <div className="flex items-start gap-3">
               <BookOpen className="w-7 h-7 text-white mt-1" />
@@ -77,7 +77,7 @@ const PushTheRightWayPanel = ({ trigger }: PushTheRightWayPanelProps) => {
             </button>
           </div>
 
-          <div className="bg-transparent border border-transparent rounded-2xl p-5 mb-4">
+          <div className="bg-transparent border border-transparent rounded-2xl p-4 mb-4">
             <p className="text-sm leading-relaxed mb-3" style={{ color: BODY_TEXT }}>
               Doing daily push-ups is great for building consistent discipline, chest strength, and core stability.
             </p>
@@ -93,7 +93,7 @@ const PushTheRightWayPanel = ({ trigger }: PushTheRightWayPanelProps) => {
           </div>
 
           {/* Progress smart */}
-          <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-5 mb-4 animate-slide-up">
+          <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-4 mb-4 animate-slide-up">
             <h3 className="text-lg text-foreground font-semibold mb-3">
               Progress smart
             </h3>
@@ -105,7 +105,7 @@ const PushTheRightWayPanel = ({ trigger }: PushTheRightWayPanelProps) => {
             </ul>
           </section>
 
-          <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-5 mb-4 animate-slide-up">
+          <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-4 mb-4 animate-slide-up">
             <h2 className="text-lg text-foreground font-semibold mb-3">
               The Hidden Harms of a Push-Up-Only Routine
             </h2>
@@ -132,7 +132,7 @@ const PushTheRightWayPanel = ({ trigger }: PushTheRightWayPanelProps) => {
 
           <div className="space-y-4">
             {/* Proper form */}
-            <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-5 animate-slide-up">
+            <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-4 animate-slide-up">
               <h3 className="text-lg text-foreground font-semibold mb-3 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" style={{ color: ACCENT }} />
                 Proper form
@@ -148,7 +148,7 @@ const PushTheRightWayPanel = ({ trigger }: PushTheRightWayPanelProps) => {
             </section>
 
             {/* Common mistakes */}
-            <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-5 animate-slide-up">
+            <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-4 animate-slide-up">
               <h3 className="text-lg text-foreground font-semibold mb-3 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-[#FF8C00]" />
                 Common mistakes
@@ -163,7 +163,7 @@ const PushTheRightWayPanel = ({ trigger }: PushTheRightWayPanelProps) => {
             </section>
 
             {/* Counter-body activities */}
-            <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-5 animate-slide-up">
+            <section className="bg-card/40 rounded-2xl border border-[#3B404F] p-4 animate-slide-up">
               <h3 className="text-lg text-foreground font-semibold mb-3 flex items-center gap-2">
                 <Activity className="w-4 h-4 text-white" />
                 Counter-body activities

@@ -75,9 +75,9 @@ const WelcomeRecalibratePage = () => {
     onGoalSelected={setGoal}
   />
   </div>
-  {goal !== null && <div className="relative min-h-screen bg-background px-6 safe-top pt-12 pb-12">
+  {goal !== null && <div className="relative min-h-screen bg-background page-container safe-top pt-12 pb-[calc(3rem_+_env(safe-area-inset-bottom,0px))]">
     <button type="button" aria-label="Close" disabled={save.isPending} onClick={() => navigate("/")}
-      className="absolute right-6 w-10 h-10 rounded-full flex items-center justify-center border border-border disabled:opacity-50"
+      className="absolute right-4 sm:right-6 w-10 h-10 rounded-full flex items-center justify-center border border-border disabled:opacity-50"
       style={{ top: "calc(env(safe-area-inset-top, 20px) + 20px)" }}><X className="w-5 h-5 text-foreground" /></button>
     <div className="w-full max-w-sm mx-auto mt-10 animate-fade-in">
       <div className="text-center mb-8 flex flex-col items-center">

@@ -23,7 +23,7 @@ const glassBtn: React.CSSProperties = {
   WebkitBackdropFilter: "blur(6px) saturate(1.2)",
   boxShadow: "var(--glass-btn-inset, inset 0 2px 4px rgba(0,0,0,0.55)), inset 0 -1px 2px rgba(255,255,255,0.07), inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3)",
 };
-export const card = "bg-card/40 rounded-2xl border border-[#3B404F] p-[10px]";
+export const card = "bg-card/40 rounded-2xl border border-[#3B404F] p-4";
 
 export interface Ctx {
   pushups: DemoEntries; kettlebell: DemoEntries; factor: number; puTarget: number; level: KbLevel; style: KbStyle; workouts: number;

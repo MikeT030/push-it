@@ -182,7 +182,7 @@ const TotalPage = () => {
       </div>;
   }
 
-  return <div className="min-h-screen bg-background pb-32 safe-top">
+  return <div className="min-h-screen bg-background pb-[calc(8rem_+_env(safe-area-inset-bottom,0px))] safe-top">
       {/* Extend above the viewport so the blurred top edge stays off-screen. */}
       <div
         className="absolute -top-32 left-0 right-0 h-[36rem] opacity-80 blur-3xl pointer-events-none animated-aurora"
@@ -193,7 +193,7 @@ const TotalPage = () => {
       />
 
       
-      <div className="relative max-w-lg mx-auto px-6 py-[32px]">
+      <div className="relative max-w-lg mx-auto page-container py-[32px]">
         {/* Demo Banner + Header */}
         <div className="flex flex-col">
           <DemoBanner />
@@ -237,7 +237,7 @@ const TotalPage = () => {
 
 
         {/* Main Progress Card */}
-          <div className="bg-card/40 rounded-2xl p-6 animate-slide-up pt-[10px] px-[10px] border border-[#3B404F] pb-[10px] mb-0" style={{ animationDelay: "0.25s" }}>
+          <div className="bg-card/40 rounded-2xl p-4 animate-slide-up pt-[10px] px-4 border border-[#3B404F] pb-[10px] mb-0" style={{ animationDelay: "0.25s" }}>
             <div className="flex items-center mb-[6px] mx-[10px]">
               <h2 className="text-lg text-foreground font-semibold">Yearly</h2>
             </div>

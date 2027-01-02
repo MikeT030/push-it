@@ -222,7 +222,7 @@ const DailySection = () => {
   if (!isLoaded) {
     return (
       <div className="bg-card/40 rounded-2xl border border-[#3B404F] overflow-hidden animate-pulse">
-        <div className="p-6 pt-[20px] px-[10px] pb-[20px]">
+        <div className="p-4 pt-[20px] px-4 pb-[20px]">
           <div className="h-4 w-12 mx-auto bg-muted/40 rounded mb-3" />
           <div className="h-12 w-16 mx-auto bg-muted/40 rounded mb-4" />
           <div className="h-[138px] w-[138px] mx-auto rounded-full bg-muted/30 mb-6" />
@@ -238,7 +238,7 @@ const DailySection = () => {
 
       {/* Combined Today + Calendar Card */}
       <div className="bg-card/40 rounded-2xl border border-[#3B404F] animate-slide-up overflow-hidden" style={{ animationDelay: "0.05s" }}>
-      <div className="relative p-6 pt-[20px] px-[10px] pb-[2px]">
+      <div className="relative p-4 pt-[20px] px-4 pb-[2px]">
         <div className="pb-[12px] mb-[20px]">
           <div className="relative flex items-start justify-center">
             {shareEnabled && (
@@ -440,7 +440,7 @@ const DailySection = () => {
       {/* Mini Calendar */}
       <button
         onClick={() => setIsCalendarOpen((v) => !v)}
-        className={`w-full p-3 py-8 transition-all duration-300 ease-out hover:opacity-90 px-[10px] mb-0 pb-[24px] pt-0`}
+        className={`w-full p-3 py-8 transition-all duration-300 ease-out hover:opacity-90 px-4 mb-0 pb-[24px] pt-0`}
         aria-label="Toggle calendar"
       >
         <div className="flex items-center justify-between px-1 mb-[6px] pl-[10px] pr-[10px]">

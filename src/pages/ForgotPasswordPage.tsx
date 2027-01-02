@@ -38,14 +38,14 @@ const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 safe-top">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center page-container safe-top pb-[env(safe-area-inset-bottom,0px)]">
       <div className="w-full max-w-sm animate-fade-in">
         <div className="text-center mb-8">
           <h1 className="font-black text-gradient text-2xl">Push-it</h1>
           <p className="text-muted-foreground mt-2">Reset your password</p>
         </div>
 
-        <div className="card-glass rounded-2xl p-6">
+        <div className="card-glass rounded-2xl p-4">
           {sent ? (
             <div className="text-center space-y-4">
               <p className="text-foreground">
