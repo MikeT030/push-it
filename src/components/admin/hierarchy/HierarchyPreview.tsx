@@ -168,7 +168,7 @@ function Preview({ kind }: { kind: "you" | "we" }) {
     <div className="absolute inset-x-0 top-0 h-96 opacity-80 blur-3xl pointer-events-none animated-aurora rounded-3xl" style={{ maskImage: "linear-gradient(to bottom, black, transparent)", WebkitMaskImage: "linear-gradient(to bottom, black, transparent)" }} />
     <div className="relative p-3 space-y-5">
       <header className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div className="flex items-center gap-2 pt-3 text-sm"><Users className="w-5 h-5 text-primary" /><span>{profiles.some(p => p.is_test) ? "Demo members" : "Real members"}</span></div><HeaderActionMenu userId={user?.id ?? null} allEntries={entries} onOpenGames={kind === "you" ? () => setActiveGame("select") : undefined} /></div>
+        <div className="relative flex min-h-[52px] items-start justify-between gap-2"><div className="flex items-center gap-2 pt-3 text-sm"><Users className="w-5 h-5 text-primary" /><span>{profiles.some(p => p.is_test) ? "Demo members" : "Real members"}</span></div><div className="absolute right-0 top-0 z-20"><HeaderActionMenu userId={user?.id ?? null} allEntries={entries} onOpenGames={kind === "you" ? () => setActiveGame("select") : undefined} /></div></div>
         <p className="hierarchy-heading text-sm text-muted-foreground">{kind === "we" ? `${profiles.length} members · ${pushed.size} pushed today` : format(today, "EEE · d MMM")}</p>
         <h2 className="hierarchy-heading hierarchy-title">{kind === "we" ? "Leaderboard" : <>Day {dayOfYear}<span className="text-muted-foreground"> / {yearLength}</span></>}</h2>
       </header>
